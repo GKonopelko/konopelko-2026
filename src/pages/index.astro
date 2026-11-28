@@ -49,7 +49,7 @@ const structuredData = {
   offers: {
     '@type': 'Offer',
     description: 'Индивидуальные уроки финского языка онлайн',
-    price: '2500',
+    price: '2100',
     priceCurrency: 'RUB',
   },
 };
@@ -67,7 +67,7 @@ const mainQuestions = [
   },
   {
     question: 'Сколько стоят занятия?',
-    answer: `Индивидуальные онлайн-уроки стоят ${TUTOR_PRICES.onlineLesson}. Занятия в паре — ${TUTOR_PRICES.pairLesson}.`,
+    answer: `Индивидуальный онлайн-урок стоит ${TUTOR_PRICES.onlineLesson}, сдвоенное занятие — ${TUTOR_PRICES.doubleLesson}. При покупке абонемента на 4 урока стоимость составляет ${TUTOR_PRICES.packageFour}.`,
   },
 ];
 ---
@@ -115,23 +115,23 @@ const mainQuestions = [
     <FlexRow>
       <Card>
         <Icon name="video" />
-        <h3>Онлайн-уроки</h3>
-        <p>Удобно из любого города<br />Google Meet, Max, интерактивные материалы</p>
+        <h3>Разовый онлайн-урок</h3>
+        <p>Удобно для старта и гибкого графика<br />Занятия в Microsoft Teams</p>
         <div><strong>{TUTOR_PRICES.onlineLesson}</strong></div>
       </Card>
 
       <Card>
-        <Icon name="mapPin" />
-        <h3>Очно в Санкт-Петербурге</h3>
-        <p>Занятия у вас дома или в офисе<br />Индивидуальный подход и полное погружение</p>
-        <div><strong>Стоимость рассчитывается индивидуально</strong></div>
+        <Icon name="zap" />
+        <h3>Сдвоенный онлайн-урок</h3>
+        <p>Глубокое погружение без спешки<br />Формат усиленных занятий для взрослых</p>
+        <div><strong>{TUTOR_PRICES.doubleLesson}</strong></div>
       </Card>
 
       <Card>
-        <Icon name="users" />
-        <h3>Занятия в паре</h3>
-        <p>Экономия до 30% для вас и друга/коллеги<br />Идеально для совместной мотивации</p>
-        <div><strong>{TUTOR_PRICES.pairLesson}</strong></div>
+        <Icon name="award" />
+        <h3>Абонемент на 4 урока</h3>
+        <p>Фиксированное время в расписании<br />Выгоднее при регулярных занятиях</p>
+        <div><strong>{TUTOR_PRICES.packageFour}</strong></div>
       </Card>
     </FlexRow>
   </Section>
