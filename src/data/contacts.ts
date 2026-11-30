@@ -1,4 +1,5 @@
 export const CONTACTS = {
+  inn: '781310750485',
   phone: {
     display: '+7 911 777 02 97',
     href: 'tel:+79117770297',

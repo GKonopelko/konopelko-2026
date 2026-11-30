@@ -153,11 +153,22 @@ const currentFooter = footerContent[lang];
     <p class="footer-copyright text-center">
       {currentFooter.copyright}, {new Date().getFullYear()}
     </p>
+    {
+      lang === 'ru' && (
+        <div class="footer-legal text-center">
+          <p>Самозанятый Конопелько Григорий Викторович • ИНН {CONTACTS.inn}</p>
+          <p>
+            Тел.: <a href={CONTACTS.phone.href}>{CONTACTS.phone.display}</a> • E-mail:{' '}
+            <a href={CONTACTS.email.href}>{CONTACTS.email.display}</a> •{' '}
+            <a href="/oferta/">Договор оферты и политика конфиденциальности</a>
+          </p>
+        </div>
+      )
+    }
   </div>
 </footer>
 
 <style>
-  /* Стили оставьте ваши прежние без изменений */
   .footer {
     border-top: 0.0625rem solid var(--border-light);
     padding: 2rem 0 1.5rem;
@@ -219,6 +230,32 @@ const currentFooter = footerContent[lang];
   .footer-copyright {
     font-size: var(--text-sm);
     margin: 0;
+  }
+
+  .footer-legal {
+    font-size: 0.75rem;
+    opacity: 0.65;
+    line-height: 1.5;
+  }
+
+  .footer-legal p {
+    margin: 0.2rem 0;
+  }
+
+  .footer-legal a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+  }
+
+  /* Если хотите оставить подчеркивание только у договора оферты, добавьте ему класс или используйте: */
+  .footer-legal a {
+    border-bottom: none;
+  }
+
+  .footer-legal a:hover {
+    opacity: 1;
+    border-bottom: 1px solid currentColor;
   }
 
   @media (min-width: 48rem) {
