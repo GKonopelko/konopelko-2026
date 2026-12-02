@@ -5,39 +5,61 @@ import FlexRow from '../../components/ui/FlexRow.astro';
 import Card from '../../components/ui/Card.astro';
 import FaqPreview from '../../components/faq/FaqPreview.astro';
 import ContactCards from '../../components/sections/ContactCards.astro';
+import { CONTACTS } from '../../data/contacts';
 import { TRANSLATION_PRICES } from '../../data/prices';
 
-const pageTitle = 'Заказать перевод и контакты | Переводчик Григорий Конопелько';
+const pageTitle = 'Заказать перевод финского языка в СПб и онлайн — контакты | Григорий Конопелько';
 const pageDescription =
-  'Заказать устный или письменный перевод с финского и английского языков. Отправьте документ на оценку по email, в Telegram или WhatsApp. Санкт-Петербург и онлайн.';
+  'Заказать письменный, устный или нотариальный перевод с финского и английского языков без посредников. Прием документов в Санкт-Петербурге (м. Удельная) и онлайн. Пн–Пт 9:00–21:00.';
 
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
-  name: 'Контакты переводчика финского языка',
+  name: 'Контакты переводчика финского языка — Григорий Конопелько',
   description: pageDescription,
   url: new URL(Astro.url.pathname, Astro.site).href,
   mainEntity: {
     '@type': 'ProfessionalService',
-    name: 'Переводчик финского и английского языков — Григорий Конопелько',
+    name: 'Переводчик финского языка Григорий Конопелько',
+    url: 'https://konopelko.com',
+    telephone: CONTACTS.phone.display,
+    email: CONTACTS.email.display,
+    priceRange: '₽₽',
+    address: {
+      '@type': 'PostalAddress',
+      ...CONTACTS.address.schema,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      ...CONTACTS.address.geo,
+    },
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        ...CONTACTS.phone.schema,
+      },
+    ],
+    areaServed: [
+      {
+        '@type': 'City',
+        name: 'Санкт-Петербург',
+      },
+      {
+        '@type': 'Country',
+        name: 'Россия',
+      },
+      {
+        '@type': 'Country',
+        name: 'Финляндия',
+      },
+    ],
+    knowsLanguage: ['Russian', 'Finnish', 'English'],
     contactPoint: {
       '@type': 'ContactPoint',
-      telephone: '+7-911-777-02-97',
-      email: 'grigori.konopelko@mail.ru',
-      address: {
-        '@type': 'PostalAddress',
-        addressCountry: 'RU',
-        addressLocality: 'Санкт-Петербург',
-      },
+      telephone: CONTACTS.phone.display,
+      email: CONTACTS.email.display,
       contactType: 'customer service',
-      areaServed: ['RU', 'FI'],
       availableLanguage: ['Russian', 'Finnish', 'English'],
-      hoursAvailable: {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-        opens: '09:00',
-        closes: '21:00',
-      },
     },
   },
 };
@@ -62,10 +84,10 @@ const contactQuestions = [
 
 <BaseLayout title={pageTitle} description={pageDescription} structuredData={structuredData}>
   <Section>
-    <h1>Контакты и заказ перевода</h1>
+    <h1>Контакты и заказ перевода финского языка</h1>
     <p class="text-center">
       Для оценки стоимости и сроков письменного перевода вышлите файл, скан или фото удобным для вас
-      способом. Отвечаю ежедневно с 9:00 до 21:00 (МСК).
+      способом.
     </p>
 
     <ContactCards emailNote="Удобно для отправки файлов на оценку" />
@@ -83,8 +105,8 @@ const contactQuestions = [
             формат (онлайн, по телефону/громкой связи или выезд в Санкт-Петербурге) и тематику разговора.
           </li>
           <li>
-            <strong> Оплата:</strong> в рублях (СБП или перевод на карту РФ) либо в евро для клиентов
-            из Финляндии и других стран (оплата по ссылке картой зарубежного банка или через сервисы переводов).
+            <strong>Оплата:</strong> в рублях (СБП или перевод на карту РФ) либо в евро для клиентов из
+            Финляндии и других стран (оплата по ссылке картой зарубежного банка или через сервисы переводов).
           </li>
         </ul>
       </Card>
@@ -94,13 +116,12 @@ const contactQuestions = [
         <ul>
           <li>
             <strong>В Санкт-Петербурге:</strong> личная встреча для передачи оригиналов на нотариальное
-            заверение по предварительной договоренности.
+            заверение по предварительной договоренности по адресу: {CONTACTS.address.ru}.
           </li>
           <li>
-            <strong>По России:</strong>
-            готовые заверенные переводы отправляю курьерской службой СДЭК. Для клиентов из Финляндии:
-            отправляю сканы с печатью и подписью на электронную почту в день готовности или передаю бумажный
-            экземпляр через вашего представителя в Санкт-Петербурге.
+            <strong>По России:</strong> готовые заверенные переводы отправляю курьерской службой СДЭК.
+            Для клиентов из Финляндии: отправляю сканы с печатью и подписью на электронную почту в день
+            готовности или передаю бумажный экземпляр через вашего представителя в Санкт-Петербурге.
           </li>
         </ul>
       </Card>
@@ -108,8 +129,9 @@ const contactQuestions = [
       <Card variant="wide-accent">
         <h3>Почему стоит обратиться напрямую:</h3>
         <p>
-          Работаю напрямую с частными клиентами без посредников и агентских наценок. Дипломированный
-          филолог и переводчик (СПбГУ) с опытом работы более 15 лет. Выполняю письменные переводы с
+          Работаю напрямую с частными клиентами и компаниями без посредников и агентских наценок
+          (самозанятый, выдаю чеки для бухгалтерии). Дипломированный филолог и переводчик (СПбГУ,
+          Хельсинкский университет) с опытом работы более 15 лет. Выполняю письменные переводы с
           нотариальным заверением, а также устный перевод на встречах, в онлайн-формате и по
           телефону.
         </p>

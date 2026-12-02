@@ -12,39 +12,23 @@ interface Props {
 
 const { lang } = getNavigationState(Astro.url.pathname);
 
-const labels = {
-  ru: {
-    phoneTitle: 'Телефон',
-    phoneHours: CONTACTS.phone.hours,
-    emailNote: CONTACTS.email.note,
-    messengersTitle: 'Мессенджеры',
-  },
-  fi: {
-    phoneTitle: 'Puhelin',
-    phoneHours: 'Ma–La klo 9.00–21.00 (MSK)',
-    emailNote: 'Kätevä tiedostojen lähettämiseen hinta-arviota varten',
-    messengersTitle: 'Pikaviestimet',
-  },
-  en: {
-    phoneTitle: 'Phone',
-    phoneHours: 'Mon–Sat, 09:00–21:00 (MSK)',
-    emailNote: 'Convenient for sending files for a quote',
-    messengersTitle: 'Messengers',
-  },
+const titles = {
+  ru: { phone: 'Телефон', messengers: 'Мессенджеры' },
+  fi: { phone: 'Puhelin', messengers: 'Pikaviestimet' },
+  en: { phone: 'Phone', messengers: 'Messengers' },
 };
 
-const current = labels[lang];
-const { emailNote = current.emailNote } = Astro.props;
+const { emailNote = CONTACTS.email.note[lang] } = Astro.props;
 ---
 
 <FlexRow>
   <Card>
-    <h3>{current.phoneTitle}</h3>
+    <h3>{titles[lang].phone}</h3>
     <Button href={CONTACTS.phone.href} variant="button-link" size="large">
       <Icon name="phone" size="sm" />
       {CONTACTS.phone.display}
     </Button>
-    <p>{current.phoneHours}</p>
+    <p>{CONTACTS.phone.hours[lang]}</p>
   </Card>
 
   <Card>
@@ -57,7 +41,7 @@ const { emailNote = current.emailNote } = Astro.props;
   </Card>
 
   <Card>
-    <h3>{current.messengersTitle}</h3>
+    <h3>{titles[lang].messengers}</h3>
     {
       CONTACTS.messengers.map((item) => (
         <div class="messenger-buttons">
