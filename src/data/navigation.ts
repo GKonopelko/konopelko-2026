@@ -35,7 +35,6 @@ export const translationLinksEn: NavLink[] = [
   { href: '/translation/en/interpreting/', label: 'Interpreting' },
   { href: '/translation/en/written/', label: 'Written' },
   { href: '/translation/en/price/', label: 'Pricing' },
-  { href: '/translation/en/faq/', label: 'FAQ' },
   { href: '/translation/en/contact/', label: 'Contact' },
 ];
 

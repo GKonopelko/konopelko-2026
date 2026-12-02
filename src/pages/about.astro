@@ -6,6 +6,10 @@ import FlexRow from '../components/ui/FlexRow.astro';
 import CTASection from '../components/sections/CTASection.astro';
 import FaqPreview from '../components/faq/FaqPreview.astro';
 import Icon from '../components/ui/Icon.astro';
+import { Image } from 'astro:assets';
+import diplomiImg from '../assets/images/diplomi.jpg';
+import todistusHYImg from '../assets/images/todistusHY.jpeg';
+import todistusHKKKImg from '../assets/images/todistusHKKK.jpeg';
 
 const pageTitle =
   'О преподавателе и переводчике финского языка Григории Конопелько | Образование и опыт';
@@ -125,20 +129,57 @@ const aboutQuestions = [
       </li>
     </ul>
 
-    {
-      /* Раскомментируйте этот блок, когда добавите файлы дипломов в папку public/images/ или src/assets/
     <FlexRow>
-      <Card>
-        <img src="/images/diploma-spbu.jpg" alt="Диплом СПбГУ — финский язык и литература" loading="lazy" />
+      <Card class="card-with-zoom">
+        <Image
+          src={diplomiImg}
+          alt="Диплом СПбГУ: филолог, преподаватель, переводчик финского языка — Григорий Конопелько"
+          width={600}
+          loading="lazy"
+          class="zoom-photo zoom-left"
+          onclick="openModal(this.src, this.alt)"
+        />
         <p><strong>Диплом СПбГУ</strong> (филологический факультет)</p>
       </Card>
-      <Card>
-        <img src="/images/diploma-helsinki.jpg" alt="Сертификат стажировки в Хельсинкском университете" loading="lazy" />
-        <p><strong>Сертификат Хельсинкского университета</strong></p>
+
+      <Card class="card-with-zoom">
+        <Image
+          src={todistusHYImg}
+          alt="Сертификат стажировки в Хельсинкском университете (гуманитарный факультет)"
+          width={600}
+          loading="lazy"
+          class="zoom-photo"
+          onclick="openModal(this.src, this.alt)"
+        />
+        <p><strong>Сертификат Хельсинкского университета</strong> (гуманитарный факультет)</p>
+      </Card>
+
+      <Card class="card-with-zoom">
+        <Image
+          src={todistusHKKKImg}
+          alt="Сертификат Хельсинкской высшей школы экономики по внешнеэкономической деятельности"
+          width={600}
+          loading="lazy"
+          class="zoom-photo zoom-right"
+          onclick="openModal(this.src, this.alt)"
+        />
+        <p><strong>Сертификат Хельсинкской высшей школы экономики</strong> (ВЭД и коммерция)</p>
       </Card>
     </FlexRow>
-    */
-    }
+
+    <dialog id="diploma-modal" onclick="this.close()">
+      <img id="modal-img" src="" alt="" />
+    </dialog>
+
+    <script is:inline>
+      function openModal(src, alt) {
+        const dialog = document.getElementById('diploma-modal');
+        const img = document.getElementById('modal-img');
+        img.src = src;
+        img.alt = alt;
+        dialog.showModal();
+      }
+    </script>
   </Section>
 
   <!-- С кем я работаю -->
@@ -263,3 +304,81 @@ const aboutQuestions = [
     />
   </Section>
 </BaseLayout>
+
+<style>
+  :global(.card-with-zoom) {
+    overflow: visible !important;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  :global(.card-with-zoom:hover) {
+    z-index: 1000;
+  }
+
+  .zoom-photo {
+    width: 100%;
+    height: 210px;
+    object-fit: contain;
+    background-color: var(--background-light);
+    padding: 0.5rem;
+    border: 1px solid var(--border-light);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    cursor: zoom-in;
+    display: block;
+    margin-bottom: 0.75rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .card-with-zoom p {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+
+  @media (hover: hover) and (min-width: 768px) {
+    .zoom-photo:hover {
+      transform: scale(1.65);
+      z-index: 1001;
+      background-color: var(--background-white);
+      box-shadow:
+        0 12px 40px rgb(0 0 0 / 28%),
+        0 0 0 1px var(--border-light);
+    }
+
+    .zoom-left:hover {
+      transform-origin: left center;
+    }
+
+    .zoom-right:hover {
+      transform-origin: right center;
+    }
+  }
+
+  #diploma-modal {
+    border: none;
+    padding: 0;
+    background: transparent;
+    max-width: 92vw;
+    max-height: 92vh;
+    cursor: zoom-out;
+    margin: auto;
+  }
+
+  #diploma-modal::backdrop {
+    background: rgb(0 0 0 / 75%);
+  }
+
+  #modal-img {
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: var(--border-radius-lg);
+    display: block;
+  }
+</style>
