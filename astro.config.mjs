@@ -13,7 +13,6 @@ export default defineConfig({
     '/articles/lovushki-finskoy-shkoly': '/articles/lovushki-finskoj-shkoly/',
 
     // Старые главные и индексные файлы
-    '/index.html': '/',
     '/index-ru.html': '/',
     '/index-ru': '/',
     '/index.php': '/',
