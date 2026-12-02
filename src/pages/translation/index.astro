@@ -9,10 +9,12 @@ import FaqPreview from '../../components/faq/FaqPreview.astro';
 import CTASection from '../../components/sections/CTASection.astro';
 import TranslatorExperience from '../../components/sections/TranslatorExperience.astro';
 import ContactCards from '../../components/sections/ContactCards.astro';
+import { CONTACTS } from '../../data/contacts';
 import { TRANSLATION_PRICES } from '../../data/prices';
 
-const pageTitle = 'Переводчик финского языка в Санкт-Петербурге | Григорий Конопелько';
-const pageDescription = `Качественные письменные и устные переводы на финский язык и с финского языка напрямую от переводчика. Оперативно и по приемлемым ценам. Письменный ${TRANSLATION_PRICES.standardDoc}, устный ${TRANSLATION_PRICES.interpretingPerHour}.`;
+const pageTitle =
+  'Услуги переводчика финского языка в СПб и онлайн — письменный, устный и нотариальный перевод | Григорий Конопелько';
+const pageDescription = `Услуги частного переводчика финского и английского языков без посредников. Письменный перевод ${TRANSLATION_PRICES.standardDoc}, нотариальное заверение ${TRANSLATION_PRICES.notaryCertification}, устный перевод ${TRANSLATION_PRICES.interpretingPerHour}. Опыт 15+ лет.`;
 
 const translationQuestions = [
   {
@@ -21,7 +23,7 @@ const translationQuestions = [
   },
   {
     question: 'Можно ли сделать нотариально заверенный перевод?',
-    answer: `<p>Да, я оформляю нотариально заверенные переводы (${TRANSLATION_PRICES.notaryCertification}). Срок выполнения — обычно 1 рабочий день.</p>`,
+    answer: `<p>Да, я оформляю нотариально заверенные переводы (${TRANSLATION_PRICES.notaryCertification}). Срок выполнения — обычно, 1-2 рабочих дня.</p>`,
   },
   {
     question: 'В каком виде принимаются и выдаются файлы?',
@@ -29,14 +31,84 @@ const translationQuestions = [
       '<p>Принимаю редактируемые форматы (doc, docx, rtf), а также сканы и фото документов. Готовый перевод отправляю по электронной почте или передаю лично в Санкт-Петербурге (возможна отправка СДЭК по России).</p>',
   },
 ];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: 'Переводчик финского языка Григорий Конопелько',
+  url: 'https://konopelko.com/translation/',
+  telephone: CONTACTS.phone.display,
+  email: CONTACTS.email.display,
+  priceRange: '₽₽',
+  address: {
+    '@type': 'PostalAddress',
+    ...CONTACTS.address.schema,
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    ...CONTACTS.address.geo,
+  },
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      ...CONTACTS.phone.schema,
+    },
+  ],
+  areaServed: ['Санкт-Петербург', 'Россия', 'Финляндия'],
+  knowsLanguage: ['Russian', 'Finnish', 'English'],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Услуги переводчика финского и английского языков',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Письменный перевод финского языка',
+          url: 'https://konopelko.com/written/',
+        },
+      },
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Нотариальный перевод документов с финского и на финский язык',
+          url: 'https://konopelko.com/certification/',
+        },
+      },
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Устный переводчик финского языка в Санкт-Петербурге и онлайн',
+          url: 'https://konopelko.com/interpreting/',
+        },
+      },
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Апостиль и легализация документов для Финляндии',
+          url: 'https://konopelko.com/apostille/',
+        },
+      },
+    ],
+  },
+};
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription} faqData={translationQuestions}>
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  faqData={translationQuestions}
+  structuredData={structuredData}
+>
   <Section>
-    <h1>Переводчик финского языка в Санкт-Петербурге — Григорий Конопелько</h1>
+    <h1>Услуги переводчика финского языка в Санкт-Петербурге и онлайн</h1>
     <p class="text-center">
       <strong
-        >Качественный перевод на финский язык и с финского языка, без посредников по разумной цене</strong
+        >Григорий Конопелько — письменный, устный и нотариальный перевод без посредников по разумной
+        цене</strong
       >
     </p>
     <p class="text-center">
@@ -48,7 +120,7 @@ const translationQuestions = [
       <Card>
         <Icon name="bookOpen" />
         <h3>Письменный перевод</h3>
-        <p>Официальные документы, личные справки, общие и специальные тексты</p>
+        <p>Официальные документы, личные справки, договоры, медицинские и технические тексты</p>
         <p><strong>{TRANSLATION_PRICES.standardDoc}</strong></p>
         <Button href="/translation/written/" variant="text-link">Подробнее →</Button>
       </Card>
@@ -60,6 +132,17 @@ const translationQuestions = [
         <p><strong>{TRANSLATION_PRICES.interpretingPerHour}</strong></p>
         <Button href="/translation/interpreting/" variant="text-link">Подробнее →</Button>
       </Card>
+
+      <Card>
+        <Icon name="fileCheck" />
+        <h3>Нотариальный перевод</h3>
+        <p>
+          Официальное заверение подписи переводчика у нотариуса в СПб для ЗАГСа, суда и других
+          официальных органов
+        </p>
+        <p><strong>{TRANSLATION_PRICES.notaryCertification}</strong></p>
+        <Button href="/translation/certification/" variant="text-link">Подробнее →</Button>
+      </Card>
     </FlexRow>
 
     <FlexRow>
@@ -67,7 +150,7 @@ const translationQuestions = [
         Заказать перевод →
       </Button>
       <Button href="/translation/price/" variant="button-link" size="large">
-        Стоимость перевода и услуг
+        Все цены и условия
       </Button>
     </FlexRow>
   </Section>
@@ -75,10 +158,10 @@ const translationQuestions = [
   <Section background="light">
     <h2>Индивидуальный подход и комплексное обслуживание</h2>
     <p>
-      Выполняю письменные и устные переводы, предлагая комплексное обслуживание от текста до
-      нотариального заверения и апостиля с использованием современных словарей и CAT-программ. <strong
-        >Давайте работать вместе!</strong
-      >
+      Выполняю письменные и устные переводы напрямую от специалиста, предлагая полный цикл от
+      перевода текста до <a href="/translation/certification/">нотариального заверения</a> и
+      <a href="/translation/apostille/">апостиля</a> с использованием современных словарей и CAT-программ.
+      Работаю как самозанятый с выдачей официальных чеков для частных лиц и компаний.
     </p>
   </Section>
 
@@ -136,7 +219,7 @@ const translationQuestions = [
     <ol>
       <li>
         <strong>Оценка заказа:</strong> вы отправляете документ (скан, фото или файл) по электронной почте
-        или в мессенджер. Я оцениваю точную стоимость и сроки в течение 15–30 минут.
+        или в мессенджер. Я оцениваю точную стоимость и сроки, обычно, в течение дня.
       </li>
       <li>
         <strong>Согласование:</strong> подтверждаем стоимость, сроки и способ получения готового перевода.
@@ -148,12 +231,52 @@ const translationQuestions = [
       </li>
       <li>
         <strong>Передача и заверение:</strong> отправляю готовый файл по электронной почте или передаю
-        распечатанный и нотариально заверенный экземпляр лично в Санкт-Петербурге.
+        распечатанный и нотариально заверенный экземпляр лично в Санкт-Петербурге (м. Удельная).
       </li>
     </ol>
   </Section>
 
   <TranslatorExperience />
+
+  <Section background="light">
+    <h2>Отзывы клиентов о переводах</h2>
+    <FlexRow>
+      <Card>
+        <p>
+          «Обращалась за переводом пакета документов для подачи на ВНЖ в Финляндию (свидетельства
+          ЗАГС и справки о несудимости) с нотариальным заверением и апостилем на переводах. Григорий
+          подсказал как лучше сделать, все оформил. Документы приняли в Migri».
+        </p>
+        <p><strong>Елена М., Санкт-Петербург</strong></p>
+      </Card>
+
+      <Card>
+        <p>
+          «Приглашали Григория для устного перевода при регистрации брака в ЗАГСе и последующего
+          оформления доверенности у нотариуса. Очень пунктуальный, тактичный специалист с отличным
+          знанием юридической терминологии на обоих языках».
+        </p>
+        <p><strong>Анна и Микко, Санкт-Петербург — Хельсинки</strong></p>
+      </Card>
+
+      <Card>
+        <p>
+          «Григорий переводит нам договоры и техническую документацию с финского на русский и
+          английский. Работает напрямую, оперативно отвечает и предоставляет все закрывающие
+          документы для бухгалтерии».
+        </p>
+        <p><strong>ООО «БалтЛогистик», корпоративный клиент</strong></p>
+      </Card>
+    </FlexRow>
+
+    <p class="text-center">
+      Больше отзывов клиентов можно посмотреть в моей карточке на
+      <a href="https://share.google/hjNk8pb5s3rI6nVQ6" target="_blank" rel="noopener noreferrer"
+        >Google Картах (рейтинг 5.0)</a
+      >, а сканы дипломов СПбГУ и Хельсинкского университета — в разделе
+      <a href="/about/#diplomas">«Образование и квалификация»</a>.
+    </p>
+  </Section>
 
   <Section>
     <FaqPreview
