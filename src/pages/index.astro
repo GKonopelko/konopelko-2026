@@ -9,6 +9,7 @@ import Icon from '../components/ui/Icon.astro';
 import Card from '../components/ui/Card.astro';
 import Button from '../components/ui/Button.astro';
 import { TUTOR_PRICES } from '../data/prices';
+import { CONTACTS } from '../data/contacts';
 
 const TEACHER_INFO = {
   name: 'Конопелько Григорий Викторович',
@@ -27,8 +28,8 @@ const structuredData = {
   name: 'Репетитор финского языка - Григорий Конопелько',
   description: pageDescription,
   url: new URL(Astro.url.pathname, Astro.site).href,
-  telephone: '+7-911-777-02-97',
-  email: 'grigori.konopelko@mail.ru',
+  telephone: CONTACTS.phone.display,
+  email: CONTACTS.email.display,
   address: {
     '@type': 'PostalAddress',
     addressCountry: 'RU',
@@ -40,7 +41,6 @@ const structuredData = {
     '@type': 'Person',
     name: 'Григорий Конопелько',
     jobTitle: 'Репетитор финского языка',
-    experienceYears: '15',
     alumniOf: {
       '@type': 'CollegeOrUniversity',
       name: 'СПбГУ',
@@ -49,7 +49,7 @@ const structuredData = {
   offers: {
     '@type': 'Offer',
     description: 'Индивидуальные уроки финского языка онлайн',
-    price: '2100',
+    price: TUTOR_PRICES.onlineLesson.split('/')[0].replace(/\D/g, ''),
     priceCurrency: 'RUB',
   },
 };
@@ -187,6 +187,10 @@ const mainQuestions = [
           <li>Хотите комфортно общаться в магазине, у врача, с соседями</li>
           <li>Готовитесь к интервью в миграционной службе (Maahanmuuttovirasto)</li>
           <li>Помогаете ребенку-школьнику адаптироваться и подтянуть язык</li>
+          <li>
+            Нужен <a href="/translation/">письменный или нотариальный перевод документов</a> для подачи
+            в Migri и ЗАГС
+          </li>
         </ul>
       </Card>
 
@@ -254,5 +258,17 @@ const mainQuestions = [
       showMoreLink="/faq/"
       limit={3}
     />
+  </Section>
+  <Section>
+    <Card variant="wide-accent">
+      <h3>Услуги переводчика финского языка</h3>
+      <p>
+        Помимо преподавания, я более 15 лет работаю как <a href="/translation/"
+          >устный и письменный переводчик финского и английского языков</a
+        > в Санкт-Петербурге и онлайн: выполняю <a href="/translation/certification/"
+          >нотариальный перевод документов</a
+        >, сопровождаю сделки, переговоры и звонки в Финляндию.
+      </p>
+    </Card>
   </Section>
 </BaseLayout>

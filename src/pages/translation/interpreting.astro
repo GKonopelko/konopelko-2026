@@ -5,22 +5,66 @@ import FlexRow from '../../components/ui/FlexRow.astro';
 import Card from '../../components/ui/Card.astro';
 import Icon from '../../components/ui/Icon.astro';
 import Button from '../../components/ui/Button.astro';
+import FaqPreview from '../../components/faq/FaqPreview.astro';
 import CTASection from '../../components/sections/CTASection.astro';
+import { CONTACTS } from '../../data/contacts';
 import { TRANSLATION_PRICES } from '../../data/prices';
 
 const pageTitle =
-  'Устный перевод на финский и английский языки, перевод по телефону | Григорий Конопелько';
-const pageDescription =
-  'Устный перевод на финский и английский языки: последовательный, синхронный, перевод по телефону в Финляндии (врач, банк, Kela) и у нотариуса в Санкт-Петербурге.';
+  'Устный переводчик финского и английского языков в СПб и онлайн — перевод по телефону | Григорий Конопелько';
+const pageDescription = `Услуги устного переводчика финского и английского языков в Санкт-Петербурге (${TRANSLATION_PRICES.interpretingPerHour}) и по телефону/онлайн (${TRANSLATION_PRICES.phoneInterpreting}). ЗАГС, нотариус, переговоры, звонки в клиники, банки и Kela Финляндии.`;
+
+const interpretingQuestions = [
+  {
+    question: 'Какое минимальное время заказа устного переводчика в Санкт-Петербурге?',
+    answer: `<p>Для очного выезда в Санкт-Петербурге (ЗАГС, нотариус, суд, деловые переговоры) минимальный заказ составляет 3 часа (${TRANSLATION_PRICES.interpretingPerHour}). Для дистанционных звонков в Финляндию и коротких онлайн-встреч действует тариф от 30 минут (${TRANSLATION_PRICES.phoneInterpreting}).</p>`,
+  },
+  {
+    question: 'Как подготовиться к устному переводу, чтобы встреча прошла максимально эффективно?',
+    answer:
+      '<p>Заранее отправьте программу мероприятия, повестку переговоров, презентацию или список медицинских/юридических терминов. Это позволит мне подготовить профильный глоссарий и обеспечить точную передачу всех нюансов.</p>',
+  },
+  {
+    question: 'Работаете ли вы на мероприятиях, где требуется синхронный перевод?',
+    answer: `<p>Да, я выполняю синхронный перевод на конференциях, форумах и онлайн-вебинарах (${TRANSLATION_PRICES.simultaneousPerHour}). На длительных мероприятиях работаю в паре с проверенным коллегой-синхронистом со сменой каждые 20–30 минут по международному стандарту.</p>`,
+  },
+];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Устный переводчик финского и английского языков в Санкт-Петербурге и онлайн',
+  description: pageDescription,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  provider: {
+    '@type': 'ProfessionalService',
+    name: 'Переводчик финского языка Григорий Конопелько',
+    telephone: CONTACTS.phone.display,
+    address: {
+      '@type': 'PostalAddress',
+      ...CONTACTS.address.schema,
+    },
+  },
+  areaServed: ['Санкт-Петербург', 'Россия', 'Финляндия'],
+};
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription}>
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  faqData={interpretingQuestions}
+  structuredData={structuredData}
+>
   <Section>
-    <h1>Устный перевод на финский и английский и с финского и английского языков</h1>
-    <p class="text-center">финский – русский – финский • английский – русский – английский</p>
+    <h1>Устный переводчик финского и английского языков в Санкт-Петербурге и онлайн</h1>
+    <p class="text-center">
+      финский – русский – финский • английский – русский – английский • финский – английский –
+      финский
+    </p>
     <p class="text-center">
       <strong
-        >Работаю лично и со своей командой лучших устных переводчиков финского и английского языка.</strong
+        >Работаю лично напрямую без наценок агентств, а для синхронного перевода привлекаю
+        проверенных напарников-синхронистов.</strong
       >
     </p>
 
@@ -42,11 +86,10 @@ const pageDescription =
       всех участников беседы.
     </p>
     <p>
-      Задача профессионального переводчика — <a href="/translation/faq/#helpInterpreter">помочь</a>
-      собеседникам понять друг друга и полностью, до мелочей и нюансов, донести сообщение до слушателей.
-      Заказывайте услуги финских и английских синхронных и последовательных переводчиков <a
-        href="/about/">напрямую без посредников</a
-      >.
+      Задача профессионального переводчика — помочь собеседникам понять друг друга и полностью, до
+      мелочей и нюансов, донести сообщение до слушателей. Заказывайте услуги устного переводчика
+      финского и английского языков <a href="/about/">напрямую без посредников</a> (опыт работы более
+      15 лет, СПбГУ и Хельсинкский университет).
     </p>
 
     <h3>Ситуации, в которых я помогаю</h3>
@@ -120,10 +163,10 @@ const pageDescription =
         <h3>1. Громкая связь на встрече</h3>
         <p>
           Вы приходите на прием к врачу, в банк или госучреждение, подключаетесь по заранее
-          отправленной ссылке в <strong>Microsoft Teams</strong>
-          <strong>, Яндекс Телемост</strong> или <strong>Google Meet</strong>
-          (регистрация и установка не требуются), либо через <strong>VK Звонки</strong> / обычный телефон
-          и включаете громкую связь. Я переведу ваш диалог в реальном времени.
+          отправленной ссылке в <strong>Microsoft Teams</strong>, <strong>Яндекс Телемост</strong> или
+          <strong>Google Meet</strong> (регистрация и установка не требуются), либо через <strong
+            >VK Звонки</strong
+          > / обычный телефон и включаете громкую связь. Я переведу ваш диалог в реальном времени.
         </p>
       </Card>
 
@@ -146,6 +189,14 @@ const pageDescription =
         банка РФ) либо в евро картой зарубежного банка по платежной ссылке.
       </p>
     </Card>
+  </Section>
+
+  <Section>
+    <FaqPreview
+      title="Частые вопросы об устном переводе"
+      questions={interpretingQuestions}
+      showMoreLink="/translation/faq/"
+    />
   </Section>
 
   <CTASection

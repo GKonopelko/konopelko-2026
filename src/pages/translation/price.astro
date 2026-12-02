@@ -2,97 +2,158 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Section from '../../components/ui/Section.astro';
 import Card from '../../components/ui/Card.astro';
+import FaqPreview from '../../components/faq/FaqPreview.astro';
 import CTASection from '../../components/sections/CTASection.astro';
+import { CONTACTS } from '../../data/contacts';
 import { TRANSLATION_PRICES } from '../../data/prices';
 
-const pageTitle = 'Стоимость перевода и связанных услуг | Григорий Конопелько';
-const pageDescription = `Цены на устный и письменный перевод с финского и английского языков на русский и обратно. Стандартный документ ${TRANSLATION_PRICES.standardDoc}, устный перевод ${TRANSLATION_PRICES.interpretingPerHour}, перевод по телефону ${TRANSLATION_PRICES.phoneInterpreting}.`;
+const pageTitle =
+  'Цены на перевод финского и английского языков в СПб и онлайн — прайс-лист | Григорий Конопелько';
+const pageDescription = `Актуальные цены на письменный, устный и нотариальный перевод с финского и английского языков без посредников. Стандартный документ ${TRANSLATION_PRICES.standardDoc}, устный перевод ${TRANSLATION_PRICES.interpretingPerHour}, нотариальное заверение ${TRANSLATION_PRICES.notaryCertification}.`;
+
+const priceQuestions = [
+  {
+    question: 'Есть ли наценка за срочный перевод документов?',
+    answer:
+      '<p>Небольшие личные документы (свидетельства, справки, паспорта) я стараюсь выполнять в день обращения или на следующий рабочий день без дополнительной наценки. При больших объемах текста (от 8–10 учетных страниц в сутки) или работе в выходные дни стоимость согласовывается индивидуально до начала работы.</p>',
+  },
+  {
+    question: 'Предоставляете ли вы скидки при большом объеме заказа?',
+    answer:
+      '<p>Да, при заказе перевода крупных договоров, технических инструкций от 20 учетных страниц или при одновременном нотариальном заверении пакета из нескольких личных документов предоставляется скидка. Отправьте файлы на почту или в мессенджер для точного расчета.</p>',
+  },
+  {
+    question: 'Нужно ли вносить предоплату и как получить чек для бухгалтерии?',
+    answer:
+      '<p>С новыми частными клиентами работа ведется по предоплате после согласования точной стоимости и сроков (оплата по СБП, на карту РФ или в евро по ссылке).</p>',
+  },
+];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Прайс-лист на услуги переводчика финского и английского языков',
+  description: pageDescription,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  provider: {
+    '@type': 'ProfessionalService',
+    name: 'Переводчик финского языка Григорий Конопелько',
+    telephone: CONTACTS.phone.display,
+    address: {
+      '@type': 'PostalAddress',
+      ...CONTACTS.address.schema,
+    },
+  },
+  areaServed: ['Санкт-Петербург', 'Россия', 'Финляндия'],
+};
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription}>
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  faqData={priceQuestions}
+  structuredData={structuredData}
+>
   <Section>
-    <h1>Стоимость услуг</h1>
+    <h1>Цены на письменный, устный и нотариальный перевод (финский и английский языки)</h1>
     <p class="text-center">
-      Перевод с финского и английского языков на русский и с русского языка на финский и английский
-      без посредников.
+      Перевод в Санкт-Петербурге и онлайн в обоих направлениях: с финского и английского на русский
+      и с русского на финский и английский без посредников.
     </p>
   </Section>
 
   <Section background="light">
     <Card variant="wide">
-      <h2>Базовые тарифы</h2>
+      <h2>Базовые тарифы на перевод и заверение</h2>
       <ul class="price-list">
         <li>
-          <strong>Устный последовательный перевод:</strong>
+          <strong><a href="/translation/interpreting/">Устный последовательный перевод</a>:</strong>
           {TRANSLATION_PRICES.interpretingPerHour}
         </li>
         <li>
-          <strong>Устный перевод по телефону и громкой связи (включая звонки в Финляндию):</strong>
+          <strong
+            ><a href="/translation/interpreting/">Устный перевод по телефону и громкой связи</a>
+            (включая звонки в Финляндию):</strong
+          >
           {TRANSLATION_PRICES.phoneInterpreting}
         </li>
         <li>
-          <strong>Устный синхронный перевод:</strong>
+          <strong><a href="/translation/interpreting/">Устный синхронный перевод</a>:</strong>
           {TRANSLATION_PRICES.simultaneousPerHour}
         </li>
         <li>
-          <strong>Письменный перевод (стандартный документ):</strong>
+          <strong
+            ><a href="/translation/written/">Письменный перевод</a> (стандартный личный документ):</strong
+          >
           {TRANSLATION_PRICES.standardDoc}
         </li>
         <li>
-          <strong>Письменный перевод (нестандартный текст):</strong>
+          <strong
+            ><a href="/translation/written/">Письменный перевод</a> (нестандартный текст, договоры, техника):</strong
+          >
           {TRANSLATION_PRICES.writtenPerWord} ({TRANSLATION_PRICES.writtenPerPage})
         </li>
         <li>
-          <strong>Нотариальное заверение перевода:</strong>
+          <strong
+            ><a href="/translation/certification/">Нотариальное заверение перевода</a> в Санкт-Петербурге:</strong
+          >
           {TRANSLATION_PRICES.notaryCertification}
         </li>
         <li>
-          <strong>Проставление апостиля (ЗАГС / Минюст):</strong>
+          <strong
+            ><a href="/translation/apostille/">Проставление апостиля</a> (ЗАГС / Минюст):</strong
+          >
           {TRANSLATION_PRICES.apostille}
         </li>
       </ul>
     </Card>
 
     <Card variant="wide">
-      <h2>Перевод типовых документов (онлайн)</h2>
+      <h2>Перевод типовых документов (онлайн и в СПб)</h2>
       <p>
-        Для точного расчета стоимости и сроков вышлите файл, скан или фото документа по электронной
-        почте <strong>grigori.konopelko@mail.ru</strong> или свяжитесь любым удобным способом на странице
-        <a href="/translation/contact/">контактов</a>.
+        Заверение подписью и печатью дипломированного переводчика (в PDF или на бумаге) уже входит в
+        стоимость. Для точного расчета вышлите скан или фото документа по электронной почте
+        <a href={CONTACTS.email.href}><strong>{CONTACTS.email.display}</strong></a> или свяжитесь любым
+        удобным способом на странице <a href="/translation/contact/">контактов</a>.
       </p>
       <ul class="price-list">
         <li>
-          Онлайн-перевод свидетельства о рождении на финский язык — <strong
+          Перевод свидетельства о рождении с финского или на финский язык — <strong
             >{TRANSLATION_PRICES.standardDoc}</strong
           >
         </li>
         <li>
-          Онлайн-перевод свидетельства о браке или разводе на финский язык — <strong
+          Перевод свидетельства о браке или разводе с финского или на финский язык — <strong
             >{TRANSLATION_PRICES.standardDoc}</strong
           >
         </li>
         <li>
-          Онлайн-перевод аттестата с приложением на финский язык — <strong
+          Перевод справки о несудимости для ВНЖ Финляндии (Migri) — <strong
             >{TRANSLATION_PRICES.standardDoc}</strong
           >
         </li>
         <li>
-          Онлайн-перевод справки для военкомата с финского языка — <strong
+          Перевод аттестата с приложением на финский или английский язык — <strong
             >{TRANSLATION_PRICES.standardDoc}</strong
           >
         </li>
         <li>
-          Онлайн-перевод диплома (+ приложение к диплому) на финский язык — <strong
+          Перевод справки для военкомата с финского языка — <strong
+            >{TRANSLATION_PRICES.standardDoc}</strong
+          >
+        </li>
+        <li>
+          Перевод диплома (+ приложение с оценками) на финский или английский язык — <strong
             >{TRANSLATION_PRICES.standardDoc} (+ {TRANSLATION_PRICES.writtenPerWord})</strong
           >
         </li>
         <li>
-          Онлайн-перевод трудовой книжки на финский язык — <strong
+          Перевод трудовой книжки с финского или на финский язык — <strong
             >{TRANSLATION_PRICES.standardDoc}</strong
           >
         </li>
         <li>
-          Онлайн-перевод медицинской справки на финский язык — <strong
+          Перевод медицинской справки или выписки для клиник Финляндии — <strong
             >{TRANSLATION_PRICES.standardDoc}</strong
           >
         </li>
@@ -102,11 +163,19 @@ const pageDescription = `Цены на устный и письменный пе
     <Card variant="wide-accent">
       <h3>Порядок расчета и оплаты</h3>
       <p>
-        Оценка стоимости по скану или фото документа проводится оперативно, обычно в течение часа.
-        Оплата принимается в российских рублях (переводом через СБП или на карту банка РФ) либо в
-        евро картой зарубежного банка по платежной ссылке.
+        Оценка стоимости по скану или фото документа проводится оперативно, обычно в течение часа в
+        рабочее время. Оплата принимается в российских рублях (переводом через СБП, на карту банка
+        РФ) либо в евро картой зарубежного банка по платежной ссылке.
       </p>
     </Card>
+  </Section>
+
+  <Section>
+    <FaqPreview
+      title="Частые вопросы о ценах и оплате"
+      questions={priceQuestions}
+      showMoreLink="/translation/faq/"
+    />
   </Section>
 
   <CTASection
