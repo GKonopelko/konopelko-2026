@@ -106,6 +106,12 @@ export default defineConfig({
       entrypoint: 'astro/assets/services/sharp',
     },
   },
-  integrations: [react(), sitemap()],
+  integrations: [react(), sitemap({
+      filter: (page) =>
+        !page.includes('/semen/') &&
+        !page.includes('/sever/') &&
+        !page.includes('/tatyana/') &&
+        !page.includes('/pravila'),
+    }),],
   output: 'static',
 });

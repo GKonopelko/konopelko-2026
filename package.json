@@ -4,8 +4,8 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "npm run index && astro dev",
-  "index": "node generate-index.mjs",
-  "build": "npm run index && astro build",
+  "index": "node scripts/generate-index.mjs",
+  "build": "astro build && npm run index",
     "preview": "astro preview",
     "astro": "astro",
     "format": "prettier --write .",

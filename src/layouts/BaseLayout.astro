@@ -15,6 +15,7 @@ export interface Props {
   structuredData?: object;
   faqData?: Array<{ question: string; answer: string }>;
   lang?: 'ru' | 'fi' | 'en';
+  noindex?: boolean;
 }
 
 const {
@@ -24,6 +25,7 @@ const {
   structuredData,
   faqData = [],
   lang = 'ru',
+  noindex = false,
 } = Astro.props;
 
 // Определяем, относится ли страница к переводам
@@ -65,7 +67,7 @@ const jsonLdString = JSON.stringify(
     image: fullOgImage,
     priceRange: isTranslation
       ? `${currentTranslationPrices.writtenPerWord} — ${currentTranslationPrices.interpretingPerHour}`
-      : `${TUTOR_PRICES.pairLesson} — ${TUTOR_PRICES.onlineLesson}`,
+      : `${TUTOR_PRICES.doubleLesson} — ${TUTOR_PRICES.onlineLesson}`,
     address: {
       '@type': 'PostalAddress',
       addressCountry: 'RU',
@@ -131,6 +133,7 @@ const hreflangEn = new URL(`/translation/en${cleanPath}`, Astro.site).href;
 
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     {
       hasAllLanguages && (

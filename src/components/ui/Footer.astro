@@ -6,8 +6,19 @@ import { getNavigationState } from '../../data/navigation';
 
 const { lang } = getNavigationState(Astro.url.pathname);
 
-const footerContent = {
+const footerContent: Record<
+  'ru' | 'fi' | 'en',
+  {
+    title: string;
+    links: Array<{ href: string; label: string }>;
+    phone: string;
+    email: string;
+    copyright: string;
+  }
+> = {
   ru: {
+    title: '',
+    links: [],
     phone: 'Позвонить',
     email: 'Написать',
     copyright: '© Конопелько Григорий Викторович',

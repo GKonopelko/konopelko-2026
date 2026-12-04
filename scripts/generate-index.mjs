@@ -2,17 +2,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const contentDir = './src/content';
+const distDir = './dist';
 const indexOutput = './INDEX.md';
 const contextOutput = './site_context.md';
 
-function getFiles(dir) {
+function getFiles(dir, ext = '.md') {
   let results = [];
   if (!fs.existsSync(dir)) return results;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      results = results.concat(getFiles(fullPath));
-    } else if (entry.name.endsWith('.md') && entry.name !== 'test-article.md') {
+      results = results.concat(getFiles(fullPath, ext));
+    } else if (entry.name.endsWith(ext) && entry.name !== 'test-article.md') {
       results.push(fullPath);
     }
   }
@@ -34,11 +35,51 @@ function parseFrontmatter(raw) {
   return { meta, body };
 }
 
-const files = getFiles(contentDir);
+function htmlToCleanMarkdown(html, isHomePage = false) {
+  let text = html
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, '');
+
+  // На внутренних страницах вырезаем шапку и футер, чтобы не дублировать их
+  if (!isHomePage) {
+    text = text
+      .replace(/<header[\s\S]*?<\/header>/gi, '')
+      .replace(/<footer[\s\S]*?<\/footer>/gi, '');
+  }
+
+  text = text
+    .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n# $1\n')
+    .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n## $1\n')
+    .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, '\n### $1\n')
+    .replace(/<a[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)')
+    .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '\n* $1')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>|<\/div>|<\/section>|<\/footer>|<\/header>/gi, '\n');
+
+  text = text
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–')
+    .replace(/&laquo;/g, '«')
+    .replace(/&raquo;/g, '»')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
+
+  return text
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter((line, index, arr) => line !== '' || (index > 0 && arr[index - 1] !== ''))
+    .join('\n');
+}
+
+const files = getFiles(contentDir, '.md');
 const articles = [];
 const faqs = [];
-let contextText = `# ПОЛНЫЙ КОНТЕНТ САЙТА KONOPELKO.COM\n\n`;
+let contextText = `# ПОЛНЫЙ КОНТЕНТ И СТРАНИЦЫ САЙТА KONOPELKO.COM\n\n`;
 
+// 1. Собираем оригиналы статей и FAQ из src/content
 for (const file of files) {
   const raw = fs.readFileSync(file, 'utf-8');
   const stats = fs.statSync(file);
@@ -72,6 +113,28 @@ for (const file of files) {
       helsinki: meta.fb_helsinki || '⬜',
       pmzh: meta.fb_pmzh || '⬜',
     });
+  }
+}
+
+// 2. Добавляем скомпилированные страницы из dist/ (если сборка уже выполнена)
+if (fs.existsSync(distDir)) {
+  const htmlFiles = getFiles(distDir, '.html').sort();
+  for (const file of htmlFiles) {
+    const relPath = path.relative(distDir, file).replace(/\\/g, '/');
+
+    // Пропускаем страницы статей и FAQ, чтобы не дублировать их текст
+    if (
+      (relPath.startsWith('articles/') && relPath !== 'articles/index.html') ||
+      (relPath.startsWith('faq/') && relPath !== 'faq/index.html')
+    ) {
+      continue;
+    }
+
+    const isHomePage = relPath === 'index.html';
+    const html = fs.readFileSync(file, 'utf-8');
+    const cleanText = htmlToCleanMarkdown(html, isHomePage);
+
+    contextText += `\n========================================\nPAGE (RENDERED): /${relPath.replace(/index\.html$/, '')}\n========================================\n${cleanText}\n`;
   }
 }
 
