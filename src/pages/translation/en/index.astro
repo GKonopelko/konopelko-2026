@@ -7,17 +7,17 @@ import Icon from '../../../components/ui/Icon.astro';
 import Button from '../../../components/ui/Button.astro';
 import FaqPreview from '../../../components/faq/FaqPreview.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
+import { TRANSLATION_PRICES_I18N } from '../../../data/prices';
 
 const pageTitle =
   'Finnish-Russian-English Translator & Interpreter in Saint Petersburg | Grigori Konopelko';
-const pageDescription =
-  'Professional written translations and oral interpreting between Finnish, Russian, and English directly from an experienced native translator. Written translation from 5 RUB/word, interpreting from 2000 RUB/hour.';
+const pageDescription = `Professional written translations and oral interpreting between Finnish, Russian, and English directly from an experienced translator. Written translation ${TRANSLATION_PRICES_I18N.en.writtenPerWord}, interpreting ${TRANSLATION_PRICES_I18N.en.interpretingPerHour}.`;
 
 const translationQuestionsEn = [
   {
     question: 'How is the cost of written translation calculated?',
     answer:
-      '<p>The price depends on the volume and complexity of the text. The base rate starts from 5 RUB per word (with basic proofreading and formatting included).</p>',
+      '<p>The price depends on the volume (number of words or standard 1,800-character pages) and complexity of the text, with basic proofreading and formatting included. You can view the current rates on the <a href="/translation/en/price/">Pricing page</a> or send me your document for an exact quote.</p>',
   },
   {
     question: 'Do you provide notarized translations?',
@@ -52,7 +52,7 @@ const translationQuestionsEn = [
         <Icon name="bookOpen" />
         <h3>Written Translation</h3>
         <p>Official documents, personal certificates, general and specialized texts</p>
-        <p><strong>from 5 RUB / word</strong></p>
+        <p><strong>{TRANSLATION_PRICES_I18N.en.writtenPerWord}</strong></p>
         <Button href="/translation/en/written/" variant="text-link">Learn more →</Button>
       </Card>
 
@@ -60,7 +60,7 @@ const translationQuestionsEn = [
         <Icon name="users" />
         <h3>Interpreting</h3>
         <p>Consecutive and simultaneous interpreting in Saint Petersburg and online</p>
-        <p><strong>from 2000 RUB / hour</strong></p>
+        <p><strong>{TRANSLATION_PRICES_I18N.en.interpretingPerHour}</strong></p>
         <Button href="/translation/en/interpreting/" variant="text-link">Learn more →</Button>
       </Card>
     </FlexRow>
@@ -78,13 +78,13 @@ const translationQuestionsEn = [
   <Section background="light">
     <h2>Over 15 Years of Experience & Comprehensive Linguistic Services</h2>
     <p>
-      We are professional native translators with a deep understanding of Russian and Finnish
-      languages and business culture. We assist individuals, companies, and organizations in
+      I am a professional translator and interpreter with a deep understanding of Russian and
+      Finnish languages and business culture. I assist individuals, companies, and organizations in
       establishing and maintaining reliable relations with foreign partners.
     </p>
     <p>
-      Our specialization in Finnish, Russian, and English, combined with modern dictionaries and CAT
-      tools, guarantees the best price-to-quality ratio. We flexibly adapt to your needs and
+      My specialization in Finnish, Russian, and English, combined with modern dictionaries and CAT
+      tools, guarantees the best price-to-quality ratio. I flexibly adapt to your needs and
       deadlines without compromising on quality. <strong>Let's work together!</strong>
     </p>
   </Section>

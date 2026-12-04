@@ -28,7 +28,10 @@ function parseFrontmatter(raw) {
     for (const line of match[1].split(/\r?\n/)) {
       const [key, ...val] = line.split(':');
       if (key && val.length) {
-        meta[key.trim()] = val.join(':').trim().replace(/^["']|["']$/g, '');
+        meta[key.trim()] = val
+          .join(':')
+          .trim()
+          .replace(/^["']|["']$/g, '');
       }
     }
   }
@@ -83,7 +86,11 @@ let contextText = `# ПОЛНЫЙ КОНТЕНТ И СТРАНИЦЫ САЙТА 
 for (const file of files) {
   const raw = fs.readFileSync(file, 'utf-8');
   const stats = fs.statSync(file);
-  const updatedDate = stats.mtime.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  const updatedDate = stats.mtime.toLocaleDateString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+  });
   const relPath = path.relative(contentDir, file).replace(/\\/g, '/');
   const { meta, body } = parseFrontmatter(raw);
 
@@ -122,16 +129,26 @@ if (fs.existsSync(distDir)) {
   for (const file of htmlFiles) {
     const relPath = path.relative(distDir, file).replace(/\\/g, '/');
 
-    // Пропускаем страницы статей и FAQ, чтобы не дублировать их текст
+    // Пропускаем дубли статей/FAQ, а также закрытые личные и служебные страницы
     if (
       (relPath.startsWith('articles/') && relPath !== 'articles/index.html') ||
-      (relPath.startsWith('faq/') && relPath !== 'faq/index.html')
+      (relPath.startsWith('faq/') && relPath !== 'faq/index.html') ||
+      relPath.startsWith('semen/') ||
+      relPath.startsWith('sever/') ||
+      relPath.startsWith('tatyana/') ||
+      relPath.startsWith('pravila')
     ) {
       continue;
     }
 
-    const isHomePage = relPath === 'index.html';
     const html = fs.readFileSync(file, 'utf-8');
+
+    // Пропускаем технические HTML-файлы редиректов Astro
+    if (html.includes('http-equiv="refresh"')) {
+      continue;
+    }
+
+    const isHomePage = relPath === 'index.html';
     const cleanText = htmlToCleanMarkdown(html, isHomePage);
 
     contextText += `\n========================================\nPAGE (RENDERED): /${relPath.replace(/index\.html$/, '')}\n========================================\n${cleanText}\n`;

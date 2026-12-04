@@ -6,6 +6,7 @@ import Card from '../../../components/ui/Card.astro';
 import Icon from '../../../components/ui/Icon.astro';
 import Button from '../../../components/ui/Button.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
+import { TRANSLATION_PRICES_I18N } from '../../../data/prices';
 
 const pageTitle = 'Finnish-Russian-English Interpreting | Grigori Konopelko';
 const pageDescription =
@@ -81,7 +82,7 @@ const pageDescription =
           The speaker pauses every 1 to 3 minutes so the interpreter can convey the message.
           Consecutive interpreting requires no additional technical equipment.
         </p>
-        <p><strong>from 2000 RUB / hour</strong></p>
+        <p><strong>{TRANSLATION_PRICES_I18N.en.interpretingPerHour}</strong></p>
       </Card>
 
       <Card>
@@ -92,13 +93,13 @@ const pageDescription =
           and headsets (a team of two interpreters alternating every 20–30 minutes) or online via
           Zoom.
         </p>
-        <p><strong>from 5000 RUB / hour</strong></p>
+        <p><strong>{TRANSLATION_PRICES_I18N.en.simultaneousPerHour}</strong></p>
       </Card>
     </FlexRow>
   </Section>
 
   <CTASection
-    badgeText="from 2000 RUB / hour"
+    badgeText={TRANSLATION_PRICES_I18N.en.interpretingPerHour}
     title="Let's work together!"
     subtitle="Contact me to agree on the date, format, and exact cost of interpreting."
     buttonText="Order interpreting"

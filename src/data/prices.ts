@@ -34,8 +34,16 @@ export const TRANSLATION_PRICES_I18N = {
 // Сохраняем обратную совместимость для всех русских страниц
 export const TRANSLATION_PRICES = TRANSLATION_PRICES_I18N.ru;
 
+export const LESSON_DURATION = {
+  single: '50 мин',
+  singleFull: '50 минут',
+  double: '100 мин',
+  doubleFull: '100 минут',
+  packageCount: '4 урока',
+} as const;
+
 export const TUTOR_PRICES = {
-  onlineLesson: '2 100 ₽ (28 €) / 50 мин',
-  doubleLesson: '4 000 ₽ (53 €) / 100 мин',
-  packageFour: '8 000 ₽ (108 €) / 4 урока по 50 мин',
+  onlineLesson: `2 100 ₽ (28 €) / ${LESSON_DURATION.single}`,
+  doubleLesson: `4 000 ₽ (53 €) / ${LESSON_DURATION.double}`,
+  packageFour: `8 000 ₽ (108 €) / ${LESSON_DURATION.packageCount} по ${LESSON_DURATION.single}`,
 };
