@@ -3,3 +3,5 @@ node_modules/
 dist/ 
 .obsidian
 update-pravila.bat
+INDEX.md
+site_context.md

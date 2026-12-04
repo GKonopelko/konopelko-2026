@@ -8,6 +8,10 @@ const faqCollection = defineCollection({
     order: z.number().default(100),
     featured: z.boolean().default(false),
     category: z.enum(['learning', 'translation']).default('learning'),
+    fb_rvf: z.string().nullable().optional(),
+    fb_helsinki: z.string().nullable().optional(),
+    fb_pmzh: z.string().nullable().optional(),
+    fb_result: z.string().optional(),
   }),
 });
 
@@ -20,6 +24,10 @@ const articlesCollection = defineCollection({
     category: z.enum(['learning', 'translation', 'both']).default('learning'),
     lang: z.enum(['ru', 'fi', 'en']).default('ru'),
     draft: z.boolean().default(false),
+    fb_rvf: z.string().optional(),
+    fb_helsinki: z.string().optional(),
+    fb_pmzh: z.string().optional(),
+    fb_result: z.string().optional(),
   }),
 });
 
