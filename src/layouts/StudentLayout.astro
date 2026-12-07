@@ -1,0 +1,137 @@
+---
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+import Icon from '../components/ui/Icon.astro';
+import Section from '../components/ui/Section.astro';
+import FlexRow from '../components/ui/FlexRow.astro';
+import BaseLayout from './BaseLayout.astro';
+
+export interface ScheduleItem {
+  student?: string; // Имя (если учеников несколько)
+  times: string[]; // Строки расписания
+}
+
+export interface MaterialItem {
+  title: string;
+  label: string;
+  url: string;
+}
+
+export interface Props {
+  title: string;
+  description?: string;
+  schedules: ScheduleItem[];
+  materials: MaterialItem[];
+  showTeams?: boolean; // Показывать ли карточку Teams (для тех, кто занимается в Teams)
+}
+
+const {
+  title,
+  description = `Персональная страница ${title} для занятий финским языком`,
+  schedules,
+  materials,
+  showTeams = true,
+} = Astro.props;
+
+// Общая ссылка-приглашение в Teams (меняется один раз здесь)
+const TEAMS_INVITE_URL = 'https://teams.live.com/l/invite/FEAjqn2pr4HPjTviw?v=g1';
+---
+
+<BaseLayout title={title} description={description} noindex={true}>
+  <Section>
+    <div class="student-header">
+      <h1>{title}</h1>
+    </div>
+  </Section>
+
+  <!-- Блок расписания (подстраивается под 1 или нескольких учеников) -->
+  <Section>
+    <h2>Расписание занятий</h2>
+    <FlexRow>
+      {
+        schedules.map((item) => (
+          <Card variant={schedules.length === 1 ? 'wide' : undefined}>
+            {item.student && <h3>{item.student}</h3>}
+            <div class="schedule-times">
+              {item.times.map((time) => (
+                <p>{time}</p>
+              ))}
+            </div>
+          </Card>
+        ))
+      }
+    </FlexRow>
+  </Section>
+
+  <!-- Блок подключения и материалов -->
+  <Section>
+    <h2>Материалы и подключение</h2>
+    <FlexRow>
+      {
+        showTeams && (
+          <Card>
+            <h3>Урок</h3>
+            <p>Используем бесплатный Microsoft Teams</p>
+            <Button
+              href={TEAMS_INVITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="primary"
+            >
+              <Icon name="video" /> Подключение
+            </Button>
+          </Card>
+        )
+      }
+
+      {
+        materials.map((mat) => (
+          <Card>
+            <h3>{mat.title}</h3>
+            <Button href={mat.url} target="_blank" rel="noopener noreferrer" variant="primary">
+              <Icon name="bookOpen" /> {mat.label}
+            </Button>
+          </Card>
+        ))
+      }
+    </FlexRow>
+  </Section>
+
+  <!-- Общие словари для всех учеников -->
+  <Section>
+    <h2>Полезные ресурсы</h2>
+    <FlexRow>
+      <Card>
+        <h3>Формы склонения слов</h3>
+        <Button
+          href="https://fi.wiktionary.org/wiki/Wikisanakirja:Etusivu"
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="button-link"
+        >
+          Wikisanakirja
+        </Button>
+      </Card>
+
+      <Card>
+        <h3>Поиск форм глаголов</h3>
+        <Button
+          href="https://www.verbix.com/find-verb/"
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="button-link"
+        >
+          Verbix
+        </Button>
+      </Card>
+    </FlexRow>
+  </Section>
+
+  <!-- Индивидуальный блок оплаты (передаётся внутрь шаблона) -->
+  <Section>
+    <h2>Оплата</h2>
+    <FlexRow>
+      <slot name="payment" />
+    </FlexRow>
+  </Section>
+</BaseLayout>

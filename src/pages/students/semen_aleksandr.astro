@@ -1,0 +1,49 @@
+---
+import StudentLayout from '../../layouts/StudentLayout.astro';
+import Card from '../../components/ui/Card.astro';
+import Button from '../../components/ui/Button.astro';
+import Icon from '../../components/ui/Icon.astro';
+---
+
+<StudentLayout
+  title="Семён и Александр"
+  showTeams={true}
+  schedules={[
+    {
+      student: 'Семён',
+      times: ['Понедельник, 13:30–14:30 МСК', 'Вторник, 16:00–17:00 МСК'],
+    },
+    {
+      student: 'Александр',
+      times: ['Вторник, 19:00–21:00 МСК'],
+    },
+  ]}
+  materials={[
+    {
+      title: 'Материалы',
+      label: 'Открыть',
+      url: 'https://drive.google.com/drive/folders/1H-P45PbX1DpbqYEh6S4UyC0Bz4J4sga9?usp=drive_link',
+    },
+    {
+      title: 'Конспект',
+      label: 'Семён',
+      url: 'https://docs.google.com/document/d/1qd8bLmCBvLtCDI_yALhF2_fMzn0_8VHFxeq29lKMtpI/edit?usp=drive_link',
+    },
+    {
+      title: 'Конспект',
+      label: 'Александр',
+      url: 'https://docs.google.com/document/d/1GMr1H6Nw7m2bacFglhdnS66WBbssZi7b8nm0_wHDs4I/edit?usp=sharing',
+    },
+  ]}
+>
+  <Card slot="payment">
+    <Button
+      href="https://docs.google.com/spreadsheets/d/1gPkRkdxTkyor3rjnBpX-xLfaOcaJZs7WoT0aUvLX-L8/edit?usp=sharing"
+      target="_blank"
+      rel="noopener noreferrer"
+      variant="button-link"
+    >
+      <Icon name="file-text" /> Состояние оплаты
+    </Button>
+  </Card>
+</StudentLayout>

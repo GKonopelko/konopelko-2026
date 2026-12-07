@@ -100,6 +100,11 @@ export default defineConfig({
     // Старые глубокие пути из Search Console (404)
     '/en/tasks-in-russia.html': '/translation/en/',
     '/ru/zadaniya-v-rossii.html': '/translation/fi/assignments/',
+
+    // Перенос страниц учеников в папку /students/
+    '/semen': '/students/semen_aleksandr/',
+    '/tatyana': '/students/tatyana/',
+    '/sever': '/students/sever/',
   },
 
   vite: {
@@ -119,6 +124,7 @@ export default defineConfig({
     react(),
     sitemap({
       filter: (page) =>
+        !page.includes('/students/') &&
         !page.includes('/404') &&
         !page.includes('/semen/') &&
         !page.includes('/sever/') &&
