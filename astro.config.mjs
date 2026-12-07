@@ -90,8 +90,17 @@ export default defineConfig({
 
     '/price-en.html': '/translation/en/price/',
     '/price-en': '/translation/en/price/',
-  },
 
+    // Короткие пути, которые отдают 404 в Search Console
+    '/interpreting': '/translation/interpreting/',
+    '/apostille': '/translation/apostille/',
+    '/certification': '/translation/certification/',
+    '/written': '/translation/written/',
+
+    // Старые глубокие пути из Search Console (404)
+    '/en/tasks-in-russia.html': '/translation/en/',
+    '/ru/zadaniya-v-rossii.html': '/translation/fi/assignments/',
+  },
 
   vite: {
     resolve: {
@@ -106,12 +115,16 @@ export default defineConfig({
       entrypoint: 'astro/assets/services/sharp',
     },
   },
-  integrations: [react(), sitemap({
+  integrations: [
+    react(),
+    sitemap({
       filter: (page) =>
+        !page.includes('/404') &&
         !page.includes('/semen/') &&
         !page.includes('/sever/') &&
         !page.includes('/tatyana/') &&
         !page.includes('/pravila'),
-    }),],
+    }),
+  ],
   output: 'static',
 });
