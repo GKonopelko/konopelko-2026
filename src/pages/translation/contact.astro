@@ -6,7 +6,7 @@ import Card from '../../components/ui/Card.astro';
 import FaqPreview from '../../components/faq/FaqPreview.astro';
 import ContactCards from '../../components/sections/ContactCards.astro';
 import { CONTACTS } from '../../data/contacts';
-import { TRANSLATION_PRICES } from '../../data/prices';
+import { PRICES } from '../../data/prices';
 
 const pageTitle = 'Заказать перевод финского языка в СПб и онлайн — контакты | Григорий Конопелько';
 const pageDescription =
@@ -67,7 +67,7 @@ const structuredData = {
 const contactQuestions = [
   {
     question: 'Как заказать письменный перевод и узнать точную цену?',
-    answer: `Отправьте файл, скан или фото документа по электронной почте или в мессенджер. Я оценю точную стоимость (${TRANSLATION_PRICES.writtenPerWord}) и сроки. После согласования и оплаты вы получите готовый перевод в срок.`,
+    answer: `Отправьте файл, скан или фото документа по электронной почте или в мессенджер. Я оценю точную стоимость (от ${PRICES.ru.translation.writtenPerWord} / слово) и сроки. После согласования и оплаты вы получите готовый перевод в срок.`,
   },
   {
     question: 'Как быстро выполняется перевод документов?',
@@ -82,7 +82,12 @@ const contactQuestions = [
 ];
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription} structuredData={structuredData}>
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  faqData={contactQuestions}
+  structuredData={structuredData}
+>
   <Section>
     <h1>Контакты и заказ перевода финского языка</h1>
     <p class="text-center">

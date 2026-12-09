@@ -6,7 +6,7 @@ import Analytics from '../components/analytics/Analytics.astro';
 import ScrollAnimations from '../components/scripts/ScrollAnimations.astro';
 import '../styles/global.css';
 import { CONTACTS } from '../data/contacts';
-import { TRANSLATION_PRICES_I18N, TUTOR_PRICES } from '../data/prices';
+import { RATES, formatPrice } from '../data/prices';
 
 export interface Props {
   title: string;
@@ -53,8 +53,6 @@ const ogLocales = {
 
 const siteName = siteNames[lang];
 
-const currentTranslationPrices = TRANSLATION_PRICES_I18N[lang];
-
 const jsonLdString = JSON.stringify(
   structuredData || {
     '@context': 'https://schema.org',
@@ -66,8 +64,8 @@ const jsonLdString = JSON.stringify(
     email: CONTACTS.email.display,
     image: fullOgImage,
     priceRange: isTranslation
-      ? `${currentTranslationPrices.writtenPerWord} — ${currentTranslationPrices.interpretingPerHour}`
-      : `${TUTOR_PRICES.doubleLesson} — ${TUTOR_PRICES.onlineLesson}`,
+      ? `${formatPrice(RATES.translation.writtenPerWord, 2)} — ${formatPrice(RATES.translation.interpretingPerHour)}`
+      : `${formatPrice(RATES.tutor.single)} — ${formatPrice(RATES.tutor.double)}`,
     address: {
       '@type': 'PostalAddress',
       addressCountry: 'RU',

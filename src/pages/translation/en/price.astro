@@ -3,16 +3,118 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Section from '../../../components/ui/Section.astro';
 import Card from '../../../components/ui/Card.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { TRANSLATION_PRICES_I18N } from '../../../data/prices';
+import { CONTACTS } from '../../../data/contacts';
+import { PRICES, RATES } from '../../../data/prices';
 
-const prices = TRANSLATION_PRICES_I18N.en;
+const prices = PRICES.en.translation;
 
 const pageTitle = 'Translation & Interpreting Pricing | Grigori Konopelko';
-const pageDescription =
-  'Rates for Finnish, Russian, and English written translation, consecutive and simultaneous interpreting, notarization, and apostille services.';
+const pageDescription = `Rates for Finnish, Russian, and English written translation (from ${prices.writtenPerWord} / word), interpreting (from ${prices.interpretingPerHour} / hour), notarization, and apostille services.`;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Translation & Interpreting Pricing (Finnish, Russian, English)',
+  description: pageDescription,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Translation & Interpreting Rates',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        name: 'Consecutive interpreting',
+        price: RATES.translation.interpretingPerHour,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.interpretingPerHour,
+          priceCurrency: 'RUB',
+          unitText: 'hour',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Simultaneous interpreting',
+        price: RATES.translation.simultaneousPerHour,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.simultaneousPerHour,
+          priceCurrency: 'RUB',
+          unitText: 'hour',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Written translation (per word)',
+        price: RATES.translation.writtenPerWord,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.writtenPerWord,
+          priceCurrency: 'RUB',
+          unitText: 'word',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Written translation (per page)',
+        price: RATES.translation.writtenPerPage,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.writtenPerPage,
+          priceCurrency: 'RUB',
+          unitText: 'page (1,800 characters)',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Notarization of translation',
+        price: RATES.translation.notaryCertification,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.notaryCertification,
+          priceCurrency: 'RUB',
+          unitText: 'document',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Apostille affixing',
+        price: RATES.translation.apostille,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.apostille,
+          priceCurrency: 'RUB',
+          unitText: 'document',
+        },
+      },
+    ],
+  },
+  provider: {
+    '@type': 'ProfessionalService',
+    name: 'Grigori Konopelko — Finnish-Russian-English Translator & Interpreter',
+    telephone: CONTACTS.phone.display,
+    knowsLanguage: ['en', 'fi', 'ru'],
+    address: {
+      '@type': 'PostalAddress',
+      ...CONTACTS.address.schema,
+    },
+  },
+  areaServed: ['Saint Petersburg', 'Russia', 'Finland'],
+};
 ---
 
-<BaseLayout lang="en" title={pageTitle} description={pageDescription}>
+<BaseLayout
+  lang="en"
+  title={pageTitle}
+  description={pageDescription}
+  structuredData={structuredData}
+>
   <Section>
     <h1>Cost of Services</h1>
     <p class="text-center">
@@ -27,23 +129,23 @@ const pageDescription =
       <ul class="price-list">
         <li>
           <strong>Consecutive interpreting:</strong>
-          {prices.interpretingPerHour}
+          from {prices.interpretingPerHour} / hour
         </li>
         <li>
           <strong>Simultaneous interpreting:</strong>
-          {prices.simultaneousPerHour}
+          from {prices.simultaneousPerHour} / hour
         </li>
         <li>
           <strong>Written translation:</strong>
-          {prices.writtenPerWord} ({prices.writtenPerPage})
+          from {prices.writtenPerWord} / word (from {prices.writtenPerPage} / page of 1,800 characters)
         </li>
         <li>
           <strong>Notarization of translation:</strong>
-          {prices.notaryCertification}
+          from {prices.notaryCertification} / document
         </li>
         <li>
           <strong>Apostille affixing (Civil Registry Office / Ministry of Justice):</strong>
-          {TRANSLATION_PRICES_I18N.en.apostille}
+          from {prices.apostille} / document
         </li>
       </ul>
     </Card>

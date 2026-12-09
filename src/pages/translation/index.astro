@@ -10,20 +10,20 @@ import CTASection from '../../components/sections/CTASection.astro';
 import TranslatorExperience from '../../components/sections/TranslatorExperience.astro';
 import ContactCards from '../../components/sections/ContactCards.astro';
 import { CONTACTS } from '../../data/contacts';
-import { TRANSLATION_PRICES } from '../../data/prices';
+import { PRICES, RATES } from '../../data/prices';
 
 const pageTitle =
   'Услуги переводчика финского языка в СПб и онлайн — письменный, устный и нотариальный перевод | Григорий Конопелько';
-const pageDescription = `Услуги частного переводчика финского и английского языков без посредников. Письменный перевод ${TRANSLATION_PRICES.standardDoc}, нотариальное заверение ${TRANSLATION_PRICES.notaryCertification}, устный перевод ${TRANSLATION_PRICES.interpretingPerHour}. Опыт 15+ лет.`;
+const pageDescription = `Услуги частного переводчика финского и английского языков без посредников. Письменный перевод от ${PRICES.ru.translation.standardDoc} / документ, нотариальное заверение от ${PRICES.ru.translation.notaryCertification} / документ, устный перевод от ${PRICES.ru.translation.interpretingPerHour} / час. Опыт 15+ лет.`;
 
 const translationQuestions = [
   {
     question: 'Как рассчитывается стоимость письменного перевода?',
-    answer: `<p>Стоимость определяется типом и сложностью текста. Перевод стандартного личного документа — ${TRANSLATION_PRICES.standardDoc}, нестандартных текстов — ${TRANSLATION_PRICES.writtenPerWord} (${TRANSLATION_PRICES.writtenPerPage} с базовой корректурой и форматированием).</p>`,
+    answer: `<p>Стоимость определяется типом и сложностью текста. Перевод стандартного личного документа — от ${PRICES.ru.translation.standardDoc} / документ, нестандартных текстов — от ${PRICES.ru.translation.writtenPerWord} / слово (от ${PRICES.ru.translation.writtenPerPage} / страница (1800 знаков) с базовой корректурой и форматированием).</p>`,
   },
   {
     question: 'Можно ли сделать нотариально заверенный перевод?',
-    answer: `<p>Да, я оформляю нотариально заверенные переводы (${TRANSLATION_PRICES.notaryCertification}). Срок выполнения — обычно, 1-2 рабочих дня.</p>`,
+    answer: `<p>Да, я оформляю нотариально заверенные переводы (от ${PRICES.ru.translation.notaryCertification} / документ). Срок выполнения — обычно, 1-2 рабочих дня.</p>`,
   },
   {
     question: 'В каком виде принимаются и выдаются файлы?',
@@ -36,6 +36,7 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
   name: 'Переводчик финского языка Григорий Конопелько',
+  description: pageDescription,
   url: 'https://konopelko.com/translation/',
   telephone: CONTACTS.phone.display,
   email: CONTACTS.email.display,
@@ -62,34 +63,42 @@ const structuredData = {
     itemListElement: [
       {
         '@type': 'Offer',
+        price: RATES.translation.standardDoc,
+        priceCurrency: 'RUB',
         itemOffered: {
           '@type': 'Service',
           name: 'Письменный перевод финского языка',
-          url: 'https://konopelko.com/written/',
+          url: 'https://konopelko.com/translation/written/',
         },
       },
       {
         '@type': 'Offer',
+        price: RATES.translation.notaryCertification,
+        priceCurrency: 'RUB',
         itemOffered: {
           '@type': 'Service',
           name: 'Нотариальный перевод документов с финского и на финский язык',
-          url: 'https://konopelko.com/certification/',
+          url: 'https://konopelko.com/translation/certification/',
         },
       },
       {
         '@type': 'Offer',
+        price: RATES.translation.interpretingPerHour,
+        priceCurrency: 'RUB',
         itemOffered: {
           '@type': 'Service',
           name: 'Устный переводчик финского языка в Санкт-Петербурге и онлайн',
-          url: 'https://konopelko.com/interpreting/',
+          url: 'https://konopelko.com/translation/interpreting/',
         },
       },
       {
         '@type': 'Offer',
+        price: RATES.translation.apostille,
+        priceCurrency: 'RUB',
         itemOffered: {
           '@type': 'Service',
           name: 'Апостиль и легализация документов для Финляндии',
-          url: 'https://konopelko.com/apostille/',
+          url: 'https://konopelko.com/translation/apostille/',
         },
       },
     ],
@@ -121,7 +130,7 @@ const structuredData = {
         <Icon name="bookOpen" />
         <h3>Письменный перевод</h3>
         <p>Официальные документы, личные справки, договоры, медицинские и технические тексты</p>
-        <p><strong>{TRANSLATION_PRICES.standardDoc}</strong></p>
+        <p><strong>от {PRICES.ru.translation.standardDoc} / документ</strong></p>
         <Button href="/translation/written/" variant="text-link">Подробнее →</Button>
       </Card>
 
@@ -129,7 +138,7 @@ const structuredData = {
         <Icon name="users" />
         <h3>Устный перевод</h3>
         <p>Последовательный и синхронный перевод в Санкт-Петербурге, онлайн и по телефону</p>
-        <p><strong>{TRANSLATION_PRICES.interpretingPerHour}</strong></p>
+        <p><strong>от {PRICES.ru.translation.interpretingPerHour} / час</strong></p>
         <Button href="/translation/interpreting/" variant="text-link">Подробнее →</Button>
       </Card>
 
@@ -140,7 +149,7 @@ const structuredData = {
           Официальное заверение подписи переводчика у нотариуса в СПб для ЗАГСа, суда и других
           официальных органов
         </p>
-        <p><strong>{TRANSLATION_PRICES.notaryCertification}</strong></p>
+        <p><strong>от {PRICES.ru.translation.notaryCertification} / документ</strong></p>
         <Button href="/translation/certification/" variant="text-link">Подробнее →</Button>
       </Card>
     </FlexRow>

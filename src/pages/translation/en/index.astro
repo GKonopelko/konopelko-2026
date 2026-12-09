@@ -7,11 +7,11 @@ import Icon from '../../../components/ui/Icon.astro';
 import Button from '../../../components/ui/Button.astro';
 import FaqPreview from '../../../components/faq/FaqPreview.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { TRANSLATION_PRICES_I18N } from '../../../data/prices';
+import { PRICES } from '../../../data/prices';
 
 const pageTitle =
   'Finnish-Russian-English Translator & Interpreter in Saint Petersburg | Grigori Konopelko';
-const pageDescription = `Professional written translations and oral interpreting between Finnish, Russian, and English directly from an experienced translator. Written translation ${TRANSLATION_PRICES_I18N.en.writtenPerWord}, interpreting ${TRANSLATION_PRICES_I18N.en.interpretingPerHour}.`;
+const pageDescription = `Professional written translations and oral interpreting between Finnish, Russian, and English directly from an experienced translator. Written translation from ${PRICES.en.translation.writtenPerWord}/ word, interpreting from ${PRICES.en.translation.interpretingPerHour}/ hour.`;
 
 const translationQuestionsEn = [
   {
@@ -52,7 +52,7 @@ const translationQuestionsEn = [
         <Icon name="bookOpen" />
         <h3>Written Translation</h3>
         <p>Official documents, personal certificates, general and specialized texts</p>
-        <p><strong>{TRANSLATION_PRICES_I18N.en.writtenPerWord}</strong></p>
+        <p><strong>from {PRICES.en.translation.writtenPerWord} / word</strong></p>
         <Button href="/translation/en/written/" variant="text-link">Learn more →</Button>
       </Card>
 
@@ -60,7 +60,7 @@ const translationQuestionsEn = [
         <Icon name="users" />
         <h3>Interpreting</h3>
         <p>Consecutive and simultaneous interpreting in Saint Petersburg and online</p>
-        <p><strong>{TRANSLATION_PRICES_I18N.en.interpretingPerHour}</strong></p>
+        <p><strong>from {PRICES.en.translation.interpretingPerHour} / hour</strong></p>
         <Button href="/translation/en/interpreting/" variant="text-link">Learn more →</Button>
       </Card>
     </FlexRow>

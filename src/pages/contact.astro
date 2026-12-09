@@ -5,11 +5,11 @@ import FlexRow from '../components/ui/FlexRow.astro';
 import Card from '../components/ui/Card.astro';
 import FaqPreview from '../components/faq/FaqPreview.astro';
 import ContactCards from '../components/sections/ContactCards.astro';
-import { TUTOR_PRICES } from '../data/prices';
+import { PRICING, RATES, formatPrice, formatDuration } from '../data/prices';
 
 const pageTitle = 'Запись на уроки финского | Контакты репетитора Григория Конопелько';
 const pageDescription =
-  'Запишитесь на онлайн-урок финского языка по тел. +7 911 777 02 97. Индивидуальные занятия для учеников из России, Финляндии и других стран. WhatsApp, Telegram, Email.';
+  'Запишитесь на онлайн-урок финского языка по тел. ${CONTCTS.phone.display}. Индивидуальные занятия для учеников из России, Финляндии и других стран. WhatsApp, Telegram, Email.';
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -45,12 +45,11 @@ const structuredData = {
 const contactQuestions = [
   {
     question: 'Сколько стоят занятия?',
-    answer: `Разовый онлайн-урок — ${TUTOR_PRICES.onlineLesson}, сдвоенное занятие — ${TUTOR_PRICES.doubleLesson}. Абонемент на 4 урока — ${TUTOR_PRICES.packageFour}.`,
+    answer: `Разовый онлайн-урок (${formatDuration(1)}) — ${formatPrice(RATES.tutor.single)}, сдвоенное занятие (${formatDuration(2)}) — ${formatPrice(RATES.tutor.double)}. Абонемент на месяц (${PRICING.packageLessons} уроков): ${formatPrice(RATES.tutor.subSingle)} за одинарные или ${formatPrice(RATES.tutor.subDouble)} за сдвоенные занятия.`,
   },
   {
     question: 'Какой график занятий?',
-    answer:
-      'Гибкий график: утренние, дневные или вечерние занятия 2–3 раза в неделю. Стандартный урок длится 50 минут, но для быстрого прогресса рекомендую сдвоенные уроки по 100 минут 2 раза в неделю. Работаю с 9:00 до 21:00 по московскому времени.',
+    answer: `Гибкий график: утренние, дневные или вечерние занятия 2–3 раза в неделю. Стандартный урок длится ${PRICING.lessonMinutes} минут, но для быстрого прогресса рекомендую сдвоенные уроки по ${PRICING.lessonMinutes * 2} минут 2 раза в неделю. Работаю с 9:00 до 21:00 по московскому времени.`,
   },
   {
     question: 'Как проходит первое занятие?',
@@ -92,8 +91,9 @@ const contactQuestions = [
             или Microsoft Teams, все учебники и аудиоматериалы предоставляю в электронном виде.
           </li>
           <li>
-            <strong>Оплата занятий:</strong> в рублях (СБП или перевод на карту РФ) либо в евро (оплата
-            картами зарубежных банков по ссылке или через сервисы переводов).
+            <strong>Оплата занятий:</strong> в рублях (СБП или перевод на карту РФ), либо в евро (+{
+              PRICING.euMarkupPercent
+            }% за конвертацию и обслуживание шлюза).
           </li>
           <li>
             <strong>Перенос и отмена:</strong> предупредить об изменении времени необходимо минимум за

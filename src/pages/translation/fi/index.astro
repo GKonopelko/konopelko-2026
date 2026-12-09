@@ -7,22 +7,22 @@ import Icon from '../../../components/ui/Icon.astro';
 import Button from '../../../components/ui/Button.astro';
 import FaqPreview from '../../../components/faq/FaqPreview.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { TRANSLATION_PRICES_I18N } from '../../../data/prices';
+import { CONTACTS } from '../../../data/contacts';
+import { PRICES, RATES } from '../../../data/prices';
 
-const prices = TRANSLATION_PRICES_I18N.fi;
+const prices = PRICES.fi.translation;
 
 const pageTitle = 'Venäjän kielen kääntäjä ja tulkki | Grigori Konopelko';
-const pageDescription =
-  'Venäjän kielen tulkkaukset ja käännökset luotettavasti yli 15 vuoden kokemuksella Suomessa ja Venäjällä. Laadukkaat kielipalvelut suoraan ammattikääntäjältä ilman välikäsiä.';
+const pageDescription = `Venäjän kielen tulkkaukset (alk. ${prices.interpretingPerHour} / tunti) ja käännökset (alk. ${prices.writtenPerWord} / sana) luotettavasti yli 15 vuoden kokemuksella Suomessa ja Venäjällä. Suoraan ammattikääntäjältä ilman välikäsiä.`;
 
 const translationQuestionsFi = [
   {
     question: 'Miten kirjallisen käännöksen hinta määräytyy?',
-    answer: `<p>Käännöksen hinta riippuu tekstin laajuudesta ja vaativuudesta. Perushinta on ${prices.writtenPerWord} (${prices.writtenPerPage} sis. perusoikoluvun ja muotoilun).</p>`,
+    answer: `<p>Käännöksen hinta riippuu tekstin laajuudesta ja vaativuudesta. Perushinta on alk. ${prices.writtenPerWord} / sana (alk. ${prices.writtenPerPage} / sivu, 1800 merkkiä, sis. perusoikoluvun ja muotoilun).</p>`,
   },
   {
     question: 'Teettekö virallisia, notaarin vahvistamia käännöksiä?',
-    answer: `<p>Kyllä, teen notaarin vahvistamia virallisia käännöksiä (${prices.notaryCertification}) sekä kääntäjän leimalla varustettuja käännöksiä. Toimitusaika on yleensä 1 työpäivä.</p>`,
+    answer: `<p>Kyllä, teen notaarin vahvistamia virallisia käännöksiä (alk. ${prices.notaryCertification} / asiakirja) sekä kääntäjän leimalla varustettuja käännöksiä. Toimitusaika on yleensä 1 työpäivä.</p>`,
   },
   {
     question: 'Missä muodossa tiedostot voi lähettää ja miten valmis käännös toimitetaan?',
@@ -30,6 +30,49 @@ const translationQuestionsFi = [
       '<p>Otan vastaan muokattavia tiedostoja (doc, docx, rtf) sekä skannauksia ja valokuvia asiakirjoista. Valmiin käännöksen lähetän sähköpostitse tai luovutan henkilökohtaisesti Pietarissa.</p>',
   },
 ];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: 'Grigori Konopelko — Venäjän kielen kääntäjä ja tulkki',
+  description: pageDescription,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  telephone: CONTACTS.phone.display,
+  email: CONTACTS.email.display,
+  priceRange: '€€',
+  address: {
+    '@type': 'PostalAddress',
+    ...CONTACTS.address.schema,
+  },
+  areaServed: ['Suomi', 'Venäjä', 'Pietari'],
+  knowsLanguage: ['fi', 'ru', 'en'],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Käännös- ja tulkkauspalvelut',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        price: RATES.translation.writtenPerWord,
+        priceCurrency: 'RUB',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Kirjalliset käännökset (suomi, venäjä, englanti)',
+          url: 'https://konopelko.com/translation/fi/interpreting/',
+        },
+      },
+      {
+        '@type': 'Offer',
+        price: RATES.translation.interpretingPerHour,
+        priceCurrency: 'RUB',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Konsekutiivi- ja simultaanitulkkaukset',
+          url: 'https://konopelko.com',
+        },
+      },
+    ],
+  },
+};
 ---
 
 <BaseLayout
@@ -37,6 +80,7 @@ const translationQuestionsFi = [
   title={pageTitle}
   description={pageDescription}
   faqData={translationQuestionsFi}
+  structuredData={structuredData}
 >
   <Section>
     <h1>Venäjän kielen tulkkaukset ja käännökset luotettavasti</h1>
@@ -55,7 +99,7 @@ const translationQuestionsFi = [
         <Icon name="bookOpen" />
         <h3>Kirjalliset käännökset</h3>
         <p>Yleiskielen ja erikoisalojen käännökset sekä asiakirjojen viralliset käännökset</p>
-        <p><strong>{prices.writtenPerWord}</strong></p>
+        <p><strong>alk. {prices.writtenPerWord} / sana</strong></p>
         <Button href="/translation/fi/written/" variant="text-link">Lue lisää →</Button>
       </Card>
 
@@ -63,7 +107,7 @@ const translationQuestionsFi = [
         <Icon name="users" />
         <h3>Tulkkauspalvelut</h3>
         <p>Konsekutiivi- ja simultaanitulkkaukset Pietarissa sekä etänä verkossa</p>
-        <p><strong>{prices.interpretingPerHour}</strong></p>
+        <p><strong>alk. {prices.interpretingPerHour} / tunti</strong></p>
         <Button href="/translation/fi/interpreting/" variant="text-link">Lue lisää →</Button>
       </Card>
     </FlexRow>

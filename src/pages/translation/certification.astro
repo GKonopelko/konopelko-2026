@@ -6,16 +6,19 @@ import Button from '../../components/ui/Button.astro';
 import FaqPreview from '../../components/faq/FaqPreview.astro';
 import CTASection from '../../components/sections/CTASection.astro';
 import { CONTACTS } from '../../data/contacts';
-import { TRANSLATION_PRICES } from '../../data/prices';
+import { RATES, formatPrice } from '../../data/prices';
+
+const notaryPrice = formatPrice(RATES.translation.notaryCertification);
+const standardDocPrice = formatPrice(RATES.translation.standardDoc);
 
 const pageTitle =
   'Нотариальный перевод с финского и английского языков в СПб — заверение печатью | Григорий Конопелько';
-const pageDescription = `Нотариальное заверение перевода с финского и английского языков в Санкт-Петербурге (${TRANSLATION_PRICES.notaryCertification}) или удостоверение печатью дипломированного переводчика (бесплатно в PDF и на бумаге). Срок — 1 рабочий день.`;
+const pageDescription = `Нотариальное заверение перевода с финского и английского языков в Санкт-Петербурге (${notaryPrice}) или удостоверение печатью дипломированного переводчика (бесплатно в PDF и на бумаге). Срок — 1 рабочий день.`;
 
 const certificationQuestions = [
   {
     question: 'Сколько стоит нотариальный перевод с финского языка в Санкт-Петербурге?',
-    answer: `<p>Стоимость складывается из цены самого перевода (${TRANSLATION_PRICES.standardDoc} для стандартного личного документа) и нотариального удостоверения подписи переводчика (${TRANSLATION_PRICES.notaryCertification}). При одновременном заверении нескольких документов предоставляется скидка.</p>`,
+    answer: `<p>Стоимость складывается из цены самого перевода (${standardDocPrice} для стандартного личного документа) и нотариального удостоверения подписи переводчика (${notaryPrice}). При одновременном заверении нескольких документов предоставляется скидка.</p>`,
   },
   {
     question: 'Нужно ли везти оригинал документа для нотариального заверения?',
@@ -35,10 +38,22 @@ const structuredData = {
   name: 'Нотариальный перевод и заверение документов с финского и английского языков',
   description: pageDescription,
   url: new URL(Astro.url.pathname, Astro.site).href,
+  offers: {
+    '@type': 'Offer',
+    price: RATES.translation.notaryCertification,
+    priceCurrency: 'RUB',
+    priceSpecification: {
+      '@type': 'UnitPriceSpecification',
+      price: RATES.translation.notaryCertification,
+      priceCurrency: 'RUB',
+      description: `Нотариальное заверение перевода — ${notaryPrice} (заверение печатью переводчика — бесплатно)`,
+    },
+  },
   provider: {
     '@type': 'ProfessionalService',
     name: 'Переводчик финского языка Григорий Конопелько',
     telephone: CONTACTS.phone.display,
+    knowsLanguage: ['ru', 'fi', 'en'],
     address: {
       '@type': 'PostalAddress',
       ...CONTACTS.address.schema,
@@ -89,7 +104,7 @@ const structuredData = {
       <h2>2. Нотариальное заверение перевода в Санкт-Петербурге</h2>
       <p>
         Нотариально заверенный перевод делается <strong>только в бумажном виде</strong> ({
-          TRANSLATION_PRICES.notaryCertification
+          notaryPrice
         }). Это единый документ, включающий в себя оригинал (либо нотариальную копию или
         распечатку), перевод, подпись переводчика, а также подпись и печать нотариуса.
       </p>

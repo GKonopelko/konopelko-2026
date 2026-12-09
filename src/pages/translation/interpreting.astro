@@ -8,16 +8,16 @@ import Button from '../../components/ui/Button.astro';
 import FaqPreview from '../../components/faq/FaqPreview.astro';
 import CTASection from '../../components/sections/CTASection.astro';
 import { CONTACTS } from '../../data/contacts';
-import { TRANSLATION_PRICES } from '../../data/prices';
+import { PRICES, RATES } from '../../data/prices';
 
 const pageTitle =
   'Устный переводчик финского и английского языков в СПб и онлайн — перевод по телефону | Григорий Конопелько';
-const pageDescription = `Услуги устного переводчика финского и английского языков в Санкт-Петербурге (${TRANSLATION_PRICES.interpretingPerHour}) и по телефону/онлайн (${TRANSLATION_PRICES.phoneInterpreting}). ЗАГС, нотариус, переговоры, звонки в клиники, банки и Kela Финляндии.`;
+const pageDescription = `Услуги устного переводчика финского и английского языков в Санкт-Петербурге (от ${PRICES.ru.translation.interpretingPerHour} / час) и по телефону/онлайн (от ${PRICES.ru.translation.phoneInterpreting} / 30 мин). ЗАГС, нотариус, переговоры, звонки в клиники, банки и Kela Финляндии.`;
 
 const interpretingQuestions = [
   {
     question: 'Какое минимальное время заказа устного переводчика в Санкт-Петербурге?',
-    answer: `<p>Для очного выезда в Санкт-Петербурге (ЗАГС, нотариус, суд, деловые переговоры) минимальный заказ составляет 3 часа (${TRANSLATION_PRICES.interpretingPerHour}). Для дистанционных звонков в Финляндию и коротких онлайн-встреч действует тариф от 30 минут (${TRANSLATION_PRICES.phoneInterpreting}).</p>`,
+    answer: `<p>Для очного выезда в Санкт-Петербурге (ЗАГС, нотариус, суд, деловые переговоры) минимальный заказ составляет 3 часа (от ${PRICES.ru.translation.interpretingPerHour} / час). Для дистанционных звонков в Финляндию и коротких онлайн-встреч действует тариф от 30 минут (от ${PRICES.ru.translation.phoneInterpreting} / 30 мин).</p>`,
   },
   {
     question: 'Как подготовиться к устному переводу, чтобы встреча прошла максимально эффективно?',
@@ -26,7 +26,7 @@ const interpretingQuestions = [
   },
   {
     question: 'Работаете ли вы на мероприятиях, где требуется синхронный перевод?',
-    answer: `<p>Да, я выполняю синхронный перевод на конференциях, форумах и онлайн-вебинарах (${TRANSLATION_PRICES.simultaneousPerHour}). На длительных мероприятиях работаю в паре с проверенным коллегой-синхронистом со сменой каждые 20–30 минут по международному стандарту.</p>`,
+    answer: `<p>Да, я выполняю синхронный перевод на конференциях, форумах и онлайн-вебинарах (от ${PRICES.ru.translation.simultaneousPerHour} / час). На длительных мероприятиях работаю в паре с проверенным коллегой-синхронистом со сменой каждые 20–30 минут по международному стандарту.</p>`,
   },
 ];
 
@@ -36,10 +36,53 @@ const structuredData = {
   name: 'Устный переводчик финского и английского языков в Санкт-Петербурге и онлайн',
   description: pageDescription,
   url: new URL(Astro.url.pathname, Astro.site).href,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Тарифы на устный перевод',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        name: 'Последовательный устный перевод',
+        price: RATES.translation.interpretingPerHour,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.interpretingPerHour,
+          priceCurrency: 'RUB',
+          unitText: 'час',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Устный перевод по телефону и громкой связи',
+        price: RATES.translation.phoneInterpreting,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.phoneInterpreting,
+          priceCurrency: 'RUB',
+          unitText: '30 мин',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Синхронный перевод',
+        price: RATES.translation.simultaneousPerHour,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.simultaneousPerHour,
+          priceCurrency: 'RUB',
+          unitText: 'час',
+        },
+      },
+    ],
+  },
   provider: {
     '@type': 'ProfessionalService',
     name: 'Переводчик финского языка Григорий Конопелько',
     telephone: CONTACTS.phone.display,
+    knowsLanguage: ['ru', 'fi', 'en'],
     address: {
       '@type': 'PostalAddress',
       ...CONTACTS.address.schema,
@@ -123,7 +166,7 @@ const structuredData = {
           Выступающий делает паузы после 1–2 предложений, чтобы переводчик мог перевести сказанное.
           Подходит для переговоров, нотариуса и официальных встреч.
         </p>
-        <p><strong>{TRANSLATION_PRICES.interpretingPerHour}</strong></p>
+        <p><strong>от {PRICES.ru.translation.interpretingPerHour} / час</strong></p>
       </Card>
 
       <Card>
@@ -134,7 +177,7 @@ const structuredData = {
           банке либо закажите звонок в финское ведомство.
         </p>
         <p>
-          <strong>{TRANSLATION_PRICES.phoneInterpreting}</strong>
+          <strong>от {PRICES.ru.translation.phoneInterpreting} / 30 мин</strong>
         </p>
       </Card>
 
@@ -145,7 +188,7 @@ const structuredData = {
           Перевод осуществляется одновременно с речью говорящего через наушники (работает команда из
           двух переводчиков со сменой каждые 20–30 минут) или онлайн в Zoom / Яндекс Телемост.
         </p>
-        <p><strong>{TRANSLATION_PRICES.simultaneousPerHour}</strong></p>
+        <p><strong>от {PRICES.ru.translation.simultaneousPerHour} / час</strong></p>
       </Card>
     </FlexRow>
   </Section>
@@ -166,7 +209,7 @@ const structuredData = {
           отправленной ссылке в <strong>Microsoft Teams</strong>, <strong>Яндекс Телемост</strong> или
           <strong>Google Meet</strong> (регистрация и установка не требуются), либо через <strong
             >VK Звонки</strong
-          > / обычный телефон и включаете громкую связь. Я переведу ваш диалог в реальном времени.
+          > / обычный телефон и включаете громкую связь. Я переведу ваш диалог в реаль времени.
         </p>
       </Card>
 
@@ -200,7 +243,7 @@ const structuredData = {
   </Section>
 
   <CTASection
-    badgeText={TRANSLATION_PRICES.interpretingPerHour}
+    badgeText={`от ${PRICES.ru.translation.interpretingPerHour} / час`}
     title="Давайте работать вместе!"
     subtitle="Свяжитесь со мной для согласования даты, формата и стоимости устного перевода."
     buttonText="Заказать устный перевод"

@@ -6,17 +6,71 @@ import Card from '../../../components/ui/Card.astro';
 import Icon from '../../../components/ui/Icon.astro';
 import Button from '../../../components/ui/Button.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { TRANSLATION_PRICES_I18N } from '../../../data/prices';
+import { CONTACTS } from '../../../data/contacts';
+import { PRICES, RATES } from '../../../data/prices';
 
-const prices = TRANSLATION_PRICES_I18N.fi;
+const prices = PRICES.fi.translation;
 
 const pageTitle =
   'Venäjän kielen tulkkaukset — konsekutiivi- ja simultaanitulkkaus | Grigori Konopelko';
-const pageDescription =
-  'Ammattitaitoiset venäjä–suomi–venäjä ja venäjä–englanti–venäjä tulkkaukset Pietarissa ja etänä verkossa. Konferenssi-, neuvottelu-, oikeus- ja asioimistulkkaus ilman välikäsiä.';
+const pageDescription = `Ammattitaitoiset venäjä–suomi–venäjä ja venäjä–englanti–venäjä tulkkaukset Pietarissa (alk. ${prices.interpretingPerHour} / tunti) ja etänä verkossa. Konferenssi-, neuvottelu-, oikeus- ja asioimistulkkaus ilman välikäsiä.`;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Venäjän kielen tulkkaukset — konsekutiivi- ja simultaanitulkkaus',
+  description: pageDescription,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Tulkkauksen hinnasto',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        name: 'Konsekutiivitulkkaus',
+        price: RATES.translation.interpretingPerHour,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.interpretingPerHour,
+          priceCurrency: 'RUB',
+          unitText: 'tunti',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Simultaanitulkkaus',
+        price: RATES.translation.simultaneousPerHour,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.simultaneousPerHour,
+          priceCurrency: 'RUB',
+          unitText: 'tunti',
+        },
+      },
+    ],
+  },
+  provider: {
+    '@type': 'ProfessionalService',
+    name: 'Grigori Konopelko — Venäjän kielen kääntäjä ja tulkki',
+    telephone: CONTACTS.phone.display,
+    knowsLanguage: ['fi', 'ru', 'en'],
+    address: {
+      '@type': 'PostalAddress',
+      ...CONTACTS.address.schema,
+    },
+  },
+  areaServed: ['Suomi', 'Venäjä', 'Pietari'],
+};
 ---
 
-<BaseLayout lang="fi" title={pageTitle} description={pageDescription}>
+<BaseLayout
+  lang="fi"
+  title={pageTitle}
+  description={pageDescription}
+  structuredData={structuredData}
+>
   <Section>
     <h1>Venäjän kielen tulkkaukset</h1>
     <p class="text-center">
@@ -92,7 +146,7 @@ const pageDescription =
           Puhuja pitää taukoja 1–2 virkkeen tai lyhyen puheenvuoron jälkeen, jolloin tulkki kääntää
           sanotun. Konsekutiivitulkkaus ei vaadi erillistä tulkkauslaitteistoa.
         </p>
-        <p><strong>{prices.interpretingPerHour}</strong></p>
+        <p><strong>alk. {prices.interpretingPerHour} / tunti</strong></p>
       </Card>
 
       <Card>
@@ -102,13 +156,13 @@ const pageDescription =
           Tulkkaus tapahtuu samanaikaisesti puhujan puheen kanssa tulkkauskopissa kuulokkeiden
           kautta (kahden tulkin tiimi 20–30 minuutin vuoroissa) tai etänä Zoomissa.
         </p>
-        <p><strong>{prices.simultaneousPerHour}</strong></p>
+        <p><strong>alk. {prices.simultaneousPerHour} / tunti</strong></p>
       </Card>
     </FlexRow>
   </Section>
 
   <CTASection
-    badgeText={prices.interpretingPerHour}
+    badgeText={`alk. ${prices.interpretingPerHour} / tunti`}
     title="Tavoitteena tyytyväinen asiakas!"
     subtitle="Ota yhteyttä ajankohdan, tulkkausmuodon ja tarkan hinnan sopimiseksi."
     buttonText="Pyydä tarjous tulkkauksesta"

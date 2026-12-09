@@ -3,16 +3,118 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Section from '../../../components/ui/Section.astro';
 import Card from '../../../components/ui/Card.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { TRANSLATION_PRICES_I18N } from '../../../data/prices';
+import { CONTACTS } from '../../../data/contacts';
+import { PRICES, RATES } from '../../../data/prices';
 
-const prices = TRANSLATION_PRICES_I18N.fi;
+const prices = PRICES.fi.translation;
 
 const pageTitle = 'Käännösten ja tulkkauksen hinnasto | Grigori Konopelko';
-const pageDescription =
-  'Venäjä–suomi–venäjä ja venäjä–englanti–venäjä käännösten ja tulkkausten hinnat suoraan ammattikääntäjältä ilman välikäsiä. Notaarin vahvistus ja apostille.';
+const pageDescription = `Venäjä–suomi–venäjä ja venäjä–englanti–venäjä käännösten (alk. ${prices.writtenPerWord} / sana) ja tulkkausten (alk. ${prices.interpretingPerHour} / tunti) hinnat suoraan ammattikääntäjältä ilman välikäsiä. Notaarin vahvistus ja apostille.`;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Käännösten ja tulkkauksen hinnasto (suomi, venäjä, englanti)',
+  description: pageDescription,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Käännös- ja tulkkauspalveluiden hinnasto',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        name: 'Konsekutiivitulkkaus',
+        price: RATES.translation.interpretingPerHour,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.interpretingPerHour,
+          priceCurrency: 'RUB',
+          unitText: 'tunti',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Simultaanitulkkaus',
+        price: RATES.translation.simultaneousPerHour,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.simultaneousPerHour,
+          priceCurrency: 'RUB',
+          unitText: 'tunti',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Kirjallinen käännös (sanahinta)',
+        price: RATES.translation.writtenPerWord,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.writtenPerWord,
+          priceCurrency: 'RUB',
+          unitText: 'sana',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Kirjallinen käännös (sivuhinta)',
+        price: RATES.translation.writtenPerPage,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.writtenPerPage,
+          priceCurrency: 'RUB',
+          unitText: 'sivu (1800 merkkiä)',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Notaarin vahvistama käännös',
+        price: RATES.translation.notaryCertification,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.notaryCertification,
+          priceCurrency: 'RUB',
+          unitText: 'asiakirja',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Apostille-todistuksen hankinta',
+        price: RATES.translation.apostille,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.apostille,
+          priceCurrency: 'RUB',
+          unitText: 'asiakirja',
+        },
+      },
+    ],
+  },
+  provider: {
+    '@type': 'ProfessionalService',
+    name: 'Grigori Konopelko — Venäjän kielen kääntäjä ja tulkki',
+    telephone: CONTACTS.phone.display,
+    knowsLanguage: ['fi', 'ru', 'en'],
+    address: {
+      '@type': 'PostalAddress',
+      ...CONTACTS.address.schema,
+    },
+  },
+  areaServed: ['Suomi', 'Venäjä', 'Pietari'],
+};
 ---
 
-<BaseLayout lang="fi" title={pageTitle} description={pageDescription}>
+<BaseLayout
+  lang="fi"
+  title={pageTitle}
+  description={pageDescription}
+  structuredData={structuredData}
+>
   <Section>
     <h1>Hinnasto ja hinnoitteluperusteet</h1>
     <p class="text-center">
@@ -27,23 +129,23 @@ const pageDescription =
       <ul class="price-list">
         <li>
           <strong>Konsekutiivitulkkaus:</strong>
-          {prices.interpretingPerHour}
+          alk. {prices.interpretingPerHour} / tunti
         </li>
         <li>
           <strong>Simultaanitulkkaus:</strong>
-          {prices.simultaneousPerHour}
+          alk. {prices.simultaneousPerHour} / tunti
         </li>
         <li>
           <strong>Kirjallinen käännös:</strong>
-          {prices.writtenPerWord} ({prices.writtenPerPage})
+          alk. {prices.writtenPerWord} / sana (alk. {prices.writtenPerPage} / sivu, 1800 merkkiä)
         </li>
         <li>
           <strong>Notaarin vahvistama käännös:</strong>
-          {prices.notaryCertification}
+          alk. {prices.notaryCertification} / asiakirja
         </li>
         <li>
           <strong>Apostille-todistuksen hankinta Venäjällä (ZAGS / oikeusministeriö):</strong>
-          {TRANSLATION_PRICES_I18N.fi.apostille}
+          alk. {prices.apostille} / asiakirja
         </li>
       </ul>
     </Card>
@@ -58,7 +160,7 @@ const pageDescription =
       </p>
       <p>
         Palkkion suuruus pitkäaikaisista tulkkaustöistä sovitaan erikseen, ja hinta riippuu
-        tilanteen vaativuudesta, matkan pituudesta sekä aikataulusta. Tulkkaustapahtumaa edeltää
+        tilanteen vaativuuden, matkan pituuden sekä aikataulusta. Tulkkaustapahtumaa edeltää
         perusteellinen valmistautuminen, joten toimitattehan esitykset ja tausta-aineistot
         etukäteen.
       </p>

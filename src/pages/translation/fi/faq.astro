@@ -3,9 +3,9 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Section from '../../../components/ui/Section.astro';
 import FaqSection from '../../../components/faq/FaqSection.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { TRANSLATION_PRICES_I18N } from '../../../data/prices';
+import { PRICES } from '../../../data/prices';
 
-const prices = TRANSLATION_PRICES_I18N.fi;
+const prices = PRICES.fi.translation;
 
 const pageTitle = 'Usein kysytyt kysymykset tulkkauksesta ja käännöksistä | Grigori Konopelko';
 const pageDescription =
@@ -24,10 +24,11 @@ const faqQuestionsFi = [
     question: 'Mitä tulkkaus ja käännös maksavat?',
     answer: `
       <p>Voitte työskennellä kääntäjän kanssa suoraan ja jättää välikädet ja alihankkijat pois. Se nopeuttaa prosessia, parantaa työn laatua ja mahdollistaa suoran tiedonkulun.</p>
-      <p><strong>Tulkkaus:</strong> Perushinta Pietarissa on ${prices.interpretingPerHour} (minimitilaus 3 tuntia). Pietarin ulkopuolella (Helsingissä, Kotkassa, Lappeenrannassa, Kouvolassa, Lahdessa, Turussa, Moskovassa, Viipurissa ja muualla) on aina päivähinnoittelu. Pitkäaikaiset toimeksiannot ja useamman päivän työmatkat sovitaan erikseen.</p>
-      <p><strong>Kirjallinen käännös:</strong> Perushinta on ${prices.writtenPerWord} (${prices.writtenPerPage}). Lopullinen hinta määritellään toimeksiannon vaativuuden, kiireellisyyden ja laajuuden perusteella. Säännöllisten toimeksiantojen kohdalla neuvottelemme edullisemman hinnan.</p>
+      <p><strong>Tulkkaus:</strong> Perushinta Pietarissa on alk. ${prices.interpretingPerHour} / tunti (minimitilaus 3 tuntia). Pietarin ulkopuolella (Helsingissä, Kotkassa, Lappeenrannassa, Kouvolassa, Lahdessa, Turussa, Moskovassa, Viipurissa ja muualla) on aina päivähinnoittelu. Pitkäaikaiset toimeksiannot ja useamman päivän työmatkat sovitaan erikseen.</p>
+      <p><strong>Kirjallinen käännös:</strong> Perushinta on alk. ${prices.writtenPerWord} / sana (alk. ${prices.writtenPerPage} / sivu, 1800 merkkiä). Lopullinen hinta määritellään toimeksiannon vaativuuden, kiireellisyyden ja laajuuden perusteella. Säännöllisten toimeksiantojen kohdalla neuvottelemme edullisemman hinnan.</p>
     `,
   },
+
   {
     question: 'Konsekutiivisesti vai simultaanisesti?',
     answer: `

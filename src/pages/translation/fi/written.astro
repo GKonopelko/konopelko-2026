@@ -6,48 +6,114 @@ import Card from '../../../components/ui/Card.astro';
 import Icon from '../../../components/ui/Icon.astro';
 import Button from '../../../components/ui/Button.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { TRANSLATION_PRICES_I18N } from '../../../data/prices';
+import { CONTACTS } from '../../../data/contacts';
+import { PRICES, RATES } from '../../../data/prices';
 
-const prices = TRANSLATION_PRICES_I18N.fi;
+const prices = PRICES.fi.translation;
 
 const pageTitle = 'Venäjän kielen käännökset luotettavasti | Grigori Konopelko';
-const pageDescription =
-  'Yleiskielen ja erikoisalojen käännökset sekä asiakirjojen viralliset käännökset venäjä–suomi–venäjä ja venäjä–englanti–venäjä suoraan ammattikääntäjältä ilman välikäsiä.';
+const pageDescription = `Yleiskielen ja erikoisalojen käännökset (alk. ${prices.writtenPerWord} / sana) sekä asiakirjojen viralliset käännökset venäjä–suomi–venäjä ja venäjä–englanti–venäjä suoraan ammattikääntäjältä ilman välikäsiä.`;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Venäjän kielen kirjalliset käännökset (suomi, venäjä, englanti)',
+  description: pageDescription,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Kirjallisten käännösten hinnasto',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        name: 'Kirjallinen käännös (sanahinta)',
+        price: RATES.translation.writtenPerWord,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.writtenPerWord,
+          priceCurrency: 'RUB',
+          unitText: 'sana',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Kirjallinen käännös (sivuhinta)',
+        price: RATES.translation.writtenPerPage,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.writtenPerPage,
+          priceCurrency: 'RUB',
+          unitText: 'sivu (1800 merkkiä)',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Notaarin vahvistama käännös',
+        price: RATES.translation.notaryCertification,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.notaryCertification,
+          priceCurrency: 'RUB',
+          unitText: 'asiakirja',
+        },
+      },
+    ],
+  },
+  provider: {
+    '@type': 'ProfessionalService',
+    name: 'Grigori Konopelko — Venäjän kielen kääntäjä ja tulkki',
+    telephone: CONTACTS.phone.display,
+    knowsLanguage: ['fi', 'ru', 'en'],
+    address: {
+      '@type': 'PostalAddress',
+      ...CONTACTS.address.schema,
+    },
+  },
+  areaServed: ['Suomi', 'Venäjä', 'Pietari'],
+};
 
 const translationAreasFi = [
   {
     sphere: 'Viralliset asiakirjat',
     examples:
-      'Kauppa- ja väestörekisteriotteet, syntymä- ja vihkitodistukset, tutkintotodistukset, passien kopiot, valtakirjat',
+      'kauppa- ja väestörekisteriotteet, syntymä- ja vihkitodistukset, tutkintotodistukset, passien kopiot, valtakirjat',
   },
   {
     sphere: 'Liike-elämä ja talous',
     examples:
-      'Sopimukset, tarjoukset, yhtiöjärjestykset, tilinpäätökset, kokouspöytäkirjat, verotustodistukset',
+      'sopimukset, tarjoukset, yhtiöjärjestykset, tilinpäätökset, kokouspöytäkirjat, verotustodistukset',
   },
   {
     sphere: 'Tekniikka ja teollisuus',
     examples:
-      'Käyttöohjeet, tekninen dokumentaatio, tuotekuvaukset, metalli-, muovi- ja puuteollisuuden materiaalit',
+      'käyttöohjeet, tekninen dokumentaatio, tuotekuvaukset, metalli-, muovi- ja puuteollisuuden materiaalit',
   },
   {
     sphere: 'Rakentaminen ja kiinteistöt',
     examples:
-      'Kauppakirjat, kiinteistörekisteriotteet, projekti- ja rakennusasiakirjat, kuntotarkastusraportit',
+      'kauppakirjat, kiinteistörekisteriotteet, projekti- ja rakennusasiakirjat, kuntotarkastusraportit',
   },
   {
     sphere: 'Oikeus ja hallinto',
-    examples: 'Haastehakemukset, tuomioistuinten päätökset, viranomaiskirjeenvaihto, lausunnot',
+    examples: 'haastehakemukset, tuomioistuinten päätökset, viranomaiskirjeenvaihto, lausunnot',
   },
   {
     sphere: 'Markkinointi ja verkkosivut',
     examples:
-      'Venäjän- ja suomenkieliset verkkosivut, esitteet, mainostekstit, matkailualan materiaalit',
+      'venäjän- ja suomenkieliset verkkosivut, esitteet, mainostekstit, matkailualan materiaalit',
   },
 ];
 ---
 
-<BaseLayout lang="fi" title={pageTitle} description={pageDescription}>
+<BaseLayout
+  lang="fi"
+  title={pageTitle}
+  description={pageDescription}
+  structuredData={structuredData}
+>
   <Section>
     <h1>Venäjän kielen käännökset luotettavasti</h1>
     <p class="text-center">
@@ -96,7 +162,7 @@ const translationAreasFi = [
           Viralliseksi vahvistetut käännökset suomesta ja englannista venäjäksi Venäjän viranomaisia
           varten. Virallisen kääntäjän allekirjoituksen vahvistaa Venäjällä julkinen notaari.
         </p>
-        <p><strong>{prices.notaryCertification}</strong></p>
+        <p><strong>alk. {prices.notaryCertification} / asiakirja</strong></p>
       </Card>
 
       <Card>
@@ -106,27 +172,26 @@ const translationAreasFi = [
           Virallisten asiakirjojen ja henkilökohtaisten todistusten käännökset venäjästä suomeksi
           tai englanniksi Suomen viranomaisia, oppilaitoksia ja Maahanmuuttovirastoa (Migri) varten.
         </p>
-        <p><strong>{prices.writtenPerWord}</strong></p>
+        <p><strong>alk. {prices.writtenPerWord} / sana</strong></p>
       </Card>
     </FlexRow>
   </Section>
 
   <Section background="light">
     <h2>Erikoisalat ja käännöskohteet</h2>
-    <FlexRow>
+    <ul>
       {
         translationAreasFi.map((item) => (
-          <Card>
-            <h3>{item.sphere}</h3>
-            <p>{item.examples}</p>
-          </Card>
+          <li>
+            <strong>{item.sphere}:</strong> {item.examples}.
+          </li>
         ))
       }
-    </FlexRow>
+    </ul>
   </Section>
 
   <CTASection
-    badgeText={prices.writtenPerWord}
+    badgeText={`alk. ${prices.writtenPerWord} / sana`}
     title="Tavoitteena tyytyväinen asiakas!"
     subtitle="Saat selville käännöksen hinnan ja toimitusajan lähettämällä tiedoston, skannauksen tai kuvan sähköpostitse grigori.konopelko@mail.ru, Telegramissa tai WhatsAppissa."
     buttonText="Lähetä tiedosto arvioitavaksi"

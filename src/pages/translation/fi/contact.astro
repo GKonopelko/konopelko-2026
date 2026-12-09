@@ -4,9 +4,10 @@ import Section from '../../../components/ui/Section.astro';
 import Card from '../../../components/ui/Card.astro';
 import FaqPreview from '../../../components/faq/FaqPreview.astro';
 import ContactCards from '../../../components/sections/ContactCards.astro';
-import { TRANSLATION_PRICES_I18N } from '../../../data/prices';
+import { CONTACTS } from '../../../data/contacts';
+import { PRICES } from '../../../data/prices';
 
-const prices = TRANSLATION_PRICES_I18N.fi;
+const prices = PRICES.fi.translation;
 
 const pageTitle = 'Yhteystiedot ja käännöstilaus | Kääntäjä Grigori Konopelko';
 const pageDescription =
@@ -21,24 +22,32 @@ const structuredData = {
   mainEntity: {
     '@type': 'ProfessionalService',
     name: 'Venäjän kielen kääntäjä ja tulkki — Grigori Konopelko',
+    url: 'https://konopelko.com/translation/',
+    telephone: CONTACTS.phone.display,
+    email: CONTACTS.email.display,
+    priceRange: '€€',
+    address: {
+      '@type': 'PostalAddress',
+      ...CONTACTS.address.schema,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      ...CONTACTS.address.geo,
+    },
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        ...CONTACTS.phone.schema,
+      },
+    ],
+    areaServed: ['FI', 'RU'],
+    knowsLanguage: ['Finnish', 'Russian', 'English'],
     contactPoint: {
       '@type': 'ContactPoint',
-      telephone: '+7-911-777-02-97',
-      email: 'grigori.konopelko@mail.ru',
-      address: {
-        '@type': 'PostalAddress',
-        addressCountry: 'RU',
-        addressLocality: 'Saint Petersburg',
-      },
+      telephone: CONTACTS.phone.display,
+      email: CONTACTS.email.display,
       contactType: 'customer service',
-      areaServed: ['FI', 'RU'],
       availableLanguage: ['Finnish', 'Russian', 'English'],
-      hoursAvailable: {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-        opens: '09:00',
-        closes: '21:00',
-      },
     },
   },
 };
@@ -46,7 +55,7 @@ const structuredData = {
 const contactQuestionsFi = [
   {
     question: 'Miten tilaan kirjallisen käännöksen ja saan tarkan hinta-arvion?',
-    answer: `Lähetä tiedosto, skannaus tai valokuva asiakirjasta sähköpostitse tai pikaviestimellä. Arvioin tarkan hinnan (${prices.writtenPerWord}) ja toimitusajan. Hyväksynnän ja maksun jälkeen saat valmiin käännöksen sovitussa aikataulussa.`,
+    answer: `Lähetä tiedosto, skannaus tai valokuva asiakirjasta sähköpostitse tai pikaviestimellä. Arvioin tarkan hinnan (alk. ${prices.writtenPerWord} / sana) ja toimitusajan. Hyväksynnän ja maksun jälkeen saat valmiin käännöksen sovitussa aikataulussa.`,
   },
   {
     question: 'Kuinka nopeasti asiakirjojen käännös valmistuu?',
@@ -65,6 +74,7 @@ const contactQuestionsFi = [
   lang="fi"
   title={pageTitle}
   description={pageDescription}
+  faqData={contactQuestionsFi}
   structuredData={structuredData}
 >
   <Section>

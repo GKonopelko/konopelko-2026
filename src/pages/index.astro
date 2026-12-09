@@ -8,7 +8,7 @@ import FaqPreview from '../components/faq/FaqPreview.astro';
 import Icon from '../components/ui/Icon.astro';
 import Card from '../components/ui/Card.astro';
 import Button from '../components/ui/Button.astro';
-import { TUTOR_PRICES } from '../data/prices';
+import { PRICING, RATES, formatPrice, formatDuration } from '../data/prices';
 import { CONTACTS } from '../data/contacts';
 
 const TEACHER_INFO = {
@@ -49,7 +49,7 @@ const structuredData = {
   offers: {
     '@type': 'Offer',
     description: 'Индивидуальные уроки финского языка онлайн',
-    price: TUTOR_PRICES.onlineLesson.split('/')[0].replace(/\D/g, ''),
+    price: String(RATES.tutor.single),
     priceCurrency: 'RUB',
   },
 };
@@ -67,7 +67,7 @@ const mainQuestions = [
   },
   {
     question: 'Сколько стоят занятия?',
-    answer: `Индивидуальный онлайн-урок стоит ${TUTOR_PRICES.onlineLesson}, сдвоенное занятие — ${TUTOR_PRICES.doubleLesson}. При покупке абонемента на 4 урока стоимость составляет ${TUTOR_PRICES.packageFour}.`,
+    answer: `Разовый индивидуальный онлайн-урок (${formatDuration(1)}) стоит ${formatPrice(RATES.tutor.single)}, сдвоенное занятие (${formatDuration(2)}) — ${formatPrice(RATES.tutor.double)}. Абонемент на месяц (${PRICING.packageLessons} уроков): ${formatPrice(RATES.tutor.subSingle)} за одинарные занятия или ${formatPrice(RATES.tutor.subDouble)} за сдвоенные.`,
   },
 ];
 ---
@@ -93,14 +93,14 @@ const mainQuestions = [
       </Card>
       <Card>
         <Icon name="video" />
-        <h3 id="prices">Гибкий график онлайн</h3>
+        <h3>Гибкий график онлайн</h3>
         <p>
           Занимайтесь из любой точки мира. Сами формируете расписание. Не тратьте время на дорогу.
         </p>
       </Card>
       <Card>
         <Icon name="award" />
-        <h3>Языковая практика с опытным преподавателем</h3>
+        <h3 id="prices">Языковая практика с опытным преподавателем</h3>
         <p>
           На каждом уроке тренируем разговорную речь и восприятие на слух. Доступно объясняю
           грамматику и тонкости языка.
@@ -116,24 +116,54 @@ const mainQuestions = [
       <Card>
         <Icon name="video" />
         <h3>Разовый онлайн-урок</h3>
-        <p>Удобно для старта и гибкого графика<br />Онлайн в Google Meet, Zoom или Teams</p>
-        <div><strong>{TUTOR_PRICES.onlineLesson}</strong></div>
+        <ul>
+          <li>
+            <strong>Одинарный ({formatDuration(1)}) — {formatPrice(RATES.tutor.single)}</strong><br
+            />
+            <small>Для поддержания языковой практики и работы над текущими задачами.</small>
+          </li>
+          <li>
+            <strong>Сдвоенный ({formatDuration(2)}) — {formatPrice(RATES.tutor.double)}</strong><br
+            />
+            <small
+              >Погружение в язык без спешки: успеваем разобрать сложную грамматику и потренировать
+              ее использование на практике.</small
+            >
+          </li>
+        </ul>
       </Card>
 
-      <Card>
-        <Icon name="zap" />
-        <h3>Сдвоенный онлайн-урок</h3>
-        <p>Глубокое погружение без спешки<br />Формат усиленных занятий для взрослых</p>
-        <div><strong>{TUTOR_PRICES.doubleLesson}</strong></div>
-      </Card>
-
-      <Card>
+      <Card variant="accent">
         <Icon name="award" />
-        <h3>Абонемент на 4 урока</h3>
-        <p>Фиксированное время в расписании<br />Выгоднее при регулярных занятиях</p>
-        <div><strong>{TUTOR_PRICES.packageFour}</strong></div>
+        <h3>Абонемент на месяц</h3>
+        <ul>
+          <li>
+            <strong>
+              Базовый: {PRICING.packageLessons} уроков по {formatDuration(1)} — {
+                formatPrice(RATES.tutor.subSingle)
+              }
+            </strong><br />
+            <small>Занятия 2 раза в неделю.</small>
+          </li>
+          <li>
+            <strong>
+              Интенсив: {PRICING.packageLessons} уроков по {formatDuration(2)} — {
+                formatPrice(RATES.tutor.subDouble)
+              }
+            </strong><br />
+            <small>Максимальный результат за месяц.</small>
+          </li>
+        </ul>
       </Card>
     </FlexRow>
+
+    <p class="text-center">
+      <small>
+        Стоимость указана в рублях при оплате картами банков РФ. Цены в скобках действуют при оплате
+        в евро (добавляется +{PRICING.euMarkupPercent}% за обслуживание международного платёжного
+        шлюза и конвертацию валюты).
+      </small>
+    </p>
   </Section>
 
   <!-- Методика - краткое описание с ссылкой -->

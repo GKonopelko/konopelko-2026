@@ -6,13 +6,74 @@ import Card from '../../../components/ui/Card.astro';
 import Icon from '../../../components/ui/Icon.astro';
 import Button from '../../../components/ui/Button.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { TRANSLATION_PRICES_I18N } from '../../../data/prices';
+import { CONTACTS } from '../../../data/contacts';
+import { PRICES, RATES } from '../../../data/prices';
 
-const prices = TRANSLATION_PRICES_I18N.en;
+const prices = PRICES.en.translation;
 
 const pageTitle = 'Written Translation: Finnish, Russian, English | Grigori Konopelko';
-const pageDescription =
-  'Professional written translations from English and Finnish into Russian, and from Russian into Finnish and English. Notarized translations and translator seal certification.';
+const pageDescription = `Professional written translations from English and Finnish into Russian, and from Russian into Finnish and English (from ${prices.writtenPerWord} / word). Notarized translations and translator seal certification.`;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Written Translation: Finnish, Russian, English',
+  description: pageDescription,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Written Translation Rates',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        name: 'Standard personal document translation',
+        price: RATES.translation.standardDoc,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.standardDoc,
+          priceCurrency: 'RUB',
+          unitText: 'document',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Written translation (per word)',
+        price: RATES.translation.writtenPerWord,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.writtenPerWord,
+          priceCurrency: 'RUB',
+          unitText: 'word',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Written translation (per page)',
+        price: RATES.translation.writtenPerPage,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.writtenPerPage,
+          priceCurrency: 'RUB',
+          unitText: 'page (1,800 characters)',
+        },
+      },
+    ],
+  },
+  provider: {
+    '@type': 'ProfessionalService',
+    name: 'Grigori Konopelko — Finnish-Russian-English Translator & Interpreter',
+    telephone: CONTACTS.phone.display,
+    knowsLanguage: ['en', 'fi', 'ru'],
+    address: {
+      '@type': 'PostalAddress',
+      ...CONTACTS.address.schema,
+    },
+  },
+  areaServed: ['Saint Petersburg', 'Russia', 'Finland'],
+};
 
 const translationAreasEn = [
   {
@@ -58,7 +119,12 @@ const translationAreasEn = [
 ];
 ---
 
-<BaseLayout lang="en" title={pageTitle} description={pageDescription}>
+<BaseLayout
+  lang="en"
+  title={pageTitle}
+  description={pageDescription}
+  structuredData={structuredData}
+>
   <Section>
     <h1>Written Translation: Finnish, Russian, English</h1>
     <p class="text-center">
@@ -123,20 +189,19 @@ const translationAreasEn = [
 
   <Section background="light">
     <h2>Examples of Fields Where I Have Translating Experience</h2>
-    <FlexRow>
+    <ul>
       {
         translationAreasEn.map((item) => (
-          <Card>
-            <h3>{item.sphere}</h3>
-            <p>{item.examples}</p>
-          </Card>
+          <li>
+            <strong>{item.sphere}:</strong> {item.examples}.
+          </li>
         ))
       }
-    </FlexRow>
+    </ul>
   </Section>
 
   <CTASection
-    badgeText={prices.writtenPerWord}
+    badgeText={`from ${prices.writtenPerWord} / word`}
     title="Need to translate or certify documents?"
     subtitle="Send your file, scan, or photo via email to grigori.konopelko@mail.ru, Telegram, or WhatsApp for an exact quote and turnaround estimate."
     buttonText="Send a document for a quote"

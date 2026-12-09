@@ -5,11 +5,11 @@ import Card from '../../components/ui/Card.astro';
 import FaqPreview from '../../components/faq/FaqPreview.astro';
 import CTASection from '../../components/sections/CTASection.astro';
 import { CONTACTS } from '../../data/contacts';
-import { TRANSLATION_PRICES } from '../../data/prices';
+import { PRICES, RATES } from '../../data/prices';
 
 const pageTitle =
   'Цены на перевод финского и английского языков в СПб и онлайн — прайс-лист | Григорий Конопелько';
-const pageDescription = `Актуальные цены на письменный, устный и нотариальный перевод с финского и английского языков без посредников. Стандартный документ ${TRANSLATION_PRICES.standardDoc}, устный перевод ${TRANSLATION_PRICES.interpretingPerHour}, нотариальное заверение ${TRANSLATION_PRICES.notaryCertification}.`;
+const pageDescription = `Актуальные цены на письменный, устный и нотариальный перевод с финского и английского языков без посредников. Стандартный документ от ${PRICES.ru.translation.standardDoc} / документ, устный перевод от ${PRICES.ru.translation.interpretingPerHour} / час, нотариальное заверение от ${PRICES.ru.translation.notaryCertification} / документ.`;
 
 const priceQuestions = [
   {
@@ -35,10 +35,113 @@ const structuredData = {
   name: 'Прайс-лист на услуги переводчика финского и английского языков',
   description: pageDescription,
   url: new URL(Astro.url.pathname, Astro.site).href,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Прайс-лист на услуги перевода',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        name: 'Письменный перевод стандартного личного документа',
+        price: RATES.translation.standardDoc,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.standardDoc,
+          priceCurrency: 'RUB',
+          unitText: 'документ',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Письменный перевод текста (по словам)',
+        price: RATES.translation.writtenPerWord,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.writtenPerWord,
+          priceCurrency: 'RUB',
+          unitText: 'слово',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Письменный перевод текста (по учетным страницам)',
+        price: RATES.translation.writtenPerPage,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.writtenPerPage,
+          priceCurrency: 'RUB',
+          unitText: 'страница (1800 знаков)',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Нотариальное заверение перевода',
+        price: RATES.translation.notaryCertification,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.notaryCertification,
+          priceCurrency: 'RUB',
+          unitText: 'документ',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Последовательный устный перевод',
+        price: RATES.translation.interpretingPerHour,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.interpretingPerHour,
+          priceCurrency: 'RUB',
+          unitText: 'час',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Устный перевод по телефону и громкой связи',
+        price: RATES.translation.phoneInterpreting,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.phoneInterpreting,
+          priceCurrency: 'RUB',
+          unitText: '30 мин',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Синхронный перевод',
+        price: RATES.translation.simultaneousPerHour,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.simultaneousPerHour,
+          priceCurrency: 'RUB',
+          unitText: 'час',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Проставление апостиля',
+        price: RATES.translation.apostille,
+        priceCurrency: 'RUB',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: RATES.translation.apostille,
+          priceCurrency: 'RUB',
+          unitText: 'документ',
+        },
+      },
+    ],
+  },
   provider: {
     '@type': 'ProfessionalService',
     name: 'Переводчик финского языка Григорий Конопелько',
     telephone: CONTACTS.phone.display,
+    knowsLanguage: ['ru', 'fi', 'en'],
     address: {
       '@type': 'PostalAddress',
       ...CONTACTS.address.schema,
@@ -68,42 +171,44 @@ const structuredData = {
       <ul class="price-list">
         <li>
           <strong><a href="/translation/interpreting/">Устный последовательный перевод</a>:</strong>
-          {TRANSLATION_PRICES.interpretingPerHour}
+          от {PRICES.ru.translation.interpretingPerHour} / час
         </li>
         <li>
           <strong
             ><a href="/translation/interpreting/">Устный перевод по телефону и громкой связи</a>
             (включая звонки в Финляндию):</strong
           >
-          {TRANSLATION_PRICES.phoneInterpreting}
+          от {PRICES.ru.translation.phoneInterpreting} / 30 мин
         </li>
         <li>
           <strong><a href="/translation/interpreting/">Устный синхронный перевод</a>:</strong>
-          {TRANSLATION_PRICES.simultaneousPerHour}
+          от {PRICES.ru.translation.simultaneousPerHour} / час
         </li>
         <li>
           <strong
             ><a href="/translation/written/">Письменный перевод</a> (стандартный личный документ):</strong
           >
-          {TRANSLATION_PRICES.standardDoc}
+          от {PRICES.ru.translation.standardDoc} / документ
         </li>
         <li>
           <strong
             ><a href="/translation/written/">Письменный перевод</a> (нестандартный текст, договоры, техника):</strong
           >
-          {TRANSLATION_PRICES.writtenPerWord} ({TRANSLATION_PRICES.writtenPerPage})
+          от {PRICES.ru.translation.writtenPerWord} / слово (от {
+            PRICES.ru.translation.writtenPerPage
+          } / страница (1800 знаков))
         </li>
         <li>
           <strong
             ><a href="/translation/certification/">Нотариальное заверение перевода</a> в Санкт-Петербурге:</strong
           >
-          {TRANSLATION_PRICES.notaryCertification}
+          от {PRICES.ru.translation.notaryCertification} / документ
         </li>
         <li>
           <strong
             ><a href="/translation/apostille/">Проставление апостиля</a> (ЗАГС / Минюст):</strong
           >
-          {TRANSLATION_PRICES.apostille}
+          от {PRICES.ru.translation.apostille} / документ
         </li>
       </ul>
     </Card>
@@ -119,42 +224,44 @@ const structuredData = {
       <ul class="price-list">
         <li>
           Перевод свидетельства о рождении с финского или на финский язык — <strong
-            >{TRANSLATION_PRICES.standardDoc}</strong
+            >от {PRICES.ru.translation.standardDoc} / документ</strong
           >
         </li>
         <li>
           Перевод свидетельства о браке или разводе с финского или на финский язык — <strong
-            >{TRANSLATION_PRICES.standardDoc}</strong
+            >от {PRICES.ru.translation.standardDoc} / документ</strong
           >
         </li>
         <li>
           Перевод справки о несудимости для ВНЖ Финляндии (Migri) — <strong
-            >{TRANSLATION_PRICES.standardDoc}</strong
+            >от {PRICES.ru.translation.standardDoc} / документ</strong
           >
         </li>
         <li>
           Перевод аттестата с приложением на финский или английский язык — <strong
-            >{TRANSLATION_PRICES.standardDoc}</strong
+            >от {PRICES.ru.translation.standardDoc} / документ</strong
           >
         </li>
         <li>
           Перевод справки для военкомата с финского языка — <strong
-            >{TRANSLATION_PRICES.standardDoc}</strong
+            >от {PRICES.ru.translation.standardDoc} / документ</strong
           >
         </li>
         <li>
           Перевод диплома (+ приложение с оценками) на финский или английский язык — <strong
-            >{TRANSLATION_PRICES.standardDoc} (+ {TRANSLATION_PRICES.writtenPerWord})</strong
+            >от {PRICES.ru.translation.standardDoc} / документ (+ от {
+              PRICES.ru.translation.writtenPerWord
+            } / слово)</strong
           >
         </li>
         <li>
           Перевод трудовой книжки с финского или на финский язык — <strong
-            >{TRANSLATION_PRICES.standardDoc}</strong
+            >от {PRICES.ru.translation.standardDoc} / документ</strong
           >
         </li>
         <li>
           Перевод медицинской справки или выписки для клиник Финляндии — <strong
-            >{TRANSLATION_PRICES.standardDoc}</strong
+            >от {PRICES.ru.translation.standardDoc} / документ</strong
           >
         </li>
       </ul>
