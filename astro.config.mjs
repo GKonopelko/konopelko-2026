@@ -103,8 +103,6 @@ export default defineConfig({
 
     // Перенос страниц учеников в папку /students/
     '/semen': '/students/semen_aleksandr/',
-    '/tatyana': '/students/tatyana/',
-    '/sever': '/students/sever/',
   },
 
   vite: {
@@ -127,8 +125,6 @@ export default defineConfig({
         !page.includes('/students/') &&
         !page.includes('/404') &&
         !page.includes('/semen/') &&
-        !page.includes('/sever/') &&
-        !page.includes('/tatyana/') &&
         !page.includes('/pravila'),
     }),
   ],

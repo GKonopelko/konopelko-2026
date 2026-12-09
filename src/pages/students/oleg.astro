@@ -1,0 +1,25 @@
+---
+import StudentLayout from '../../layouts/StudentLayout.astro';
+---
+
+<StudentLayout
+  title="Олег"
+  showProdamus={true}
+  schedules={[
+    {
+      times: ['Четверг, 10:00 МСК'],
+    },
+  ]}
+  materials={[
+    {
+      title: 'Конспект',
+      label: 'Открыть',
+      url: 'https://docs.google.com/document/d/1zB0PSyaJnxMBW1g0dLdpG9_5_rSO0sZcK9_Zsdc6DsM/edit?usp=sharing',
+    },
+    {
+      title: 'Материалы',
+      label: 'Открыть',
+      url: 'https://drive.google.com/drive/folders/1SFP9MXyGFV60dOVoA86SJLbfwEHecBkJ?usp=sharing',
+    },
+  ]}
+/>

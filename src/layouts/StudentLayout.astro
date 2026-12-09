@@ -22,7 +22,11 @@ export interface Props {
   description?: string;
   schedules: ScheduleItem[];
   materials: MaterialItem[];
-  showTeams?: boolean; // Показывать ли карточку Teams (для тех, кто занимается в Teams)
+  showTeams?: boolean;
+  paymentStatusUrl?: string; // Ссылка на таблицу состояния оплаты
+  showPaymentStatus?: boolean; // Показывать ли кнопку «Состояние оплаты» (по умолчанию да)
+  showProdamus?: boolean; // Показывать ли карточки Prodamus
+  showSbp?: boolean; // Показывать ли СБП
 }
 
 const {
@@ -31,10 +35,42 @@ const {
   schedules,
   materials,
   showTeams = true,
+  paymentStatusUrl = '#',
+  showPaymentStatus = true,
+  showProdamus = false,
+  showSbp = true,
 } = Astro.props;
 
-// Общая ссылка-приглашение в Teams (меняется один раз здесь)
+// Общая ссылка-приглашение в Teams
 const TEAMS_INVITE_URL = 'https://teams.live.com/l/invite/FEAjqn2pr4HPjTviw?v=g1';
+
+// Единый список тарифов Prodamus для зарубежных карт
+const PRODAMUS_TARIFFS = [
+  {
+    title: 'Одинарный урок',
+    priceEur: '25 €',
+    priceRub: '2 240 ₽',
+    url: 'https://link.payform.ru/?paymentLinkId=e715b22c-b548-4c40-ad3a-abf38e5992ec',
+  },
+  {
+    title: 'Сдвоенный урок',
+    priceEur: '48 €',
+    priceRub: '4 300 ₽',
+    url: 'https://link.payform.ru/?paymentLinkId=96175061-344c-4918-8dd0-98523cb4aeab',
+  },
+  {
+    title: 'Абонемент Базовый',
+    priceEur: '182 €',
+    priceRub: '16 290 ₽',
+    url: 'https://link.payform.ru/?paymentLinkId=3ed9f25e-404f-4c42-b9b4-40fd068e8330',
+  },
+  {
+    title: 'Абонемент Интенсив',
+    priceEur: '355 €',
+    priceRub: '31 770 ₽',
+    url: 'https://link.payform.ru/?paymentLinkId=a98bf6b1-9a34-4206-ac53-b37f29ab348b',
+  },
+];
 ---
 
 <BaseLayout title={title} description={description} noindex={true}>
@@ -70,15 +106,15 @@ const TEAMS_INVITE_URL = 'https://teams.live.com/l/invite/FEAjqn2pr4HPjTviw?v=g1
       {
         showTeams && (
           <Card>
-            <h3>Урок</h3>
             <p>Используем бесплатный Microsoft Teams</p>
+
             <Button
               href={TEAMS_INVITE_URL}
               target="_blank"
               rel="noopener noreferrer"
               variant="primary"
             >
-              <Icon name="video" /> Подключение
+              <Icon name="video" /> Подключение к уроку
             </Button>
           </Card>
         )
@@ -127,11 +163,72 @@ const TEAMS_INVITE_URL = 'https://teams.live.com/l/invite/FEAjqn2pr4HPjTviw?v=g1
     </FlexRow>
   </Section>
 
-  <!-- Индивидуальный блок оплаты (передаётся внутрь шаблона) -->
-  <Section>
-    <h2>Оплата</h2>
-    <FlexRow>
-      <slot name="payment" />
-    </FlexRow>
-  </Section>
+  <!-- Блок оплаты -->
+  {
+    (showSbp || showPaymentStatus || showProdamus || Astro.slots.has('payment')) && (
+      <Section>
+        <h2>Оплата</h2>
+
+        {/* 1-я строка: Перевод по СБП и Состояние оплаты */}
+        {(showSbp || showPaymentStatus) && (
+          <FlexRow>
+            {showSbp && (
+              <Card>
+                <h3>Перевод по СБП (Т-Банк)</h3>
+                <p>+7 (911) 777-02-97 (Григорий Викторович К.)</p>
+              </Card>
+            )}
+
+            {showPaymentStatus && (
+              <Card>
+                <Button
+                  href={paymentStatusUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="button-link"
+                >
+                  <Icon name="file-text" /> Состояние оплаты
+                </Button>
+              </Card>
+            )}
+          </FlexRow>
+        )}
+
+        {/* 2-я строка: Тарифы Prodamus (подключаются через showProdamus={true}) */}
+        {showProdamus && (
+          <>
+            <FlexRow>
+              {PRODAMUS_TARIFFS.map((tariff) => (
+                <Card>
+                  <h3>{tariff.title}</h3>
+                  <p>
+                    <strong>{tariff.priceEur}</strong>
+                  </p>
+                  <Button
+                    href={tariff.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="button-link"
+                  >
+                    Оплатить <Icon name="credit-card" />
+                  </Button>
+                </Card>
+              ))}
+            </FlexRow>
+
+            <p class="payment-note">
+              * Оплата проходит в рублях с автоматической конвертацией по курсу вашего банка. Сумма
+              списания может отличаться на 1–2 €.
+            </p>
+          </>
+        )}
+
+        {Astro.slots.has('payment') && (
+          <FlexRow>
+            <slot name="payment" />
+          </FlexRow>
+        )}
+      </Section>
+    )
+  }
 </BaseLayout>
