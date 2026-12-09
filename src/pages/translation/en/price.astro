@@ -4,9 +4,16 @@ import Section from '../../../components/ui/Section.astro';
 import Card from '../../../components/ui/Card.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
 import { CONTACTS } from '../../../data/contacts';
-import { PRICES, RATES } from '../../../data/prices';
+import { PRICES, RATES, getEurNumber } from '../../../data/prices';
 
 const prices = PRICES.en.translation;
+
+const eurInterpreting = getEurNumber(RATES.translation.interpretingPerHour);
+const eurSimultaneous = getEurNumber(RATES.translation.simultaneousPerHour);
+const eurWord = getEurNumber(RATES.translation.writtenPerWord, 2);
+const eurPage = getEurNumber(RATES.translation.writtenPerPage);
+const eurNotary = getEurNumber(RATES.translation.notaryCertification);
+const eurApostille = getEurNumber(RATES.translation.apostille);
 
 const pageTitle = 'Translation & Interpreting Pricing | Grigori Konopelko';
 const pageDescription = `Rates for Finnish, Russian, and English written translation (from ${prices.writtenPerWord} / word), interpreting (from ${prices.interpretingPerHour} / hour), notarization, and apostille services.`;
@@ -24,72 +31,72 @@ const structuredData = {
       {
         '@type': 'Offer',
         name: 'Consecutive interpreting',
-        price: RATES.translation.interpretingPerHour,
-        priceCurrency: 'RUB',
+        price: eurInterpreting,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.interpretingPerHour,
-          priceCurrency: 'RUB',
+          price: eurInterpreting,
+          priceCurrency: 'EUR',
           unitText: 'hour',
         },
       },
       {
         '@type': 'Offer',
         name: 'Simultaneous interpreting',
-        price: RATES.translation.simultaneousPerHour,
-        priceCurrency: 'RUB',
+        price: eurSimultaneous,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.simultaneousPerHour,
-          priceCurrency: 'RUB',
+          price: eurSimultaneous,
+          priceCurrency: 'EUR',
           unitText: 'hour',
         },
       },
       {
         '@type': 'Offer',
         name: 'Written translation (per word)',
-        price: RATES.translation.writtenPerWord,
-        priceCurrency: 'RUB',
+        price: eurWord,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerWord,
-          priceCurrency: 'RUB',
+          price: eurWord,
+          priceCurrency: 'EUR',
           unitText: 'word',
         },
       },
       {
         '@type': 'Offer',
         name: 'Written translation (per page)',
-        price: RATES.translation.writtenPerPage,
-        priceCurrency: 'RUB',
+        price: eurPage,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerPage,
-          priceCurrency: 'RUB',
+          price: eurPage,
+          priceCurrency: 'EUR',
           unitText: 'page (1,800 characters)',
         },
       },
       {
         '@type': 'Offer',
         name: 'Notarization of translation',
-        price: RATES.translation.notaryCertification,
-        priceCurrency: 'RUB',
+        price: eurNotary,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.notaryCertification,
-          priceCurrency: 'RUB',
+          price: eurNotary,
+          priceCurrency: 'EUR',
           unitText: 'document',
         },
       },
       {
         '@type': 'Offer',
         name: 'Apostille affixing',
-        price: RATES.translation.apostille,
-        priceCurrency: 'RUB',
+        price: eurApostille,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.apostille,
-          priceCurrency: 'RUB',
+          price: eurApostille,
+          priceCurrency: 'EUR',
           unitText: 'document',
         },
       },
@@ -175,7 +182,8 @@ const structuredData = {
       </p>
       <p>
         To get an exact quote and turnaround estimate, please send your file, scan, or photo via
-        email to <strong>grigori.konopelko@mail.ru</strong>, Telegram, or WhatsApp.
+        email to <a href={CONTACTS.email.href}><strong>{CONTACTS.email.display}</strong></a>,
+        Telegram, or WhatsApp.
       </p>
     </Card>
   </Section>

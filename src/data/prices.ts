@@ -40,6 +40,12 @@ const calcEur = (rub: number): number => {
   return (rub * (1 + PRICING.euMarkupPercent / 100)) / effectiveRate;
 };
 
+// Число в евро для разметки Schema.org на EN и FI страницах
+export const getEurNumber = (rub: number, decimals = 0): number => {
+  const eur = calcEur(rub);
+  return decimals > 0 ? Number(eur.toFixed(decimals)) : Math.round(eur);
+};
+
 // Для RU: "1 000 ₽ (~12 €)"
 export const formatPrice = (rub: number, eurDecimals = 0): string => {
   const eur = calcEur(rub);

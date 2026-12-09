@@ -4,9 +4,16 @@ import Section from '../../../components/ui/Section.astro';
 import Card from '../../../components/ui/Card.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
 import { CONTACTS } from '../../../data/contacts';
-import { PRICES, RATES } from '../../../data/prices';
+import { PRICES, RATES, getEurNumber } from '../../../data/prices';
 
 const prices = PRICES.fi.translation;
+
+const eurInterpreting = getEurNumber(RATES.translation.interpretingPerHour);
+const eurSimultaneous = getEurNumber(RATES.translation.simultaneousPerHour);
+const eurWord = getEurNumber(RATES.translation.writtenPerWord, 2);
+const eurPage = getEurNumber(RATES.translation.writtenPerPage);
+const eurNotary = getEurNumber(RATES.translation.notaryCertification);
+const eurApostille = getEurNumber(RATES.translation.apostille);
 
 const pageTitle = 'Käännösten ja tulkkauksen hinnasto | Grigori Konopelko';
 const pageDescription = `Venäjä–suomi–venäjä ja venäjä–englanti–venäjä käännösten (alk. ${prices.writtenPerWord} / sana) ja tulkkausten (alk. ${prices.interpretingPerHour} / tunti) hinnat suoraan ammattikääntäjältä ilman välikäsiä. Notaarin vahvistus ja apostille.`;
@@ -24,72 +31,72 @@ const structuredData = {
       {
         '@type': 'Offer',
         name: 'Konsekutiivitulkkaus',
-        price: RATES.translation.interpretingPerHour,
-        priceCurrency: 'RUB',
+        price: eurInterpreting,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.interpretingPerHour,
-          priceCurrency: 'RUB',
+          price: eurInterpreting,
+          priceCurrency: 'EUR',
           unitText: 'tunti',
         },
       },
       {
         '@type': 'Offer',
         name: 'Simultaanitulkkaus',
-        price: RATES.translation.simultaneousPerHour,
-        priceCurrency: 'RUB',
+        price: eurSimultaneous,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.simultaneousPerHour,
-          priceCurrency: 'RUB',
+          price: eurSimultaneous,
+          priceCurrency: 'EUR',
           unitText: 'tunti',
         },
       },
       {
         '@type': 'Offer',
         name: 'Kirjallinen käännös (sanahinta)',
-        price: RATES.translation.writtenPerWord,
-        priceCurrency: 'RUB',
+        price: eurWord,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerWord,
-          priceCurrency: 'RUB',
+          price: eurWord,
+          priceCurrency: 'EUR',
           unitText: 'sana',
         },
       },
       {
         '@type': 'Offer',
         name: 'Kirjallinen käännös (sivuhinta)',
-        price: RATES.translation.writtenPerPage,
-        priceCurrency: 'RUB',
+        price: eurPage,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerPage,
-          priceCurrency: 'RUB',
+          price: eurPage,
+          priceCurrency: 'EUR',
           unitText: 'sivu (1800 merkkiä)',
         },
       },
       {
         '@type': 'Offer',
         name: 'Notaarin vahvistama käännös',
-        price: RATES.translation.notaryCertification,
-        priceCurrency: 'RUB',
+        price: eurNotary,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.notaryCertification,
-          priceCurrency: 'RUB',
+          price: eurNotary,
+          priceCurrency: 'EUR',
           unitText: 'asiakirja',
         },
       },
       {
         '@type': 'Offer',
         name: 'Apostille-todistuksen hankinta',
-        price: RATES.translation.apostille,
-        priceCurrency: 'RUB',
+        price: eurApostille,
+        priceCurrency: 'EUR',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: RATES.translation.apostille,
-          priceCurrency: 'RUB',
+          price: eurApostille,
+          priceCurrency: 'EUR',
           unitText: 'asiakirja',
         },
       },
@@ -175,7 +182,8 @@ const structuredData = {
       </p>
       <p>
         Saat selville tarkan hinnan ja toimitusajan lähettämällä tiedoston, skannauksen tai kuvan
-        sähköpostitse <strong>grigori.konopelko@mail.ru</strong>, Telegramissa tai WhatsAppissa.
+        sähköpostitse <a href={CONTACTS.email.href}><strong>{CONTACTS.email.display}</strong></a>,
+        Telegramissa tai WhatsAppissa.
       </p>
     </Card>
   </Section>
