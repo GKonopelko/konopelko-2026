@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import { resolve } from 'path';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
+import { remarkPricing } from './src/scripts/remark-pricing';
 
 export default defineConfig({
   site: 'https://konopelko.com',
@@ -105,6 +106,10 @@ export default defineConfig({
     '/semen': '/students/semen_aleksandr/',
     '/tatyana': '/students/tatyana/',
     '/sever': '/students/sever/',
+  },
+
+  markdown: {
+    remarkPlugins: [remarkPricing],
   },
 
   vite: {

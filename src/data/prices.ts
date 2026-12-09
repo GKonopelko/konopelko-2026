@@ -46,7 +46,7 @@ export const formatPrice = (rub: number, eurDecimals = 0): string => {
   const eurStr =
     eurDecimals > 0 ? eur.toFixed(eurDecimals).replace('.', ',') : Math.round(eur).toString();
 
-  return `${rub.toLocaleString('ru-RU')} ₽ (~${eurStr} €)`;
+  return `${rub.toLocaleString('ru-RU')} ₽ / ${eurStr} €`;
 };
 
 // Для EN / FI: "12 €" или "0,06 €"
