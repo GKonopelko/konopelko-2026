@@ -53,7 +53,7 @@ const { href, class: className = '', variant = 'default' } = Astro.props;
     color: inherit;
     flex: 1 1 10rem;
     max-width: 25rem;
-
+    min-width: 0;
     opacity: 0;
     transform: translateY(30px);
     transition:
@@ -106,6 +106,8 @@ const { href, class: className = '', variant = 'default' } = Astro.props;
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 100%;
+    min-width: 0;
   }
 
   .card-left .card-content {

@@ -19,7 +19,7 @@
   --heading-2: 2rem;
   --heading-3: 1.5rem; */
   --heading-1: clamp(1.65rem, 4.5vw + 0.7rem, 2.5rem); /* от ~26px до 40px */
-  --heading-2: clamp(1.4rem, 3vw + 0.7rem, 2rem);     /* от ~22px до 32px */
+  --heading-2: clamp(1.4rem, 3vw + 0.7rem, 2rem); /* от ~22px до 32px */
   --heading-3: clamp(1.15rem, 1.8vw + 0.75rem, 1.5rem); /* от ~18.5px до 24px */
 
   /* Оформление */
@@ -77,11 +77,9 @@ body.menu-open {
   }
 
   .btn-nav-link {
-    padding: 0.4rem 0.6rem !important; 
+    padding: 0.4rem 0.6rem !important;
   }
 }
-
-
 
 h1,
 h2,
@@ -166,7 +164,22 @@ li {
   margin-bottom: 0.75rem;
 }
 
-/*
+/* Делает все картинки и схемы на сайте резиновыми */
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Ограничивает ширину контента в статьях */
+.prose {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
 * {
   outline: 1px solid red !important;
-} */
+}
