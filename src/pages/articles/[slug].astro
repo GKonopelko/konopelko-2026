@@ -3,8 +3,12 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Section from '../../components/ui/Section.astro';
 import Card from '../../components/ui/Card.astro';
-import Button from '../../components/ui/Button.astro';
+import FlexRow from '../../components/ui/FlexRow.astro';
 import CTASection from '../../components/sections/CTASection.astro';
+import AuthorBox from '../../components/sections/AuthorBox.astro';
+import TableOfContents from '../../components/ui/TableOfContents.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import { AUTHOR_INFO, ARTICLE_CTA } from '../../data/author';
 
 export async function getStaticPaths() {
   const articleEntries = await getCollection('articles', ({ data }) => {
@@ -13,32 +17,87 @@ export async function getStaticPaths() {
   });
 
   return articleEntries.map((entry) => {
-    const cleanSlug = entry.id.split('/').pop().replace(/\.md$/, '');
+    const cleanSlug = entry.id.split('/').pop()!.replace(/\.md$/, '');
+
+    const relatedArticles = articleEntries
+      .filter((item) => item.id !== entry.id)
+      .filter((item) => item.data.category === entry.data.category || item.data.category === 'both')
+      .slice(0, 3)
+      .map((item) => ({
+        slug: item.id.split('/').pop()!.replace(/\.md$/, ''),
+        title: item.data.title,
+        description: item.data.description,
+      }));
+
     return {
       params: { slug: cleanSlug },
-      props: { entry, cleanSlug },
+      props: { entry, cleanSlug, relatedArticles },
     };
   });
 }
 
-const { entry } = Astro.props;
-const { Content } = await entry.render();
+const { entry, cleanSlug, relatedArticles } = Astro.props;
+const { Content, headings } = await entry.render();
 
+const category = entry.data.category || 'both';
+const ctaData = ARTICLE_CTA[category];
 const pageTitle = entry.data.title;
 const pageDescription = entry.data.description || 'Полезные материалы от Григория Конопелько';
-const isTranslation = entry.data.category === 'translation';
+
+const formatDate = (date?: Date) =>
+  date
+    ? date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
+    : null;
+
+const isUpdated =
+  entry.data.updatedDate &&
+  entry.data.pubDate &&
+  entry.data.updatedDate.getTime() > entry.data.pubDate.getTime();
+
+const displayDateLabel = isUpdated
+  ? `Обновлено: ${formatDate(entry.data.updatedDate)}`
+  : entry.data.pubDate
+    ? `Опубликовано: ${formatDate(entry.data.pubDate)}`
+    : null;
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://konopelko.com';
+const articleUrl = `${siteUrl}/articles/${cleanSlug}/`;
+const aboutUrl = `${siteUrl}${AUTHOR_INFO.aboutPath}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: entry.data.title,
+  description: pageDescription,
+  mainEntityOfPage: articleUrl,
+  ...(entry.data.pubDate && { datePublished: entry.data.pubDate.toISOString() }),
+  ...(entry.data.updatedDate && { dateModified: entry.data.updatedDate.toISOString() }),
+  author: {
+    '@type': 'Person',
+    name: AUTHOR_INFO.name,
+    url: aboutUrl,
+    jobTitle: AUTHOR_INFO.jobTitle,
+  },
+  publisher: {
+    '@type': 'Person',
+    name: AUTHOR_INFO.name,
+    url: siteUrl,
+  },
+};
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription}>
-  <Section>
-    <Button
-      href={isTranslation ? '/articles/?cat=translation' : '/articles/?cat=learning'}
-      size="small"
-      variant="soft"
-    >
-      ← Назад к материалам
-    </Button>
-  </Section>
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  breadcrumbs={[
+    {
+      label: 'Материалы',
+      href: category === 'translation' ? '/articles/?cat=translation' : '/articles/?cat=learning',
+    },
+    { label: entry.data.title },
+  ]}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
   <Section>
     <Card variant="wide">
@@ -49,44 +108,74 @@ const isTranslation = entry.data.category === 'translation';
           </div>
         )
       }
-      <h1>{entry.data.title}</h1>
+
+      <h1 class="article-title">{entry.data.title}</h1>
+
+      <div class="article-meta">
+        <span>
+          Автор: <a href={AUTHOR_INFO.aboutPath}>{AUTHOR_INFO.name}</a>
+        </span>
+        {displayDateLabel && <span> · {displayDateLabel}</span>}
+      </div>
+
+      <TableOfContents headings={headings} />
+
       <div class="prose">
         <Content />
       </div>
+
+      <AuthorBox category={category} />
     </Card>
   </Section>
 
+  <CTASection
+    badgeText={ctaData.badge}
+    title={ctaData.title}
+    subtitle={ctaData.subtitle}
+    buttonText={ctaData.buttonText}
+    buttonHref={ctaData.buttonHref}
+  />
+
   {
-    isTranslation ? (
-      <CTASection
-        badgeText="Опыт работы более 15 лет"
-        title="Нужен устный или письменный перевод?"
-        subtitle="Свяжитесь со мной удобным способом, чтобы обсудить вашу задачу."
-        buttonText="Связаться с переводчиком"
-        buttonHref="/translation/contact/"
-      />
-    ) : (
+    relatedArticles.length > 0 && (
       <Section background="light">
-        <Card variant="wide">
-          <h3>Сложно учить финский в одиночку?</h3>
-          <p>Обращайтесь, помогу разложить всё по полочкам.</p>
-          <Button href="/contact/" size="medium">
-            Разобраться вместе
-          </Button>
-        </Card>
+        <h2>Читайте также</h2>
+        <FlexRow>
+          {relatedArticles.map((item) => (
+            <Card href={`/articles/${item.slug}/`}>
+              <h3 class="text-left">{item.title} →</h3>
+              {item.description && <p>{item.description}</p>}
+            </Card>
+          ))}
+        </FlexRow>
       </Section>
     )
   }
 </BaseLayout>
 
 <style>
+  .article-title {
+    text-align: left;
+    margin-top: 0;
+  }
+
+  .article-meta {
+    font-size: var(--text-sm);
+    opacity: 0.75;
+    margin-bottom: 1.5rem;
+  }
+
+  .article-meta a {
+    color: var(--link-color);
+  }
+
   .draft-banner {
-    background-color: #fef08a;
-    color: #854d0e;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-light);
     padding: 0.75rem 1rem;
-    border-radius: 0.5rem;
+    border-radius: var(--border-radius);
     margin-bottom: 1.25rem;
-    font-size: 0.9rem;
-    font-weight: 500;
+    font-size: var(--text-sm);
+    font-weight: 600;
   }
 </style>

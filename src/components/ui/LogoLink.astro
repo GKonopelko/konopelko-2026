@@ -8,15 +8,16 @@ export interface Props {
 }
 
 const { showText } = Astro.props;
-const { lang } = getNavigationState(Astro.url.pathname);
+const { lang, isTranslation, homeHref } = getNavigationState(Astro.url.pathname);
 
 const logoContent = {
   ru: {
-    href: '/',
+    href: homeHref,
     title: 'Преподаватель и переводчик финского языка',
     subtitle: 'Конопелько Григорий Викторович',
-    ariaLabel:
-      'На главную страницу — Преподаватель и переводчик финского языка Конопелько Григорий Викторович',
+    ariaLabel: isTranslation
+      ? 'На главную раздела переводов — Переводчик финского языка Конопелько Григорий Викторович'
+      : 'На главную страницу — Преподаватель и переводчик финского языка Конопелько Григорий Викторович',
   },
   fi: {
     href: '/translation/fi/',

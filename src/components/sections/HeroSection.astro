@@ -91,8 +91,6 @@ const { teacherInfo } = Astro.props;
 </section>
 
 <style>
-  /* Hero секция */
-
   .hero-content {
     display: flex;
     justify-content: center;
@@ -110,39 +108,44 @@ const { teacherInfo } = Astro.props;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0;
     margin: 0;
     position: relative;
-  }
-
-  .stat-container {
-    display: flex;
-    justify-content: center;
-    gap: 20rem;
-    margin-top: -9rem;
-    position: relative;
-    z-index: 3;
   }
 
   .image-circle-container {
     flex-shrink: 0;
     z-index: 2;
+    line-height: 0;
   }
 
   .teacher-photo {
-    width: min(21.875rem, 50vw);
-    height: min(21.875rem, 50vw);
+    width: clamp(15.625rem, 36vw, 21.875rem);
+    height: clamp(15.625rem, 36vw, 21.875rem);
     border-radius: 50%;
     object-fit: cover;
     border: 0.25rem solid var(--accent-light);
     box-shadow: var(--shadow);
   }
 
+  /* Десктоп по умолчанию (от 1024px) */
+  .stat-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(12rem, 29vw, 20rem);
+    margin-top: calc(clamp(5rem, 10vw, 7.5rem) * -0.85);
+    position: relative;
+    z-index: 3;
+    pointer-events: none;
+  }
+
   .stat-circle {
-    width: min(8.125rem, 13vw);
-    height: min(8.125rem, 13vw);
+    width: clamp(5rem, 10vw, 7.5rem);
+    height: clamp(5rem, 10vw, 7.5rem);
     border-radius: 50%;
+    background: var(--background-white);
     border: 0.1875rem solid var(--accent-light);
+    box-shadow: var(--shadow);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -159,16 +162,17 @@ const { teacherInfo } = Astro.props;
 
   .stat-number {
     display: block;
-    font-size: min(1.8rem, 4vw);
+    font-size: clamp(1.15rem, 2.2vw, 1.65rem);
     font-weight: 700;
     line-height: 1;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
   }
 
   .stat-label {
-    font-size: min(0.8rem, 2vw);
+    font-size: clamp(0.65rem, 1vw, 0.75rem);
     line-height: 1.2;
-    max-width: 5rem;
+    max-width: 4.75rem;
     word-wrap: break-word;
     hyphens: auto;
     padding: 0 0.25rem;
@@ -207,16 +211,33 @@ const { teacherInfo } = Astro.props;
     hyphens: auto;
   }
 
-  /* Адаптивность */
+  .phrase {
+    white-space: nowrap;
+  }
+
+  /* Планшеты и промежуточный диапазон (до 1024px) */
+  @media (max-width: 64rem) {
+    .stat-circle {
+      width: clamp(5rem, 13vw, 6.25rem);
+      height: clamp(5rem, 13vw, 6.25rem);
+    }
+
+    .stat-container {
+      gap: clamp(9rem, 28vw, 16rem);
+      margin-top: -3.5rem;
+    }
+  }
+
+  /* Мобильные экраны (до 768px) */
   @media (max-width: 48rem) {
     .stat-container {
-      gap: 8rem;
+      gap: clamp(6.5rem, 26vw, 11rem);
       margin-top: -2rem;
     }
 
     .stat-circle {
-      width: min(7.5rem, 24vw);
-      height: min(7.5rem, 24vw);
+      width: clamp(4.75rem, 19vw, 6rem);
+      height: clamp(4.75rem, 19vw, 6rem);
     }
 
     .hero-buttons {
@@ -230,73 +251,16 @@ const { teacherInfo } = Astro.props;
     }
   }
 
-  /* На маленьких экранах */
-  @media (max-width: 30rem) {
-    .teacher-photo {
-      width: min(18.75rem, 60vw);
-      height: min(18.75rem, 60vw);
-    }
-
-    .stat-container {
-      gap: 7rem;
-      margin-top: -2rem;
-    }
-
-    .stat-circle {
-      width: min(6.25rem, 30vw);
-      height: min(6.25rem, 30vw);
-    }
-
-    .stat-number {
-      font-size: min(1.5rem, 5vw);
-    }
-
-    .stat-label {
-      font-size: min(0.7rem, 2.5vw);
-    }
-
-    .intro-text {
-      font-size: 1.1rem;
-    }
-
-    .benefits {
-      font-size: 1rem;
-    }
-  }
-
-  /* Очень маленькие экраны */
+  /* Узкие смартфоны (до 375px) */
   @media (max-width: 23.4375rem) {
-    .hero-container {
-      padding: 0 0.5rem;
-    }
-
-    .teacher-photo {
-      width: min(15.625rem, 70vw);
-      height: min(15.625rem, 70vw);
-    }
-
     .stat-container {
       gap: 2rem;
-      margin-top: -1rem;
-    }
-
-    .stat-circle {
-      width: min(5.625rem, 35vw);
-      height: min(5.625rem, 35vw);
-    }
-
-    .stat-number {
-      font-size: min(1.3rem, 6vw);
+      margin-top: -1.25rem;
     }
 
     .stat-label {
-      font-size: min(0.65rem, 3vw);
       max-width: 4.375rem;
     }
-  }
-
-  .phrase {
-    white-space: nowrap;
   }
 
   @media (max-width: 20rem) {

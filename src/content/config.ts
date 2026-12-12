@@ -20,6 +20,8 @@ const articlesCollection = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
+    pubDate: z.coerce.date().optional(),
+    updatedDate: z.coerce.date().optional(),
     order: z.number().default(100),
     category: z.enum(['learning', 'translation', 'both']).default('learning'),
     lang: z.enum(['ru', 'fi', 'en']).default('ru'),

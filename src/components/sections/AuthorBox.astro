@@ -1,0 +1,70 @@
+---
+import { AUTHOR_INFO } from '../../data/author';
+
+interface Props {
+  category?: 'learning' | 'translation' | 'both';
+}
+
+const { category = 'both' } = Astro.props;
+const bioText = AUTHOR_INFO.bioByCategory[category];
+---
+
+<aside class="author-box" aria-label="Об авторе статьи">
+  <img
+    src={AUTHOR_INFO.avatar}
+    alt={AUTHOR_INFO.name}
+    width="56"
+    height="56"
+    loading="lazy"
+    class="author-avatar"
+  />
+  <div class="author-content">
+    <div class="author-header">
+      <a href={AUTHOR_INFO.aboutPath} class="author-name">{AUTHOR_INFO.name}</a>
+    </div>
+    <p class="author-bio">
+      {bioText}
+      <a href={AUTHOR_INFO.aboutPath} class="author-link">Подробнее об образовании и опыте →</a>
+    </p>
+  </div>
+</aside>
+
+<style>
+  .author-box {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .author-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .author-header {
+    margin-bottom: 0.25rem;
+  }
+
+  .author-name {
+    font-weight: 700;
+    font-size: var(--text-base);
+    text-decoration: none;
+  }
+
+  .author-bio {
+    font-size: var(--text-sm);
+    margin-bottom: 0.4rem;
+    opacity: 0.85;
+  }
+
+  .author-link {
+    font-size: var(--text-sm);
+    color: var(--link-color);
+  }
+</style>

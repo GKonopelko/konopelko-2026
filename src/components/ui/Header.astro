@@ -25,13 +25,16 @@ const langSwitcher = [
 
 <header class="header">
   <div class="header-container">
-    <div class="header-top">
-      <LogoLink showText={true} />
+    <div class="header-grid">
+      <div class="header-logo">
+        <LogoLink showText={true} />
+      </div>
 
-      <div class="header-actions">
+      {/* Единый блок действий: на мобильных — верхняя полоска, на десктопе — справа в шапке */}
+      <div class="header-utility">
         {
           isTranslation && (
-            <div class="lang-switcher desktop-lang" aria-label="Выбор языка">
+            <div class="lang-switcher" aria-label="Выбор языка">
               {langSwitcher.map((item) => (
                 <Button
                   href={item.href}
@@ -46,38 +49,18 @@ const langSwitcher = [
           )
         }
 
-        <Button href={switchHref} variant="soft" size="small" class="desktop-switch">
+        <Button href={switchHref} variant="soft" size="small" class="switch-btn">
           {switchText}
         </Button>
+      </div>
+
+      <div class="header-burger">
         <BurgerButton {buttonId} {menuId} />
       </div>
     </div>
 
     <div class="header-bottom">
       <DesktopNav />
-    </div>
-
-    <div class="mobile-switch-bar">
-      <Button href={switchHref} variant="soft" size="small" class="mobile-switch">
-        {switchText}
-      </Button>
-
-      {
-        isTranslation && (
-          <div class="lang-switcher mobile-lang" aria-label="Выбор языка">
-            {langSwitcher.map((item) => (
-              <Button
-                href={item.href}
-                variant="nav-link"
-                size="small"
-                class={`lang-btn ${lang === item.code ? 'is-active' : ''}`}
-              >
-                {item.label}
-              </Button>
-            ))}
-          </div>
-        )
-      }
     </div>
   </div>
   <MobileMenu {menuId} />
@@ -117,21 +100,53 @@ const langSwitcher = [
   .header-container {
     max-width: 75rem;
     margin: 0 auto;
-    padding: 0.5rem 0.75rem;
+    padding: 0.25rem 0.75rem 0.5rem;
   }
 
-  .header-top {
-    display: flex;
-    justify-content: space-between;
+  .header-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'utility utility'
+      'logo burger';
     align-items: center;
-    gap: 0.5rem;
+    row-gap: 0.375rem;
+    column-gap: 0.5rem;
   }
 
-  .header-actions {
+  .header-utility {
+    grid-area: utility;
     display: flex;
+    justify-content: flex-end;
     align-items: center;
     gap: 0.5rem;
-    flex-shrink: 0;
+    padding-bottom: 0.25rem;
+    border-bottom: 0.0625rem solid var(--border-light);
+  }
+
+  .header-logo {
+    grid-area: logo;
+    min-width: 0;
+  }
+
+  .header-burger {
+    grid-area: burger;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Вариант 1: убираем фон и рамку на мобильных */
+  .header-utility :global(.switch-btn) {
+    background: transparent;
+    border-color: transparent;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  .header-utility :global(.switch-btn:hover) {
+    background: var(--hover-bg);
+    box-shadow: none;
   }
 
   .lang-switcher {
@@ -140,54 +155,51 @@ const langSwitcher = [
     background: var(--background-light);
     border: 1px solid var(--border-light);
     border-radius: var(--border-radius-rounded);
-    padding: 0.2rem;
+    padding: 0.15rem;
     gap: 0.2rem;
   }
 
   .lang-switcher :global(.lang-btn) {
-    padding: 0.3rem 0.65rem;
-    font-size: var(--text-sm);
+    padding: 0.2rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
   }
 
-  .header-actions :global(.desktop-switch),
-  .header-bottom,
-  .desktop-lang {
+  .header-bottom {
     display: none;
   }
 
-  .mobile-switch-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding-top: 0.5rem;
-    margin-top: 0.5rem;
-    border-top: 0.0625rem solid var(--border-light);
-  }
-
-  .mobile-switch-bar :global(.mobile-switch) {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .mobile-lang {
-    flex-shrink: 0;
-  }
-
+  /* Десктопная версия (от 1024px) — возвращаем стиль soft */
   @media (min-width: 64rem) {
     .header-container {
       padding: 0.5rem 1rem;
     }
 
-    .desktop-lang {
-      display: inline-flex;
+    .header-grid {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: 'logo utility';
+      row-gap: 0;
     }
 
-    .mobile-switch-bar {
+    .header-utility {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .header-burger {
       display: none;
     }
 
-    .header-actions :global(.desktop-switch) {
-      display: inline-flex;
+    .header-utility :global(.switch-btn) {
+      background: var(--accent-soft);
+      border-color: var(--accent-light);
+      padding: 0.5rem 0.875rem;
+      font-size: var(--text-sm);
+    }
+
+    .lang-switcher :global(.lang-btn) {
+      padding: 0.3rem 0.65rem;
+      font-size: var(--text-sm);
     }
 
     .header-bottom {

@@ -1,0 +1,58 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  tocItems.length >= 3 && (
+    <nav class="toc" aria-label="Содержание статьи">
+      <p class="toc-title">Содержание статьи:</p>
+      <ul>
+        {tocItems.map((item) => (
+          <li>
+            <a href={`#${item.slug}`}>{item.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .toc {
+    margin: 1.5rem 0 2rem;
+    padding: 1rem 1.25rem;
+    background: var(--background-light);
+    border-left: 3px solid var(--link-color);
+    border-radius: var(--border-radius);
+  }
+
+  .toc-title {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .toc ul {
+    margin-bottom: 0;
+  }
+
+  .toc li:last-child {
+    margin-bottom: 0;
+  }
+
+  .toc a {
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: var(--link-color);
+    text-decoration: underline;
+  }
+</style>

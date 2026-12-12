@@ -1,0 +1,169 @@
+---
+import { getNavigationState } from '../../data/navigation';
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+  includeHome?: boolean;
+  class?: string;
+}
+
+const { items, includeHome = true, class: className = '' } = Astro.props;
+const { lang, breadcrumbHome } = getNavigationState(Astro.url.pathname);
+
+const fullItems: BreadcrumbItem[] =
+  includeHome && items[0]?.href !== breadcrumbHome.href ? [breadcrumbHome, ...items] : items;
+
+const navAriaLabel = {
+  ru: 'Хлебные крошки',
+  fi: 'Murupolku',
+  en: 'Breadcrumb',
+}[lang];
+
+const siteUrl = Astro.site ? Astro.site.origin : 'https://konopelko.com';
+
+const schemaData = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: fullItems.map((item, index) => {
+    const position = index + 1;
+    const isLast = index === fullItems.length - 1;
+    const itemUrl = item.href ? new URL(item.href, siteUrl).href : Astro.url.href;
+
+    return {
+      '@type': 'ListItem',
+      position,
+      name: item.label,
+      ...(!isLast || item.href ? { item: itemUrl } : {}),
+    };
+  }),
+};
+---
+
+{
+  fullItems.length > 1 && (
+    <nav aria-label={navAriaLabel} class={`breadcrumbs-wrapper ${className}`.trim()}>
+      <div class="breadcrumbs-container">
+        <ol class="breadcrumbs-list">
+          {fullItems.map((item, index) => {
+            const isLast = index === fullItems.length - 1;
+
+            return (
+              <li class={`breadcrumbs-item ${isLast ? 'is-current' : ''}`}>
+                {!isLast && item.href ? (
+                  <>
+                    <a href={item.href} class="breadcrumbs-link">
+                      {item.label}
+                    </a>
+                    <span class="breadcrumbs-separator" aria-hidden="true">
+                      /
+                    </span>
+                  </>
+                ) : (
+                  <span class="breadcrumbs-current" aria-current="page">
+                    {item.label}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+    </nav>
+  )
+}
+
+<style>
+  .breadcrumbs-wrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    background: transparent;
+    margin-bottom: -0.5rem;
+  }
+
+  .breadcrumbs-container {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0 0.5rem;
+  }
+
+  .breadcrumbs-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--text-secondary, #64748b);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .breadcrumbs-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .breadcrumbs-item.is-current {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .breadcrumbs-link {
+    color: var(--link-color);
+    text-decoration: none;
+    transition: var(--transition);
+    border-radius: 0.25rem;
+    padding: 0.1rem 0.2rem;
+    margin: -0.1rem -0.2rem;
+    white-space: nowrap;
+  }
+
+  .breadcrumbs-link:hover {
+    background: var(--hover-bg);
+    color: var(--text-primary);
+  }
+
+  .breadcrumbs-separator {
+    color: var(--text-secondary, #94a3b8);
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .breadcrumbs-current {
+    display: block;
+    color: var(--text-secondary, #64748b);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 48rem) {
+    .breadcrumbs-wrapper {
+      margin-bottom: -0.25rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .breadcrumbs-container {
+      font-size: var(--text-sm, 0.875rem);
+    }
+  }
+</style>

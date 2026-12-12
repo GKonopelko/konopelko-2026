@@ -1,12 +1,14 @@
 ---
 import Header from '../components/ui/Header.astro';
 import Footer from '../components/ui/Footer.astro';
+import Breadcrumbs, { type BreadcrumbItem } from '../components/ui/Breadcrumbs.astro';
 import favicon from '@assets/images/parrotsvg.svg';
 import Analytics from '../components/analytics/Analytics.astro';
 import ScrollAnimations from '../components/scripts/ScrollAnimations.astro';
 import '../styles/global.css';
 import { CONTACTS } from '../data/contacts';
 import { RATES, formatPrice } from '../data/prices';
+import { getAutoBreadcrumbs } from '../data/navigation';
 
 export interface Props {
   title: string;
@@ -14,6 +16,7 @@ export interface Props {
   canonicalUrl?: string;
   structuredData?: object;
   faqData?: Array<{ question: string; answer: string }>;
+  breadcrumbs?: BreadcrumbItem[];
   lang?: 'ru' | 'fi' | 'en';
   noindex?: boolean;
 }
@@ -24,9 +27,30 @@ const {
   canonicalUrl = new URL(Astro.url.pathname, Astro.site).href,
   structuredData,
   faqData = [],
+  breadcrumbs,
   lang = 'ru',
   noindex = false,
 } = Astro.props;
+
+// Проверяем, является ли страница одной из главных
+const normalizedPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const homePaths = ['/', '/translation', '/translation/fi', '/translation/en'];
+const isHomePage = homePaths.includes(normalizedPath);
+
+// Читаем HTML страницы и автоматически вытаскиваем текст из <h1> (если он есть)
+const slotHtml = await Astro.slots.render('default');
+const h1Match = slotHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+const extractedH1 = h1Match ? h1Match[1].replace(/<[^>]+>/g, '').trim() : '';
+
+// Собираем крошки: ручной массив (для статей) -> пункт из меню -> <h1> страницы -> SEO title
+const resolvedBreadcrumbs: BreadcrumbItem[] =
+  breadcrumbs && breadcrumbs.length > 0
+    ? breadcrumbs
+    : !isHomePage
+      ? getAutoBreadcrumbs(Astro.url.pathname, extractedH1 || title)
+      : [];
+
+const shouldRenderBreadcrumbs = !isHomePage && resolvedBreadcrumbs.length > 0;
 
 // Определяем, относится ли страница к переводам
 const isTranslation =
@@ -258,7 +282,8 @@ const hreflangEn = new URL(`/translation/en${cleanPath}`, Astro.site).href;
     <div class="body-wrapper">
       <Header />
       <main class="main-container">
-        <slot />
+        {shouldRenderBreadcrumbs && <Breadcrumbs items={resolvedBreadcrumbs} />}
+        <Fragment set:html={slotHtml} />
       </main>
       <Footer />
     </div>
