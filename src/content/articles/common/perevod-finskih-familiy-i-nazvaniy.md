@@ -4,6 +4,7 @@ description: 'Правила транслитерации финских име�
 order: 5
 category: 'both'
 lang: 'ru'
+pubDate: 2026-10-29
 ---
 
 ---

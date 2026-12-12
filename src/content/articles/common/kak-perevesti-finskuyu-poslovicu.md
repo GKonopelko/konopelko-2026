@@ -4,36 +4,37 @@ description: 'Трудности художественного перевода
 order: 11
 category: 'both'
 lang: 'ru'
+pubDate: 2025-09-14
 ---
 
-Не всегда фразу на одном языке можно перевести на другой дословно. Главная задача переводчика — передать точный смысл, постаравшись по возможности сохранить образность и форму. Перевод тем сложнее, чем сильнее текст опирается на игру слов и ритм — это наглядно видно на примере поговорок (например: *Minä olen komea, koska puhun suomea* — «Я хорош собой, потому что говорю по-фински»).
+Не всегда фразу на одном языке можно перевести на другой дословно. Главная задача переводчика — передать точный смысл, постаравшись по возможности сохранить образность и форму. Перевод тем сложнее, чем сильнее текст опирается на игру слов и ритм — это наглядно видно на примере поговорок (например: _Minä olen komea, koska puhun suomea_ — «Я хорош собой, потому что говорю по-фински»).
 
 Ниже собраны популярные финские пословицы и их смысловые аналоги в русском языке. Для некоторых выражений подобрать точный русский эквивалент особенно непросто — попробуйте предложить свои варианты!
 
-| Финская пословица | Русский аналог / перевод |
-| :--- | :--- |
-| *Pihi maksaa kahdesti.* | Скупой платит дважды. |
-| *Ei omena puusta kauas putoa.* | Яблоко от яблони недалеко падает. |
-| *Muu maa mustikka, oma maa mansikka.* | В гостях хорошо, а дома лучше. |
-| *Maassa maan tavalla.* | В чужой монастырь со своим уставом не ходят. |
-| *Sen minkä taakseen jättää, edestään löytää.* | Каждый получает то, что заслужил (Что посеешь, то и пожнешь). |
-| *Hiljaa kauas päästään.* | Тише едешь — дальше будешь. |
-| *Parempi pyy pivossa kuin kymmenen oksalla.* | Лучше синица в руке, чем журавль в небе. |
-| *Aika parantaa haavat.* | Время лечит. |
-| *Ei nimi miestä pahenna, ellei mies nimeä.* | Не имя красит человека, а человек имя. |
-| *Tyhjä säkki ei pystyssä pysy.* | Пустой мешок стоять не будет. |
-| *Rohkea rokan syö.* | Кто смел, тот и съел. |
-| *Se koira älähtää, johon kalikka kalahtaa.* | На воре шапка горит. |
-| *Ei savua ilman tulta.* | Не бывает дыма без огня. |
-| *Oppia ikä kaikki.* | Век живи — век учись. |
-| *Ei oppi ojaan kaada.* | Учиться всегда пригодится. |
-| *Niin metsä vastaa kuin sinne huudetaan.* | Как аукнется, так и откликнется. |
-| *Lopussa kiitos seisoo.* | Конец — делу венец. |
-| *Sen minkä kerran ääneen sanot, sitä et sanomattomaksi saa.* | Слово не воробей, вылетит — не поймаешь. |
-| *Pata kattilaa soimaa, musta kylki kummallakin.* | *(Подберите аналог: напр. «Чья бы корова мычала»)* |
-| *Sitä kuusta kuuleminen, jonka juurella asunto.* | *(Подберите аналог)* |
-| *Se joka kuuseen kurkottaa, katajaan kapsahtaa.* | *(Подберите аналог: напр. «За двумя зайцами погонишься...»)* |
-| *Yksi mätä omena pilaa koko korin.* | *(Подберите аналог: напр. «Паршивая овца всё стадо портит»)* |
-| *Omena päivässä pitää lääkärin loitolla.* | *(Подберите аналог)* |
-| *Ei kahta ilman kolmatta.* | *(Подберите аналог: напр. «Бог троицу любит»)* |
-| *Niin makaa kuin petaa.* | *(Подберите аналог: напр. «Как постелешь, так и поспишь»)* |
+| Финская пословица                                            | Русский аналог / перевод                                      |
+| :----------------------------------------------------------- | :------------------------------------------------------------ |
+| _Pihi maksaa kahdesti._                                      | Скупой платит дважды.                                         |
+| _Ei omena puusta kauas putoa._                               | Яблоко от яблони недалеко падает.                             |
+| _Muu maa mustikka, oma maa mansikka._                        | В гостях хорошо, а дома лучше.                                |
+| _Maassa maan tavalla._                                       | В чужой монастырь со своим уставом не ходят.                  |
+| _Sen minkä taakseen jättää, edestään löytää._                | Каждый получает то, что заслужил (Что посеешь, то и пожнешь). |
+| _Hiljaa kauas päästään._                                     | Тише едешь — дальше будешь.                                   |
+| _Parempi pyy pivossa kuin kymmenen oksalla._                 | Лучше синица в руке, чем журавль в небе.                      |
+| _Aika parantaa haavat._                                      | Время лечит.                                                  |
+| _Ei nimi miestä pahenna, ellei mies nimeä._                  | Не имя красит человека, а человек имя.                        |
+| _Tyhjä säkki ei pystyssä pysy._                              | Пустой мешок стоять не будет.                                 |
+| _Rohkea rokan syö._                                          | Кто смел, тот и съел.                                         |
+| _Se koira älähtää, johon kalikka kalahtaa._                  | На воре шапка горит.                                          |
+| _Ei savua ilman tulta._                                      | Не бывает дыма без огня.                                      |
+| _Oppia ikä kaikki._                                          | Век живи — век учись.                                         |
+| _Ei oppi ojaan kaada._                                       | Учиться всегда пригодится.                                    |
+| _Niin metsä vastaa kuin sinne huudetaan._                    | Как аукнется, так и откликнется.                              |
+| _Lopussa kiitos seisoo._                                     | Конец — делу венец.                                           |
+| _Sen minkä kerran ääneen sanot, sitä et sanomattomaksi saa._ | Слово не воробей, вылетит — не поймаешь.                      |
+| _Pata kattilaa soimaa, musta kylki kummallakin._             | _(Подберите аналог: напр. «Чья бы корова мычала»)_            |
+| _Sitä kuusta kuuleminen, jonka juurella asunto._             | _(Подберите аналог)_                                          |
+| _Se joka kuuseen kurkottaa, katajaan kapsahtaa._             | _(Подберите аналог: напр. «За двумя зайцами погонишься...»)_  |
+| _Yksi mätä omena pilaa koko korin._                          | _(Подберите аналог: напр. «Паршивая овца всё стадо портит»)_  |
+| _Omena päivässä pitää lääkärin loitolla._                    | _(Подберите аналог)_                                          |
+| _Ei kahta ilman kolmatta._                                   | _(Подберите аналог: напр. «Бог троицу любит»)_                |
+| _Niin makaa kuin petaa._                                     | _(Подберите аналог: напр. «Как постелешь, так и поспишь»)_    |

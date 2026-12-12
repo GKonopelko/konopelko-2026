@@ -15,9 +15,6 @@
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
-  /* --heading-1: 2.5rem;
-  --heading-2: 2rem;
-  --heading-3: 1.5rem; */
   --heading-1: clamp(1.65rem, 4.5vw + 0.7rem, 2.5rem); /* от ~26px до 40px */
   --heading-2: clamp(1.4rem, 3vw + 0.7rem, 2rem); /* от ~22px до 32px */
   --heading-3: clamp(1.15rem, 1.8vw + 0.75rem, 1.5rem); /* от ~18.5px до 24px */
@@ -42,6 +39,17 @@
 html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
+}
+
+/* [ДОБАВЛЕНО] Отступ при переходе по якорям (#id), чтобы контент не прятался под липкой шапкой */
+[id] {
+  scroll-margin-top: 7rem; /* ~104px для мобильной шапки */
+}
+
+@media (min-width: 64rem) {
+  [id] {
+    scroll-margin-top: 10rem; /* ~120px для десктопной шапки */
+  }
 }
 
 body {
@@ -122,11 +130,6 @@ a {
   color: inherit;
 }
 
-img {
-  max-width: 100%;
-  height: auto;
-}
-
 .text-center {
   text-align: center;
 }
@@ -180,6 +183,25 @@ video {
   min-width: 0;
 }
 
-/* * {
-  outline: 1px solid red !important;
-} */
+/* Базовые стили таблиц в статьях */
+.prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: var(--text-sm);
+}
+
+.prose th,
+.prose td {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border-light);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  background: var(--accent-soft);
+  font-weight: 700;
+}

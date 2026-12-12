@@ -7,7 +7,6 @@ import FlexRow from '../../components/ui/FlexRow.astro';
 import CTASection from '../../components/sections/CTASection.astro';
 import AuthorBox from '../../components/sections/AuthorBox.astro';
 import TableOfContents from '../../components/ui/TableOfContents.astro';
-import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
 import { AUTHOR_INFO, ARTICLE_CTA } from '../../data/author';
 
 export async function getStaticPaths() {
@@ -38,6 +37,12 @@ export async function getStaticPaths() {
 
 const { entry, cleanSlug, relatedArticles } = Astro.props;
 const { Content, headings } = await entry.render();
+
+const isLongEnough = (entry.body?.length || 0) > 3000;
+const showToc = entry.data.toc && isLongEnough;
+
+const wordsCount = entry.body ? entry.body.trim().split(/\s+/).length : 0;
+const readingMinutes = Math.ceil(wordsCount / 180);
 
 const category = entry.data.category || 'both';
 const ctaData = ARTICLE_CTA[category];
@@ -116,9 +121,10 @@ const jsonLd = {
           Автор: <a href={AUTHOR_INFO.aboutPath}>{AUTHOR_INFO.name}</a>
         </span>
         {displayDateLabel && <span> · {displayDateLabel}</span>}
+        {readingMinutes >= 2 && <span> · {readingMinutes} мин чтения</span>}
       </div>
 
-      <TableOfContents headings={headings} />
+      {showToc && <TableOfContents headings={headings} />}
 
       <div class="prose">
         <Content />
@@ -160,6 +166,9 @@ const jsonLd = {
   }
 
   .article-meta {
+    width: 100%;
+    align-self: stretch;
+    text-align: left;
     font-size: var(--text-sm);
     opacity: 0.75;
     margin-bottom: 1.5rem;

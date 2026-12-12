@@ -6,7 +6,14 @@ interface Props {
 }
 
 const { headings } = Astro.props;
-const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+// Фильтруем заголовки h2 и h3 и очищаем отображаемый текст от декоративных значков в начале
+const tocItems = headings
+  .filter((h) => h.depth === 2 || h.depth === 3)
+  .map((h) => ({
+    ...h,
+    cleanText: h.text.replace(/^[✦✓✔✕✖✗✘•·*\s]+/, '').trim(),
+  }));
 ---
 
 {
@@ -15,8 +22,8 @@ const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
       <p class="toc-title">Содержание статьи:</p>
       <ul>
         {tocItems.map((item) => (
-          <li>
-            <a href={`#${item.slug}`}>{item.text}</a>
+          <li class={item.depth === 3 ? 'is-sub' : ''}>
+            <a href={`#${item.slug}`}>{item.cleanText}</a>
           </li>
         ))}
       </ul>
@@ -26,33 +33,47 @@ const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 <style>
   .toc {
+    width: 100%;
+    text-align: left;
     margin: 1.5rem 0 2rem;
     padding: 1rem 1.25rem;
     background: var(--background-light);
-    border-left: 3px solid var(--link-color);
+    border-left: 0.25rem solid var(--link-color);
     border-radius: var(--border-radius);
   }
 
   .toc-title {
     font-weight: 700;
-    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+    margin: 0 0 0.625rem 0;
   }
 
   .toc ul {
-    margin-bottom: 0;
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
   }
 
-  .toc li:last-child {
-    margin-bottom: 0;
+  .toc li {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .toc li.is-sub {
+    margin-left: 1rem;
   }
 
   .toc a {
+    color: var(--link-color);
     font-size: var(--text-sm);
     text-decoration: none;
+    transition: var(--transition);
   }
 
   .toc a:hover {
-    color: var(--link-color);
     text-decoration: underline;
+    opacity: 0.85;
   }
 </style>

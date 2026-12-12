@@ -4,6 +4,7 @@ description: 'Как правильно писать и произносить �
 order: 7
 category: 'both'
 lang: 'ru'
+pubDate: 2026-10-18
 ---
 
 ---

@@ -26,6 +26,7 @@ const articlesCollection = defineCollection({
     category: z.enum(['learning', 'translation', 'both']).default('learning'),
     lang: z.enum(['ru', 'fi', 'en']).default('ru'),
     draft: z.boolean().default(false),
+    toc: z.boolean().default(true), // <-- Новое поле для управления содержанием
     fb_rvf: z.string().optional(),
     fb_helsinki: z.string().optional(),
     fb_pmzh: z.string().optional(),
