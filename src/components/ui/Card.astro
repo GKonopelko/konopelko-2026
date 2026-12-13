@@ -92,13 +92,11 @@ const { href, class: className = '', variant = 'default' } = Astro.props;
   }
 
   a.card:hover {
-    background: var(--hover-bg);
+    background: var(--background-white);
     border-color: var(--hover-bg);
-    color: var(--text-primary);
-  }
-
-  a.card:hover :global(h3) {
-    color: var(--text-primary);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+    text-decoration: none;
   }
 
   .card-content {
