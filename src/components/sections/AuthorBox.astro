@@ -10,21 +10,21 @@ const bioText = AUTHOR_INFO.bioByCategory[category];
 ---
 
 <aside class="author-box" aria-label="Об авторе статьи">
-  <img
-    src={AUTHOR_INFO.avatar}
-    alt={AUTHOR_INFO.name}
-    width="56"
-    height="56"
-    loading="lazy"
-    class="author-avatar"
-  />
+  <a href={AUTHOR_INFO.aboutPath} class="author-avatar-link" aria-hidden="true" tabindex="-1">
+    <img
+      src={AUTHOR_INFO.avatar}
+      alt={AUTHOR_INFO.name}
+      width="56"
+      height="56"
+      loading="lazy"
+      class="author-avatar"
+    />
+  </a>
   <div class="author-content">
-    <div class="author-header">
-      <a href={AUTHOR_INFO.aboutPath} class="author-name">{AUTHOR_INFO.name}</a>
-    </div>
-    <p class="author-bio">
-      {bioText}
-      <a href={AUTHOR_INFO.aboutPath} class="author-link">Подробнее об образовании и опыте →</a>
+    <p>
+      <a href={AUTHOR_INFO.aboutPath}><strong>{AUTHOR_INFO.name}</strong></a><br />
+      {bioText}{' '}
+      <a href={AUTHOR_INFO.aboutPath}>Об авторе →</a>
     </p>
   </div>
 </aside>
@@ -39,32 +39,25 @@ const bioText = AUTHOR_INFO.bioByCategory[category];
     border-top: 1px solid var(--border-light);
   }
 
-  .author-avatar {
+  .author-avatar-link {
+    display: block;
     width: 56px;
     height: 56px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+
+  .author-avatar {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     object-fit: cover;
-    flex-shrink: 0;
+    transition: transform 0.2s ease;
   }
 
-  .author-header {
-    margin-bottom: 0.25rem;
-  }
-
-  .author-name {
-    font-weight: 700;
-    font-size: var(--text-base);
-    text-decoration: none;
-  }
-
-  .author-bio {
-    font-size: var(--text-sm);
-    margin-bottom: 0.4rem;
-    opacity: 0.85;
-  }
-
-  .author-link {
-    font-size: var(--text-sm);
-    color: var(--link-color);
+  .author-avatar-link:hover .author-avatar {
+    transform: scale(1.05);
   }
 </style>

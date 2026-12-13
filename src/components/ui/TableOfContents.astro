@@ -7,7 +7,6 @@ interface Props {
 
 const { headings } = Astro.props;
 
-// Фильтруем заголовки h2 и h3 и очищаем отображаемый текст от декоративных значков в начале
 const tocItems = headings
   .filter((h) => h.depth === 2 || h.depth === 3)
   .map((h) => ({
@@ -22,7 +21,7 @@ const tocItems = headings
       <p class="toc-title">Содержание статьи:</p>
       <ul>
         {tocItems.map((item) => (
-          <li class={item.depth === 3 ? 'is-sub' : ''}>
+          <li>
             <a href={`#${item.slug}`}>{item.cleanText}</a>
           </li>
         ))}
@@ -61,19 +60,7 @@ const tocItems = headings
     line-height: 1.4;
   }
 
-  .toc li.is-sub {
-    margin-left: 1rem;
-  }
-
   .toc a {
-    color: var(--link-color);
     font-size: var(--text-sm);
-    text-decoration: none;
-    transition: var(--transition);
-  }
-
-  .toc a:hover {
-    text-decoration: underline;
-    opacity: 0.85;
   }
 </style>

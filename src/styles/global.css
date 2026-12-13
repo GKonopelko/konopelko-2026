@@ -1,3 +1,6 @@
+/* ==========================================================================
+   1. ПЕРЕМЕННЫЕ (Design Tokens)
+   ========================================================================== */
 :root {
   /* Цвета */
   --text-primary: #1a1a1a;
@@ -10,8 +13,8 @@
   --border-light: #e2e8f0;
 
   /* Типографика */
-  --font-heading: arial, -apple-system, blinkmacsystemfont, 'segoe ui', sans-serif;
-  --font-body: arial, -apple-system, blinkmacsystemfont, 'segoe ui', sans-serif;
+  --font-heading: -apple-system, blinkmacsystemfont, 'segoe ui', roboto, arial, sans-serif;
+  --font-body: -apple-system, blinkmacsystemfont, 'segoe ui', roboto, arial, sans-serif;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
@@ -28,6 +31,9 @@
   --transition: all 0.3s ease;
 }
 
+/* ==========================================================================
+   2. СБРОС И БАЗОВЫЕ НАСТРОЙКИ ДОКУМЕНТА
+   ========================================================================== */
 *,
 *::before,
 *::after {
@@ -41,14 +47,14 @@ html {
   scroll-behavior: smooth;
 }
 
-/* [ДОБАВЛЕНО] Отступ при переходе по якорям (#id), чтобы контент не прятался под липкой шапкой */
+/* Отступ при переходе по якорям (#id), чтобы контент не прятался под липкой шапкой */
 [id] {
-  scroll-margin-top: 7rem; /* ~104px для мобильной шапки */
+  scroll-margin-top: 8rem; /* ~128px для мобильной шапки */
 }
 
 @media (min-width: 64rem) {
   [id] {
-    scroll-margin-top: 10rem; /* ~120px для десктопной шапки */
+    scroll-margin-top: 11rem; /* ~176px для десктопной шапки */
   }
 }
 
@@ -62,7 +68,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
   position: relative;
   width: 100%;
-  margin: 0;
   min-height: 100vh;
   overflow-wrap: break-word;
 }
@@ -71,7 +76,7 @@ body.menu-open {
   overflow: hidden;
 }
 
-@media (width <= 1024px) {
+@media (max-width: 64rem) {
   body.menu-open {
     position: fixed;
     width: 100%;
@@ -79,16 +84,9 @@ body.menu-open {
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1200px) {
-  :root {
-    --text-base: 0.875rem;
-  }
-
-  .btn-nav-link {
-    padding: 0.4rem 0.6rem !important;
-  }
-}
-
+/* ==========================================================================
+   3. БАЗОВАЯ ТИПОГРАФИКА И ЭЛЕМЕНТЫ
+   ========================================================================== */
 h1,
 h2,
 h3 {
@@ -127,24 +125,14 @@ p {
 }
 
 a {
-  color: inherit;
+  color: var(--link-color);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+  transition: var(--transition);
 }
 
-.text-center {
-  text-align: center;
-}
-
-.text-left {
-  text-align: left;
-}
-
-.text-right {
-  text-align: right;
-}
-
-.feature-icon {
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
+a:hover {
+  text-decoration: underline;
 }
 
 ul,
@@ -156,8 +144,21 @@ li {
   margin-bottom: 0.5rem;
 }
 
-.prose h3::first-letter {
-  color: var(--link-color);
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ==========================================================================
+   4. КОНТЕНТ СТАТЕЙ (.prose)
+   ========================================================================== */
+.prose {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .prose h2,
@@ -167,23 +168,20 @@ li {
   margin-bottom: 0.75rem;
 }
 
-/* Делает все картинки и схемы на сайте резиновыми */
-img,
-svg,
-video {
-  max-width: 100%;
-  height: auto;
-  display: block;
+.prose h3::first-letter {
+  color: var(--link-color);
 }
 
-/* Ограничивает ширину контента в статьях */
-.prose {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
 }
 
-/* Базовые стили таблиц в статьях */
+.prose a:hover {
+  color: #0056b3;
+  text-decoration-thickness: 2px;
+}
+
 .prose table {
   display: block;
   width: 100%;
@@ -204,4 +202,24 @@ video {
 .prose th {
   background: var(--accent-soft);
   font-weight: 700;
+}
+
+/* ==========================================================================
+   5. УТИЛИТЫ И АДАПТИВНЫЕ КОРРЕКТИРОВКИ
+   ========================================================================== */
+.text-center {
+  text-align: center;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.feature-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
 }

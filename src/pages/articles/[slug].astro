@@ -51,7 +51,9 @@ const pageDescription = entry.data.description || 'Полезные матери
 
 const formatDate = (date?: Date) =>
   date
-    ? date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? date
+        .toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
+        .replace(/\s*г\.$/, '')
     : null;
 
 const isUpdated =
@@ -61,9 +63,7 @@ const isUpdated =
 
 const displayDateLabel = isUpdated
   ? `Обновлено: ${formatDate(entry.data.updatedDate)}`
-  : entry.data.pubDate
-    ? `Опубликовано: ${formatDate(entry.data.pubDate)}`
-    : null;
+  : formatDate(entry.data.pubDate);
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://konopelko.com';
 const articleUrl = `${siteUrl}/articles/${cleanSlug}/`;
@@ -117,11 +117,9 @@ const jsonLd = {
       <h1 class="article-title">{entry.data.title}</h1>
 
       <div class="article-meta">
-        <span>
-          Автор: <a href={AUTHOR_INFO.aboutPath}>{AUTHOR_INFO.name}</a>
-        </span>
+        <a href={AUTHOR_INFO.aboutPath}>{AUTHOR_INFO.name}</a>
         {displayDateLabel && <span> · {displayDateLabel}</span>}
-        {readingMinutes >= 2 && <span> · {readingMinutes} мин чтения</span>}
+        {readingMinutes >= 2 && <span> · {readingMinutes} мин</span>}
       </div>
 
       {showToc && <TableOfContents headings={headings} />}
