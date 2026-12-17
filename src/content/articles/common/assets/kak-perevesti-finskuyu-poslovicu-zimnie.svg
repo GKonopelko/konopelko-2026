@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+
+
+  <!-- Фон -->
+  <rect width="1200" height="675" rx="24" fill="#F8FAFC"/>
+  <rect x="20" y="20" width="1160" height="635" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+
+  <!-- Декоративные снежинки -->
+  <g stroke="#CBD5E1" stroke-width="2" stroke-linecap="round">
+    <path d="M1120 70v24M1108 82h24M1112 74l16 16M1128 74l-16 16"/>
+    <path d="M80 580v20M70 590h20M73 583l14 14M87 583l-14 14"/>
+  </g>
+
+  <!-- Заголовок -->
+  <text x="600" y="82" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="34" font-weight="800" fill="#1E293B" text-anchor="middle">
+    Финская зимняя мудрость: дословно vs смысл 🎄
+  </text>
+  <text x="600" y="118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" fill="#64748B" text-anchor="middle">
+    Как переводить колоритные финские поговорки, чтобы не попасть впросак
+  </text>
+
+  <!-- Карточка 1 -->
+  <rect x="60" y="150" width="1080" height="135" rx="14" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="2"/>
+  <text x="90" y="188" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#166534">
+    1. «Pieniä ne on silakat joulukaloiksi»
+  </text>
+  <text x="90" y="222" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#334155">
+    Дословно: Мелковата салака для рождественской рыбы.
+  </text>
+  <rect x="90" y="236" width="490" height="34" rx="8" fill="#166534"/>
+  <text x="106" y="259" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" fill="#FFFFFF">
+    Смысл: Мелковато плаваете! (Не солидно)
+  </text>
+
+  <!-- Карточка 2 -->
+  <rect x="60" y="305" width="1080" height="135" rx="14" fill="#FEF2F2" stroke="#FECACA" stroke-width="2"/>
+  <text x="90" y="343" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#991B1B">
+    2. «Se joka kuuseen kurkottaa, katajaan kapsahtaa»
+  </text>
+  <text x="90" y="377" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#334155">
+    Дословно: Кто к высокой ели тянется, тот в колючий можжевельник шлёпнется.
+  </text>
+  <rect x="90" y="391" width="540" height="34" rx="8" fill="#B91C1C"/>
+  <text x="106" y="414" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" fill="#FFFFFF">
+    Смысл: За двумя зайцами погонишься — ни одного не поймаешь
+  </text>
+
+  <!-- Карточка 3 -->
+  <rect x="60" y="460" width="1080" height="135" rx="14" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>
+  <text x="90" y="498" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#1E40AF">
+    3. «Hyvä Tuomas joulun tuopi, paha Nuutti pois sen viepi»
+  </text>
+  <text x="90" y="532" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#334155">
+    Дословно: Добрый Туомас Рождество приносит, а злой Нуутти его уносит.
+  </text>
+  <rect x="90" y="546" width="610" height="34" rx="8" fill="#1D4ED8"/>
+  <text x="106" y="569" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" fill="#FFFFFF">
+    Смысл: Праздники идут с 21 декабря (Туомас) по 13 января (Нуутти)
+  </text>
+
+  <!-- Подвал -->
+  <text x="600" y="632" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#64748B" text-anchor="middle">
+    konopelko.com • Финский язык и переводы • Григорий Конопелько
+  </text>
+</svg>

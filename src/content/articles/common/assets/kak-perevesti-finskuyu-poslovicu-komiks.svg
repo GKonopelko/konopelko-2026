@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460">
+  <!-- Общий фон -->
+  <rect width="1200" height="460" rx="24" fill="#F8FAFC"/>
+  
+  <!-- ЛЕВАЯ КАРТОЧКА: КОШКА НА СТОЛЕ -->
+  <rect x="24" y="24" width="564" height="412" rx="18" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2"/>
+  <rect x="24" y="24" width="564" height="54" rx="18" fill="#EFF6FF"/>
+  <rect x="24" y="54" width="564" height="24" fill="#EFF6FF"/>
+  <text x="306" y="58" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#1E40AF" text-anchor="middle">
+    «Nostaa kissa pöydälle»
+  </text>
+
+  <!-- Иллюстрация: Стол и кот -->
+  <g transform="translate(150, 95)">
+    <!-- Стол -->
+    <rect x="40" y="135" width="230" height="12" rx="4" fill="#94A3B8"/>
+    <rect x="60" y="147" width="10" height="55" fill="#CBD5E1"/>
+    <rect x="240" y="147" width="10" height="55" fill="#CBD5E1"/>
+    <!-- Кот сидит на столе -->
+    <ellipse cx="155" cy="108" rx="24" ry="28" fill="#334155"/>
+    <circle cx="155" cy="74" r="18" fill="#334155"/>
+    <!-- Уши кота -->
+    <polygon points="139,63 144,46 152,58" fill="#334155"/>
+    <polygon points="171,63 166,46 158,58" fill="#334155"/>
+    <!-- Глаза и усы -->
+    <circle cx="149" cy="72" r="2.5" fill="#FBBF24"/>
+    <circle cx="161" cy="72" r="2.5" fill="#FBBF24"/>
+    <path d="M132 75h12M132 80h12M166 75h12M166 80h12" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Хвост -->
+    <path d="M178 125 Q205 115 198 92" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+    <!-- Облачко мысли кота -->
+    <rect x="200" y="38" width="95" height="34" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="247" y="60" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#92400E" text-anchor="middle">Miau? 🤨</text>
+  </g>
+
+  <!-- Подписи левой карточки -->
+  <text x="306" y="328" font-family="system-ui, -apple-system, sans-serif" font-size="17" fill="#64748B" text-anchor="middle">
+    Робот переведёт: <tspan font-weight="700" fill="#334155">«Поднять кошку на стол»</tspan>
+  </text>
+  <rect x="54" y="348" width="504" height="64" rx="12" fill="#1D4ED8"/>
+  <text x="306" y="376" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">
+    Что имел в виду финский партнёр:
+  </text>
+  <text x="306" y="398" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#DBEAFE" text-anchor="middle">
+    «Давайте открыто обсудим самую неудобную проблему»
+  </text>
+
+  <!-- ПРАВАЯ КАРТОЧКА: ПОЙТИ В СОСНУ -->
+  <rect x="612" y="24" width="564" height="412" rx="18" fill="#FFFFFF" stroke="#FECACA" stroke-width="2"/>
+  <rect x="612" y="24" width="564" height="54" rx="18" fill="#FEF2F2"/>
+  <rect x="612" y="54" width="564" height="24" fill="#FEF2F2"/>
+  <text x="894" y="58" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#991B1B" text-anchor="middle">
+    «Mennä päin mäntyä»
+  </text>
+
+  <!-- Иллюстрация: Человечек и сосна -->
+  <g transform="translate(740, 95)">
+    <!-- Земля -->
+    <line x1="30" y1="198" x2="280" y2="198" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+    <!-- Сосна справа -->
+    <rect x="215" y="135" width="14" height="63" fill="#92400E"/>
+    <polygon points="222,45 182,110 262,110" fill="#15803D"/>
+    <polygon points="222,78 175,145 269,145" fill="#166534"/>
+    <!-- Идущий человечек слева -->
+    <circle cx="95" cy="115" r="12" fill="#334155"/>
+    <path d="M95 127 L95 162 L80 196 M95 162 L112 196 M95 138 L120 148 M95 138 L75 152" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Стрелка направления прямо в сосну -->
+    <path d="M128 135 L172 135" stroke="#DC2626" stroke-width="3" stroke-dasharray="5,4"/>
+    <polygon points="178,135 168,129 168,141" fill="#DC2626"/>
+    <!-- Искры столкновения -->
+    <text x="130" y="112" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#DC2626">Бум! 💥</text>
+  </g>
+
+  <!-- Подписи правой карточки -->
+  <text x="894" y="328" font-family="system-ui, -apple-system, sans-serif" font-size="17" fill="#64748B" text-anchor="middle">
+    Робот переведёт: <tspan font-weight="700" fill="#334155">«Пойти прямо в сосну»</tspan>
+  </text>
+  <rect x="642" y="348" width="504" height="64" rx="12" fill="#B91C1C"/>
+  <text x="894" y="376" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">
+    Что это значит в отчёте или переписке:
+  </text>
+  <text x="894" y="398" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#FEE2E2" text-anchor="middle">
+    «Проект пошёл наперекосяк / всё провалилось»
+  </text>
+</svg>
