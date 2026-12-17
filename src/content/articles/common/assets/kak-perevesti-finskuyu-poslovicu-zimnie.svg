@@ -1,65 +1,91 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
 
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460">
+  <!-- Общий фон -->
+  <rect width="1200" height="460" rx="24" fill="#F8FAFC"/>
 
-  <!-- Фон -->
-  <rect width="1200" height="675" rx="24" fill="#F8FAFC"/>
-  <rect x="20" y="20" width="1160" height="635" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <!-- ЛЕВАЯ КАРТОЧКА: ШТАНЫ НА ГВОЗДЬ -->
+  <rect x="24" y="24" width="564" height="412" rx="18" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="2"/>
+  <rect x="24" y="24" width="564" height="54" rx="18" fill="#F0FDF4"/>
+  <rect x="24" y="54" width="564" height="24" fill="#F0FDF4"/>
+  <text x="306" y="58" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#166534" text-anchor="middle">
+    «Tuomaasta housut naulaan»
+  </text>
 
-  <!-- Декоративные снежинки -->
-  <g stroke="#CBD5E1" stroke-width="2" stroke-linecap="round">
-    <path d="M1120 70v24M1108 82h24M1112 74l16 16M1128 74l-16 16"/>
-    <path d="M80 580v20M70 590h20M73 583l14 14M87 583l-14 14"/>
+  <!-- Иллюстрация: Гвоздь со штанами и уютный финн в длинной рубахе -->
+  <g transform="translate(130, 95)">
+    <!-- Пол -->
+    <line x1="20" y1="200" x2="320" y2="200" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+    
+    <!-- Гвоздь на стене слева -->
+    <circle cx="85" cy="65" r="4" fill="#64748B"/>
+    <line x1="85" y1="65" x2="95" y2="65" stroke="#475569" stroke-width="3"/>
+    <!-- Штаны висят на гвозде -->
+    <path d="M72 72 L106 72 L112 145 L95 145 L89 102 L83 145 L66 145 Z" fill="#1E40AF" stroke="#1E3A8A" stroke-width="2" stroke-linejoin="round"/>
+    <text x="89" y="46" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1E40AF" text-anchor="middle">До 13 января!</text>
+
+    <!-- Довольный крестьянин в длинной белой рубахе и шерстяных носках -->
+    <!-- Голова -->
+    <circle cx="215" cy="75" r="15" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+    <!-- Улыбка и глаза -->
+    <circle cx="210" cy="72" r="2" fill="#334155"/>
+    <circle cx="220" cy="72" r="2" fill="#334155"/>
+    <path d="M210 80 Q215 85 220 80" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+    <!-- Длинная белая холщовая рубаха ниже колена -->
+    <path d="M195 92 L235 92 L245 162 L185 162 Z" fill="#F1F5F9" stroke="#94A3B8" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Руки в стороны (отдых) -->
+    <path d="M195 102 L172 122 M235 102 L258 122" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
+    <!-- Ноги и тёплые шерстяные носки -->
+    <line x1="205" y1="162" x2="205" y2="195" stroke="#FDE68A" stroke-width="5"/>
+    <line x1="225" y1="162" x2="225" y2="195" stroke="#FDE68A" stroke-width="5"/>
+    <path d="M197 195 L208 195 L208 186 L202 186 Z" fill="#DC2626"/>
+    <path d="M222 195 L233 195 L233 186 L227 186 Z" fill="#DC2626"/>
+    <!-- Кружка горячего глёга в руке -->
+    <rect x="255" y="112" width="14" height="16" rx="2" fill="#B91C1C"/>
+    <path d="M260 105 Q262 98 265 105" fill="none" stroke="#94A3B8" stroke-width="1.5"/>
   </g>
 
-  <!-- Заголовок -->
-  <text x="600" y="82" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="34" font-weight="800" fill="#1E293B" text-anchor="middle">
-    Финская зимняя мудрость: дословно vs смысл 🎄
+  <!-- Подписи левой карточки -->
+  <text x="306" y="328" font-family="system-ui, -apple-system, sans-serif" font-size="17" fill="#64748B" text-anchor="middle">
+    Дословно: <tspan font-weight="700" fill="#334155">«С Туомаса — штаны на гвоздь»</tspan>
   </text>
-  <text x="600" y="118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" fill="#64748B" text-anchor="middle">
-    Как переводить колоритные финские поговорки, чтобы не попасть впросак
+  <rect x="54" y="348" width="504" height="64" rx="12" fill="#166534"/>
+  <text x="306" y="376" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">
+    Настоящий смысл (с 21 декабря):
   </text>
-
-  <!-- Карточка 1 -->
-  <rect x="60" y="150" width="1080" height="135" rx="14" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="2"/>
-  <text x="90" y="188" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#166534">
-    1. «Pieniä ne on silakat joulukaloiksi»
-  </text>
-  <text x="90" y="222" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#334155">
-    Дословно: Мелковата салака для рождественской рыбы.
-  </text>
-  <rect x="90" y="236" width="490" height="34" rx="8" fill="#166534"/>
-  <text x="106" y="259" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" fill="#FFFFFF">
-    Смысл: Мелковато плаваете! (Не солидно)
+  <text x="306" y="398" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#DCFCE7" text-anchor="middle">
+    «Все дела сделаны — можно выдохнуть и уйти на каникулы!»
   </text>
 
-  <!-- Карточка 2 -->
-  <rect x="60" y="305" width="1080" height="135" rx="14" fill="#FEF2F2" stroke="#FECACA" stroke-width="2"/>
-  <text x="90" y="343" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#991B1B">
-    2. «Se joka kuuseen kurkottaa, katajaan kapsahtaa»
-  </text>
-  <text x="90" y="377" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#334155">
-    Дословно: Кто к высокой ели тянется, тот в колючий можжевельник шлёпнется.
-  </text>
-  <rect x="90" y="391" width="540" height="34" rx="8" fill="#B91C1C"/>
-  <text x="106" y="414" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" fill="#FFFFFF">
-    Смысл: За двумя зайцами погонишься — ни одного не поймаешь
+  <!-- ПРАВАЯ КАРТОЧКА: МЕЛКОВАТА САЛАКА -->
+  <rect x="612" y="24" width="564" height="412" rx="18" fill="#FFFFFF" stroke="#FDE68A" stroke-width="2"/>
+  <rect x="612" y="24" width="564" height="54" rx="18" fill="#FFFBEB"/>
+  <rect x="612" y="54" width="564" height="24" fill="#FFFBEB"/>
+  <text x="894" y="58" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#92400E" text-anchor="middle">
+    «Pieniä ne on silakat joulukaloiksi»
   </text>
 
-  <!-- Карточка 3 -->
-  <rect x="60" y="460" width="1080" height="135" rx="14" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>
-  <text x="90" y="498" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#1E40AF">
-    3. «Hyvä Tuomas joulun tuopi, paha Nuutti pois sen viepi»
-  </text>
-  <text x="90" y="532" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#334155">
-    Дословно: Добрый Туомас Рождество приносит, а злой Нуутти его уносит.
-  </text>
-  <rect x="90" y="546" width="610" height="34" rx="8" fill="#1D4ED8"/>
-  <text x="106" y="569" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" fill="#FFFFFF">
-    Смысл: Праздники идут с 21 декабря (Туомас) по 13 января (Нуутти)
-  </text>
+  <!-- Иллюстрация: Огромное праздничное блюдо и крошечная рыбка -->
+  <g transform="translate(740, 95)">
+    <!-- Большое овальное рождественское блюдо -->
+    <ellipse cx="155" cy="145" rx="115" ry="38" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+    <ellipse cx="155" cy="142" rx="90" ry="26" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <!-- Крошечная салака в центре -->
+    <ellipse cx="150" cy="142" rx="18" ry="6" fill="#64748B"/>
+    <polygon points="168,142 178,136 178,148" fill="#64748B"/>
+    <circle cx="138" cy="141" r="1.5" fill="#FFFFFF"/>
+    <!-- Лупа или указатель удивления -->
+    <text x="155" y="92" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#B45309" text-anchor="middle">И это всё?! 🔍</text>
+  </g>
 
-  <!-- Подвал -->
-  <text x="600" y="632" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#64748B" text-anchor="middle">
-    konopelko.com • Финский язык и переводы • Григорий Конопелько
+  <!-- Подписи правой карточки -->
+  <text x="894" y="328" font-family="system-ui, -apple-system, sans-serif" font-size="17" fill="#64748B" text-anchor="middle">
+    Дословно: <tspan font-weight="700" fill="#334155">«Мелковата салака для рождественской рыбы»</tspan>
+  </text>
+  <rect x="642" y="348" width="504" height="64" rx="12" fill="#B45309"/>
+  <text x="894" y="376" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">
+    Что это значит на самом деле:
+  </text>
+  <text x="894" y="398" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#FEF3C7" text-anchor="middle">
+    «Мелковато плаваете! (Слишком скромный результат)»
   </text>
 </svg>
