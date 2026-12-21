@@ -27,7 +27,7 @@ const logoContent = {
   },
   en: {
     href: '/translation/en/',
-    title: 'Russian-English Translator & Interpreter',
+    title: 'Finnish-Russian-English Translator & Interpreter',
     subtitle: 'Grigori Konopelko',
     ariaLabel: 'Home — Finnish-Russian-English Translator & Interpreter Grigori Konopelko',
   },
@@ -59,24 +59,20 @@ const currentLogo = logoContent[lang];
 <style>
   .logo-home-link {
     text-decoration: none;
-    padding: 0 1rem;
-    flex-shrink: 1;
+    padding: 0 0.75rem 0 0;
+    flex: 1;
     min-width: 0;
+    justify-content: flex-start;
   }
 
   .logo {
     display: flex;
     align-items: center;
-    gap: clamp(0.5rem, 2vw, 0.75rem);
+    gap: clamp(0.35rem, 1.5vw, 0.75rem);
     text-decoration: none;
     color: inherit;
+    width: 100%;
     min-width: 0;
-  }
-
-  .logo-img {
-    width: clamp(2rem, 8vw, 2.5rem);
-    height: clamp(2rem, 8vw, 2.5rem);
-    flex-shrink: 0;
   }
 
   .logo-text {
@@ -84,17 +80,17 @@ const currentLogo = logoContent[lang];
     flex-direction: column;
     min-width: 0;
     flex: 1;
-    width: 100%;
+    text-align: left;
   }
 
   .logo-title {
     font-family: var(--font-heading);
-    font-size: clamp(0.8rem, 4vw, 1.1rem);
+    font-size: clamp(0.76rem, 3.6vw, 1.1rem);
     font-weight: 700;
     color: var(--link-color);
-    line-height: 1.2;
-    width: 100%;
+    line-height: 1.18;
     white-space: normal;
+    text-wrap: balance;
   }
 
   .logo-subtitle {
@@ -102,8 +98,8 @@ const currentLogo = logoContent[lang];
     color: var(--link-color);
     font-weight: 400;
     margin-top: 0.125rem;
+    line-height: 1.15;
     white-space: normal;
-    width: 100%;
   }
 
   .logo:hover .logo-subtitle,
@@ -111,79 +107,25 @@ const currentLogo = logoContent[lang];
     color: var(--text-primary);
   }
 
-  /* Медиазапросы в rem */
   @media (max-width: 50rem) {
     /* 800px */
-    .logo-title {
-      font-size: 0.95rem;
-    }
-    .logo-subtitle {
-      font-size: 0.7rem;
-    }
     .logo-home-link {
-      padding: 0 0.5rem 0 0;
+      padding-right: 0.25rem;
     }
   }
 
-  @media (max-width: 28.125rem) {
-    /* 450px */
-    .logo {
-      gap: 0.45rem;
-    }
-    .logo-img {
-      width: 1.85rem;
-      height: 1.85rem;
-    }
+  @media (max-width: 22.5rem) {
+    /* 360px */
     .logo-title {
-      font-size: 0.85rem;
+      font-size: 0.74rem;
     }
     .logo-subtitle {
-      font-size: 0.65rem;
-    }
-  }
-
-  @media (max-width: 25rem) {
-    /* 400px */
-    .logo-home-link {
-      padding: 0;
-    }
-    .logo {
-      gap: 0.35rem;
-    }
-    .logo-img {
-      width: 1.65rem;
-      height: 1.65rem;
-    }
-    .logo-title {
-      font-size: 0.8rem;
-    }
-    .logo-subtitle {
-      font-size: 0.6rem;
-    }
-  }
-
-  @media (max-width: 21.875rem) {
-    /* 350px */
-    .logo {
-      gap: 0.3rem;
-    }
-    .logo-img {
-      width: 1.5rem;
-      height: 1.5rem;
-    }
-    .logo-title {
-      font-size: 0.75rem;
-    }
-    .logo-subtitle {
-      font-size: 0.55rem;
+      font-size: 0.58rem;
     }
   }
 
   @media (max-width: 17.5rem) {
     /* 280px */
-    .logo-img {
-      display: none;
-    }
     .logo {
       gap: 0;
     }

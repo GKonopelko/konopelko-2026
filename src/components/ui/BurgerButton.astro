@@ -82,4 +82,16 @@ const { buttonId, menuId } = Astro.props;
       display: flex;
     }
   }
+
+  @media (max-width: 25rem) {
+    /* 400px */
+    .burger-button {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+    .burger-wrapper {
+      width: 1.35rem;
+      height: 1rem;
+    }
+  }
 </style>
