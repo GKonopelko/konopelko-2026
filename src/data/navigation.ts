@@ -4,6 +4,76 @@ export interface NavLink {
   isHome?: boolean;
 }
 
+export type TranslationLang = 'ru' | 'fi' | 'en';
+
+export interface TranslationRoute {
+  slug: string; // '' для главной раздела, 'interpreting/', 'assignments/' и т.д.
+  langs: TranslationLang[];
+  navLabels?: Partial<Record<TranslationLang, string>>; // Если указано — пункт попадает в верхнее меню
+}
+
+// ЕДИНСТВЕННЫЙ ИСТОЧНИК ИСТИНЫ для раздела переводов (меню + hreflang)
+export const translationRoutes: TranslationRoute[] = [
+  {
+    slug: '',
+    langs: ['ru', 'fi', 'en'],
+    navLabels: { ru: 'Перевод', fi: 'Etusivu', en: 'Home' },
+  },
+  {
+    slug: 'interpreting/',
+    langs: ['ru', 'fi', 'en'],
+    navLabels: { ru: 'Устный', fi: 'Tulkkaus', en: 'Interpreting' },
+  },
+  {
+    slug: 'written/',
+    langs: ['ru', 'fi', 'en'],
+    navLabels: { ru: 'Письменный', fi: 'Käännökset', en: 'Translation' },
+  },
+  {
+    slug: 'price/',
+    langs: ['ru', 'fi', 'en'],
+    navLabels: { ru: 'Цена', fi: 'Hinnasto', en: 'Pricing' },
+  },
+  {
+    slug: 'faq/',
+    langs: ['ru', 'fi'],
+    navLabels: { ru: 'Вопросы', fi: 'Kysymykset' },
+  },
+  {
+    slug: 'contact/',
+    langs: ['ru', 'fi', 'en'],
+    navLabels: { ru: 'Контакты', fi: 'Yhteys', en: 'Contact' },
+  },
+  // Внутренние страницы без вывода в верхнее меню (с автоматическими hreflang):
+  {
+    slug: 'assignments/',
+    langs: ['ru', 'fi'],
+  },
+  {
+    slug: 'certification/',
+    langs: ['ru'],
+  },
+  {
+    slug: 'apostille/',
+    langs: ['ru'],
+  },
+];
+
+function buildTranslationHref(lang: TranslationLang, slug: string): string {
+  const prefix = lang === 'ru' ? '/translation/' : `/translation/${lang}/`;
+  return `${prefix}${slug}`;
+}
+
+function getTranslationMenuLinks(lang: TranslationLang): NavLink[] {
+  return translationRoutes
+    .filter((route) => route.langs.includes(lang) && route.navLabels?.[lang])
+    .map((route) => ({
+      href: buildTranslationHref(lang, route.slug),
+      label: route.navLabels![lang]!,
+      isHome: route.slug === '',
+    }));
+}
+
 export const tutorLinks: NavLink[] = [
   { href: '/', label: 'Обучение', isHome: true },
   { href: '/about/', label: 'Обо мне' },
@@ -12,31 +82,33 @@ export const tutorLinks: NavLink[] = [
   { href: '/contact/', label: 'Контакты' },
 ];
 
-export const translationLinks: NavLink[] = [
-  { href: '/translation/', label: 'Перевод', isHome: true },
-  { href: '/translation/interpreting/', label: 'Устный' },
-  { href: '/translation/written/', label: 'Письменный' },
-  { href: '/translation/price/', label: 'Цена' },
-  { href: '/translation/faq/', label: 'Вопросы' },
-  { href: '/translation/contact/', label: 'Контакты' },
-];
+export const translationLinks: NavLink[] = getTranslationMenuLinks('ru');
+export const translationLinksFi: NavLink[] = getTranslationMenuLinks('fi');
+export const translationLinksEn: NavLink[] = getTranslationMenuLinks('en');
 
-export const translationLinksFi: NavLink[] = [
-  { href: '/translation/fi/', label: 'Etusivu', isHome: true },
-  { href: '/translation/fi/interpreting/', label: 'Tulkkaus' },
-  { href: '/translation/fi/written/', label: 'Käännökset' },
-  { href: '/translation/fi/price/', label: 'Hinnasto' },
-  { href: '/translation/fi/faq/', label: 'Kysymykset' },
-  { href: '/translation/fi/contact/', label: 'Yhteys' },
-];
+export function getHreflangLinks(pathname: string, site: URL | undefined) {
+  if (!site || !pathname.startsWith('/translation')) return [];
 
-export const translationLinksEn: NavLink[] = [
-  { href: '/translation/en/', label: 'Home', isHome: true },
-  { href: '/translation/en/interpreting/', label: 'Interpreting' },
-  { href: '/translation/en/written/', label: 'Translation' },
-  { href: '/translation/en/price/', label: 'Pricing' },
-  { href: '/translation/en/contact/', label: 'Contact' },
-];
+  const cleanSlug = pathname.replace(/^\/translation(\/(fi|en))?\/?/, '');
+  const normalizedSlug = cleanSlug ? `${cleanSlug.replace(/\/+$/, '')}/` : '';
+
+  const matchedRoute = translationRoutes.find((r) => r.slug === normalizedSlug);
+  if (!matchedRoute || matchedRoute.langs.length < 2) return [];
+
+  const links = matchedRoute.langs.map((l) => ({
+    hreflang: l,
+    href: new URL(buildTranslationHref(l, matchedRoute.slug), site).href,
+  }));
+
+  if (matchedRoute.langs.includes('ru')) {
+    links.push({
+      hreflang: 'x-default',
+      href: new URL(buildTranslationHref('ru', matchedRoute.slug), site).href,
+    });
+  }
+
+  return links;
+}
 
 export function getNavigationState(pathname: string) {
   const isFi = pathname.startsWith('/translation/fi');

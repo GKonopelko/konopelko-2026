@@ -8,7 +8,7 @@ import ScrollAnimations from '../components/scripts/ScrollAnimations.astro';
 import '../styles/global.css';
 import { CONTACTS } from '../data/contacts';
 import { RATES, formatPrice } from '../data/prices';
-import { getAutoBreadcrumbs } from '../data/navigation';
+import { getAutoBreadcrumbs, getHreflangLinks } from '../data/navigation';
 
 export interface Props {
   title: string;
@@ -138,13 +138,7 @@ const faqStructuredData =
       }
     : null;
 
-const cleanPath = Astro.url.pathname.replace(/^\/translation(\/(fi|en))?/, '') || '/';
-const sharedPaths = ['/', '/interpreting/', '/written/', '/price/', '/contact/'];
-const hasAllLanguages = isTranslation && sharedPaths.includes(cleanPath);
-
-const hreflangRu = new URL(`/translation${cleanPath}`, Astro.site).href;
-const hreflangFi = new URL(`/translation/fi${cleanPath}`, Astro.site).href;
-const hreflangEn = new URL(`/translation/en${cleanPath}`, Astro.site).href;
+const hreflangLinks = getHreflangLinks(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
@@ -158,14 +152,9 @@ const hreflangEn = new URL(`/translation/en${cleanPath}`, Astro.site).href;
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     {
-      hasAllLanguages && (
-        <>
-          <link rel="alternate" hreflang="ru" href={hreflangRu} />
-          <link rel="alternate" hreflang="fi" href={hreflangFi} />
-          <link rel="alternate" hreflang="en" href={hreflangEn} />
-          <link rel="alternate" hreflang="x-default" href={hreflangRu} />
-        </>
-      )
+      hreflangLinks.map((link) => (
+        <link rel="alternate" hreflang={link.hreflang} href={link.href} />
+      ))
     }
 
     <!-- Open Graph -->
