@@ -95,7 +95,7 @@ export function getHreflangLinks(pathname: string, site: URL | undefined) {
   const matchedRoute = translationRoutes.find((r) => r.slug === normalizedSlug);
   if (!matchedRoute || matchedRoute.langs.length < 2) return [];
 
-  const links = matchedRoute.langs.map((l) => ({
+  const links: Array<{ hreflang: string; href: string }> = matchedRoute.langs.map((l) => ({
     hreflang: l,
     href: new URL(buildTranslationHref(l, matchedRoute.slug), site).href,
   }));
@@ -177,3 +177,43 @@ export function getAutoBreadcrumbs(pathname: string, pageHeading: string) {
   // 3. Для всех остальных страниц (например, /translation/apostille/)
   return [{ label: cleanLabel }];
 }
+
+export const footerTutorLinks: NavLink[] = [
+  { href: '/', label: 'Индивидуальные уроки' },
+  { href: '/metodika/', label: 'Методика преподавания' },
+  { href: '/about/', label: 'Обо мне и квалификация' },
+  { href: '/articles/?cat=learning', label: 'Полезные материалы' },
+  { href: '/faq/', label: 'Вопросы об обучении' },
+  { href: '/contact/', label: 'Запись на занятия' },
+];
+
+export const footerTranslationLinks: Record<TranslationLang, NavLink[]> = {
+  ru: [
+    { href: '/translation/', label: 'Услуги перевода' },
+    { href: '/translation/interpreting/', label: 'Устный перевод' },
+    { href: '/translation/written/', label: 'Письменный перевод' },
+    { href: '/translation/certification/', label: 'Заверение перевода' },
+    { href: '/translation/apostille/', label: 'Проставление апостиля' },
+    { href: '/translation/assignments/', label: 'Поручения и документы в СПб' },
+    { href: '/translation/price/', label: 'Стоимость перевода' },
+    { href: '/articles/?cat=translation', label: 'Заметки о финском языке' },
+    { href: '/translation/faq/', label: 'Вопросы о переводе' },
+    { href: '/translation/contact/', label: 'Заказать перевод' },
+  ],
+  fi: [
+    { href: '/translation/fi/', label: 'Käännöspalvelut' },
+    { href: '/translation/fi/interpreting/', label: 'Tulkkaus' },
+    { href: '/translation/fi/written/', label: 'Kirjalliset käännökset' },
+    { href: '/translation/fi/price/', label: 'Hinnasto' },
+    { href: '/translation/fi/faq/', label: 'Usein kysytyt kysymykset' },
+    { href: '/translation/fi/assignments/', label: 'Toimeksiannot' },
+    { href: '/translation/fi/contact/', label: 'Ota yhteyttä' },
+  ],
+  en: [
+    { href: '/translation/en/', label: 'Translation Services' },
+    { href: '/translation/en/interpreting/', label: 'Interpreting' },
+    { href: '/translation/en/written/', label: 'Written Translation' },
+    { href: '/translation/en/price/', label: 'Pricing' },
+    { href: '/translation/en/contact/', label: 'Contact' },
+  ],
+};

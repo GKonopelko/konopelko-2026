@@ -4,7 +4,8 @@ import Section from '../../components/ui/Section.astro';
 import FlexRow from '../../components/ui/FlexRow.astro';
 import Card from '../../components/ui/Card.astro';
 import CTASection from '../../components/sections/CTASection.astro';
-import { CONTACTS } from '../../data/contacts';
+import { createServiceSchema } from '../../data/schema';
+import FaqPreview from '../../components/faq/FaqPreview.astro';
 
 const pageTitle =
   'Поручения и получение документов в Санкт-Петербурге и России | Григорий Конопелько';
@@ -48,42 +49,33 @@ const faqItems = [
   {
     question: 'Как оформить доверенность, если я нахожусь в Финляндии?',
     answer:
-      'Доверенность можно оформить у финского нотариуса (julkinen notaari) с проставлением штампа «Апостиль» в DVV либо в консульском отделе Посольства РФ в Хельсинки. Перед визитом к нотариусу я вышлю точный проект доверенности под вашу задачу.',
+      '<p>Доверенность можно оформить у финского нотариуса (julkinen notaari) с проставлением штампа «Апостиль» в DVV либо в консульском отделе Посольства РФ в Хельсинки. Перед визитом к нотариусу я вышлю точный проект доверенности под вашу задачу.</p>',
   },
   {
     question: 'Как передаются готовые документы из Санкт-Петербурга в Финляндию?',
     answer:
-      'Сканы документов и электронных переводов с печатью отправляются на электронную почту в день готовности. Бумажные оригиналы можно передать через вашего представителя в Санкт-Петербурге либо организовать их отправку курьерской службой.',
+      '<p>Сканы документов и электронных переводов с печатью отправляются на электронную почту в день готовности. Бумажные оригиналы можно передать через вашего представителя в Санкт-Петербурге либо организовать их отправку курьерской службой.</p>',
   },
   {
     question: 'Как рассчитывается стоимость выполнения поручения?',
     answer:
-      'Стоимость зависит от сложности задачи, необходимости выезда в ведомства или архивы, государственных пошлин и объёма сопутствующего перевода и нотариального заверения. Точную сумму и порядок оплаты (в рублях или в евро) я называю до начала работы.',
+      '<p>Стоимость зависит от сложности задачи, необходимости выезда в ведомства или архивы, государственных пошлин и объёма сопутствующего перевода и нотариального заверения. Точную сумму и порядок оплаты (в рублях или в евро) я называю до начала работы.</p>',
   },
 ];
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Service',
+const serviceSchema = createServiceSchema({
   name: 'Поручения и получение документов в Санкт-Петербурге и России',
   description: pageDescription,
-  url: 'https://konopelko.com',
-  provider: {
-    '@type': 'ProfessionalService',
-    name: 'Переводчик финского языка Григорий Конопелько',
-    url: 'https://konopelko.com',
-    telephone: CONTACTS.phone.display,
-    email: CONTACTS.email.display,
-  },
-  areaServed: ['Санкт-Петербург', 'Ленинградская область', 'Россия', 'Финляндия'],
-};
+  path: '/translation/assignments/',
+  lang: 'ru',
+});
 ---
 
 <BaseLayout
   lang="ru"
   title={pageTitle}
   description={pageDescription}
-  structuredData={structuredData}
+  structuredData={serviceSchema}
   faqData={faqItems}
 >
   <Section>
@@ -152,16 +144,7 @@ const structuredData = {
   </Section>
 
   <Section>
-    <h2>Частые вопросы о выполнении поручений</h2>
-    <ul>
-      {
-        faqItems.map((item) => (
-          <li>
-            <strong>{item.question}</strong> {item.answer}
-          </li>
-        ))
-      }
-    </ul>
+    <FaqPreview title="Частые вопросы о выполнении поручений" questions={faqItems} />
   </Section>
 
   <CTASection
