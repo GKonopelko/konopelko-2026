@@ -1,17 +1,7 @@
 ---
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-
-export interface Props {
-  teacherInfo: {
-    name: string;
-    experience: string;
-    phone: string;
-    email: string;
-  };
-}
-
-const { teacherInfo } = Astro.props;
+import { AUTHOR_INFO } from '../../data/author';
 ---
 
 <section class="hero">
@@ -22,8 +12,8 @@ const { teacherInfo } = Astro.props;
       <div class="hero-with-photo-stats">
         <div class="image-circle-container">
           <img
-            src="/images/grigori.webp"
-            alt="Григорий Конопелько - репетитор финского языка"
+            src={AUTHOR_INFO.avatar}
+            alt={`${AUTHOR_INFO.shortName.ru} — репетитор финского языка`}
             width="400"
             height="400"
             loading="eager"
@@ -35,7 +25,7 @@ const { teacherInfo } = Astro.props;
         <div class="stat-container">
           <div class="stat-circle">
             <div class="stat-circle-content">
-              <span class="stat-number">20+</span>
+              <span class="stat-number">{AUTHOR_INFO.experienceYears}+</span>
               <span class="stat-label">лет опыта</span>
             </div>
           </div>
@@ -51,8 +41,10 @@ const { teacherInfo } = Astro.props;
 
       <div class="text-content">
         <p class="intro-text">
-          Здравствуйте! Меня зовут <strong>{teacherInfo.name}</strong>. <br /> Я профессиональный преподаватель
-          и переводчик финского языка из Санкт-Петербурга с опытом работы более 20 лет.
+          Здравствуйте! Меня зовут <strong>{AUTHOR_INFO.fullName.ru}</strong>. <br /> Я профессиональный
+          преподаватель и переводчик финского языка из Санкт-Петербурга с опытом работы более {
+            AUTHOR_INFO.experienceYears
+          } лет.
         </p>
       </div>
 
@@ -77,7 +69,7 @@ const { teacherInfo } = Astro.props;
           <Icon name="calendar" size="sm" />
           Записаться на урок
         </Button>
-        <Button href="/about/" variant="button-link" size="large">
+        <Button href={AUTHOR_INFO.aboutPath} variant="button-link" size="large">
           <Icon name="bookOpen" size="sm" />
           Узнать больше
         </Button>

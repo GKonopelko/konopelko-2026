@@ -6,6 +6,7 @@ export const PRICING = {
   bankSpreadPercent: 5, // Наценка банка-эквайера за конвертацию (%)
   euMarkupPercent: 12, // Надбавка за международный шлюз (%)
 
+  trialMinutes: 30, // Длительность вводного урока (мин)
   lessonMinutes: 50, // Длительность одного урока (мин)
   packageLessons: 8, // Количество уроков в абонементе
 } as const;
@@ -15,6 +16,7 @@ export const PRICING = {
 // ============================================================================
 export const RATES = {
   tutor: {
+    trial: 0, // Вводный урок-диагностика (0 — бесплатно)
     single: 2100, // Одинарный урок
     double: 4000, // Сдвоенный урок
     subSingle: 15200, // Базовый абонемент (8 одинарных)
@@ -46,7 +48,7 @@ export const getEurNumber = (rub: number, decimals = 0): number => {
   return decimals > 0 ? Number(eur.toFixed(decimals)) : Math.round(eur);
 };
 
-// Для RU: "1 000 ₽ (~12 €)"
+// Для RU: "1 000 ₽ / 12 €"
 export const formatPrice = (rub: number, eurDecimals = 0): string => {
   const eur = calcEur(rub);
   const eurStr =
@@ -73,6 +75,7 @@ export const formatDuration = (multiplier = 1): string => {
 export const PRICES = {
   ru: {
     tutor: {
+      trial: RATES.tutor.trial === 0 ? 'Бесплатно' : formatPrice(RATES.tutor.trial),
       single: formatPrice(RATES.tutor.single),
       double: formatPrice(RATES.tutor.double),
       subSingle: formatPrice(RATES.tutor.subSingle),
@@ -113,4 +116,68 @@ export const PRICES = {
       apostille: formatEur(RATES.translation.apostille),
     },
   },
+} as const;
+
+// ============================================================================
+// 5. ГИБКИЕ ТАРИФЫ НА ОБУЧЕНИЕ (УПРАВЛЯЮТСЯ ОТСЮДА НА ВСЕХ СТРАНИЦАХ)
+// ============================================================================
+export interface TutorPlan {
+  id: string;
+  group: 'single' | 'package';
+  title: string;
+  priceLabel: string;
+  description: string;
+  isActive: boolean;
+}
+
+export const TUTOR_PLANS: TutorPlan[] = [
+  {
+    id: 'trial',
+    group: 'single',
+    title: `Вводный урок-диагностика (${PRICING.trialMinutes} мин)`,
+    priceLabel: PRICES.ru.tutor.trial,
+    description:
+      'Знакомство, определение текущего уровня и составление индивидуального плана обучения.',
+    isActive: true,
+  },
+  {
+    id: 'single',
+    group: 'single',
+    title: `Одинарный (${formatDuration(1)})`,
+    priceLabel: PRICES.ru.tutor.single,
+    description: 'Для поддержания языковой практики и работы над текущими задачами.',
+    isActive: true,
+  },
+  {
+    id: 'double',
+    group: 'single',
+    title: `Сдвоенный (${formatDuration(2)})`,
+    priceLabel: PRICES.ru.tutor.double,
+    description:
+      'Погружение в язык без спешки: успеваем разобрать сложную грамматику и потренировать её использование на практике.',
+    isActive: true,
+  },
+  {
+    id: 'subSingle',
+    group: 'package',
+    title: `Базовый: ${PRICING.packageLessons} уроков по ${formatDuration(1)}`,
+    priceLabel: PRICES.ru.tutor.subSingle,
+    description:
+      'Гибкий график без привязки к календарному месяцу — уроки не сгорают при переносе.',
+    isActive: true,
+  },
+  {
+    id: 'subDouble',
+    group: 'package',
+    title: `Интенсив: ${PRICING.packageLessons} уроков по ${formatDuration(2)}`,
+    priceLabel: PRICES.ru.tutor.subDouble,
+    description: 'Максимальный результат в комфортном темпе без жёстких сроков сгорания пакета.',
+    isActive: true,
+  },
+];
+
+export const PRICE_RANGE = {
+  ru: `${formatPrice(RATES.translation.standardDoc)} — ${formatPrice(RATES.tutor.subDouble)}`,
+  fi: `${formatEur(RATES.translation.standardDoc)} — ${formatEur(RATES.tutor.subDouble)}`,
+  en: `${formatEur(RATES.translation.standardDoc)} — ${formatEur(RATES.tutor.subDouble)}`,
 } as const;

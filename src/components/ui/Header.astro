@@ -4,9 +4,9 @@ import DesktopNav from './DesktopNav.astro';
 import BurgerButton from './BurgerButton.astro';
 import LogoLink from './LogoLink.astro';
 import Button from './Button.astro';
-import { getNavigationState } from '../../data/navigation';
+import { getNavigationState, getHreflangLinks, type TranslationLang } from '../../data/navigation';
 
-interface Props {
+export interface Props {
   buttonId?: string;
   menuId?: string;
 }
@@ -16,11 +16,24 @@ const { buttonId = 'headerBurger', menuId = 'mobileMenu' } = Astro.props;
 const pathname = Astro.url.pathname;
 const { lang, isTranslation, switchHref, switchText } = getNavigationState(pathname);
 
-const langSwitcher = [
-  { code: 'ru', label: 'RU', href: '/translation/' },
-  { code: 'fi', label: 'FI', href: '/translation/fi/' },
-  { code: 'en', label: 'EN', href: '/translation/en/' },
-];
+const langAriaLabel: Record<TranslationLang, string> = {
+  ru: 'Выбор языка',
+  fi: 'Kielen valinta',
+  en: 'Language selection',
+};
+
+// Берём только реально существующие языковые версии текущей страницы из navigation.ts
+const availableLangLinks = isTranslation
+  ? getHreflangLinks(pathname, Astro.site ?? new URL('https://konopelko.com'))
+      .filter((item): item is { hreflang: TranslationLang; href: string } =>
+        ['ru', 'fi', 'en'].includes(item.hreflang)
+      )
+      .map((item) => ({
+        code: item.hreflang,
+        label: item.hreflang.toUpperCase(),
+        href: new URL(item.href).pathname,
+      }))
+  : [];
 ---
 
 <header class="header">
@@ -33,18 +46,22 @@ const langSwitcher = [
       {/* Единый блок действий: на мобильных — верхняя полоска, на десктопе — справа в шапке */}
       <div class="header-utility">
         {
-          isTranslation && (
-            <div class="lang-switcher" aria-label="Выбор языка">
-              {langSwitcher.map((item) => (
-                <Button
-                  href={item.href}
-                  variant="nav-link"
-                  size="small"
-                  class={`lang-btn ${lang === item.code ? 'is-active' : ''}`}
-                >
-                  {item.label}
-                </Button>
-              ))}
+          availableLangLinks.length > 1 && (
+            <div class="lang-switcher" role="group" aria-label={langAriaLabel[lang]}>
+              {availableLangLinks.map((item) => {
+                const isCurrent = lang === item.code;
+                return (
+                  <Button
+                    href={item.href}
+                    variant="nav-link"
+                    size="small"
+                    class={`lang-btn ${isCurrent ? 'is-active' : ''}`.trim()}
+                    aria-current={isCurrent ? 'true' : undefined}
+                  >
+                    {item.label}
+                  </Button>
+                );
+              })}
             </div>
           )
         }
@@ -66,13 +83,26 @@ const langSwitcher = [
   <MobileMenu {menuId} />
 </header>
 
+<script define:vars={{ buttonId, menuId }}>
+  window.__HEADER_MENU_CONFIG__ = { buttonId, menuId };
+</script>
+
 <script>
   import { initMobileMenu } from '../../scripts/mobile-menu';
 
   document.addEventListener('DOMContentLoaded', () => {
-    initMobileMenu({
+    const config = (
+      window as unknown as {
+        __HEADER_MENU_CONFIG__?: { buttonId: string; menuId: string };
+      }
+    ).__HEADER_MENU_CONFIG__ ?? {
       buttonId: 'headerBurger',
       menuId: 'mobileMenu',
+    };
+
+    initMobileMenu({
+      buttonId: config.buttonId,
+      menuId: config.menuId,
       breakpoint: 64,
       onOpen: () => {
         if (typeof window !== 'undefined' && window.gtag) {
@@ -136,7 +166,6 @@ const langSwitcher = [
     margin-right: -0.5rem;
   }
 
-  /* Вариант 1: убираем фон и рамку на мобильных */
   .header-utility :global(.switch-btn) {
     background: transparent;
     border-color: transparent;
@@ -170,7 +199,6 @@ const langSwitcher = [
     display: none;
   }
 
-  /* Десктопная версия (от 1024px) — возвращаем стиль soft */
   @media (min-width: 64rem) {
     .header-container {
       padding: 0.5rem 1rem;

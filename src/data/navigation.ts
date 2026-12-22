@@ -1,3 +1,7 @@
+// ============================================================================
+// 1. ТИПЫ
+// ============================================================================
+
 export interface NavLink {
   href: string;
   label: string;
@@ -9,55 +13,96 @@ export type TranslationLang = 'ru' | 'fi' | 'en';
 export interface TranslationRoute {
   slug: string; // '' для главной раздела, 'interpreting/', 'assignments/' и т.д.
   langs: TranslationLang[];
-  navLabels?: Partial<Record<TranslationLang, string>>; // Если указано — пункт попадает в верхнее меню
+  navLabels?: Partial<Record<TranslationLang, string>>; // Если задано — попадает в верхнее меню
+  footerLabels?: Partial<Record<TranslationLang, string>>; // Если задано — попадает в футер
 }
 
-// ЕДИНСТВЕННЫЙ ИСТОЧНИК ИСТИНЫ для раздела переводов (меню + hreflang)
+// ============================================================================
+// 2. ЕДИНЫЙ ИСТОЧНИК ИСТИНЫ (ДАННЫЕ МАРШРУТОВ И МЕНЮ)
+// ============================================================================
+
 export const translationRoutes: TranslationRoute[] = [
   {
     slug: '',
     langs: ['ru', 'fi', 'en'],
     navLabels: { ru: 'Перевод', fi: 'Etusivu', en: 'Home' },
+    footerLabels: { ru: 'Услуги перевода', fi: 'Käännöspalvelut', en: 'Translation Services' },
   },
   {
     slug: 'interpreting/',
     langs: ['ru', 'fi', 'en'],
     navLabels: { ru: 'Устный', fi: 'Tulkkaus', en: 'Interpreting' },
+    footerLabels: { ru: 'Устный перевод', fi: 'Tulkkaus', en: 'Interpreting' },
   },
   {
     slug: 'written/',
     langs: ['ru', 'fi', 'en'],
     navLabels: { ru: 'Письменный', fi: 'Käännökset', en: 'Translation' },
+    footerLabels: {
+      ru: 'Письменный перевод',
+      fi: 'Kirjalliset käännökset',
+      en: 'Written Translation',
+    },
+  },
+  {
+    slug: 'certification/',
+    langs: ['ru'],
+    footerLabels: { ru: 'Заверение перевода' },
+  },
+  {
+    slug: 'apostille/',
+    langs: ['ru'],
+    footerLabels: { ru: 'Проставление апостиля' },
+  },
+  {
+    slug: 'assignments/',
+    langs: ['ru', 'fi'],
+    footerLabels: { ru: 'Поручения и документы в СПб', fi: 'Toimeksiannot' },
   },
   {
     slug: 'price/',
     langs: ['ru', 'fi', 'en'],
     navLabels: { ru: 'Цена', fi: 'Hinnasto', en: 'Pricing' },
+    footerLabels: { ru: 'Стоимость перевода', fi: 'Hinnasto', en: 'Pricing' },
   },
   {
     slug: 'faq/',
     langs: ['ru', 'fi'],
     navLabels: { ru: 'Вопросы', fi: 'Kysymykset' },
+    footerLabels: { ru: 'Вопросы о переводе', fi: 'Usein kysytyt kysymykset' },
   },
   {
     slug: 'contact/',
     langs: ['ru', 'fi', 'en'],
     navLabels: { ru: 'Контакты', fi: 'Yhteys', en: 'Contact' },
-  },
-  // Внутренние страницы без вывода в верхнее меню (с автоматическими hreflang):
-  {
-    slug: 'assignments/',
-    langs: ['ru', 'fi'],
-  },
-  {
-    slug: 'certification/',
-    langs: ['ru'],
-  },
-  {
-    slug: 'apostille/',
-    langs: ['ru'],
+    footerLabels: { ru: 'Заказать перевод', fi: 'Ota yhteyttä', en: 'Contact' },
   },
 ];
+
+export const tutorLinks: NavLink[] = [
+  { href: '/', label: 'Обучение', isHome: true },
+  { href: '/about/', label: 'Обо мне' },
+  { href: '/articles/?cat=learning', label: 'Материалы' },
+  { href: '/faq/', label: 'Вопросы' },
+  { href: '/contact/', label: 'Контакты' },
+];
+
+export const footerTutorLinks: NavLink[] = [
+  { href: '/', label: 'Индивидуальные уроки' },
+  { href: '/metodika/', label: 'Методика преподавания' },
+  { href: '/about/', label: 'Обо мне и квалификация' },
+  { href: '/articles/?cat=learning', label: 'Полезные материалы' },
+  { href: '/faq/', label: 'Вопросы об обучении' },
+  { href: '/contact/', label: 'Запись на занятия' },
+];
+
+// ============================================================================
+// 3. ВНУТРЕННИЕ ХЕЛПЕРЫ И ГЕНЕРАТОРЫ
+// ============================================================================
+
+function normalizePath(path: string): string {
+  return path.split('?')[0].replace(/\/+$/, '') || '/';
+}
 
 function buildTranslationHref(lang: TranslationLang, slug: string): string {
   const prefix = lang === 'ru' ? '/translation/' : `/translation/${lang}/`;
@@ -74,17 +119,89 @@ function getTranslationMenuLinks(lang: TranslationLang): NavLink[] {
     }));
 }
 
-export const tutorLinks: NavLink[] = [
-  { href: '/', label: 'Обучение', isHome: true },
-  { href: '/about/', label: 'Обо мне' },
-  { href: '/articles/?cat=learning', label: 'Материалы' },
-  { href: '/faq/', label: 'Вопросы' },
-  { href: '/contact/', label: 'Контакты' },
-];
+function getTranslationFooterLinks(lang: TranslationLang): NavLink[] {
+  const links = translationRoutes
+    .filter((route) => route.langs.includes(lang) && route.footerLabels?.[lang])
+    .map((route) => ({
+      href: buildTranslationHref(lang, route.slug),
+      label: route.footerLabels![lang]!,
+    }));
+
+  // В русскую колонку футера перед «Вопросами» добавляем ссылку на заметки о языке
+  if (lang === 'ru') {
+    const faqIndex = links.findIndex((l) => l.href === '/translation/faq/');
+    const articlesLink: NavLink = {
+      href: '/articles/?cat=translation',
+      label: 'Заметки о финском языке',
+    };
+    if (faqIndex !== -1) {
+      links.splice(faqIndex, 0, articlesLink);
+    } else {
+      links.push(articlesLink);
+    }
+  }
+
+  return links;
+}
 
 export const translationLinks: NavLink[] = getTranslationMenuLinks('ru');
 export const translationLinksFi: NavLink[] = getTranslationMenuLinks('fi');
 export const translationLinksEn: NavLink[] = getTranslationMenuLinks('en');
+
+export const footerTranslationLinks: Record<TranslationLang, NavLink[]> = {
+  ru: getTranslationFooterLinks('ru'),
+  fi: getTranslationFooterLinks('fi'),
+  en: getTranslationFooterLinks('en'),
+};
+
+// Автоматический список всех главных страниц (для скрытия хлебных крошек)
+const HOME_PATHS = new Set<string>([
+  '/',
+  ...(['ru', 'fi', 'en'] as TranslationLang[]).map((l) =>
+    normalizePath(buildTranslationHref(l, ''))
+  ),
+]);
+
+// ============================================================================
+// 4. ПУБЛИЧНЫЕ ФУНКЦИИ ДЛЯ КОМПОНЕНТОВ
+// ============================================================================
+
+export function getNavigationState(pathname: string) {
+  const isFi = pathname.startsWith('/translation/fi');
+  const isEn = pathname.startsWith('/translation/en');
+  const isTranslation = pathname.startsWith('/translation');
+
+  const lang: TranslationLang = isFi ? 'fi' : isEn ? 'en' : 'ru';
+
+  const links = isFi
+    ? translationLinksFi
+    : isEn
+      ? translationLinksEn
+      : isTranslation
+        ? translationLinks
+        : tutorLinks;
+
+  const switchText = {
+    ru: isTranslation ? '← Преподавание финского языка' : 'Услуги перевода →',
+    fi: '← Kielen opetus (RU)',
+    en: '← Language Tutoring (RU)',
+  }[lang];
+
+  const homeLink = links.find((link) => link.isHome) || { href: '/', label: 'Обучение' };
+
+  return {
+    lang,
+    isTranslation,
+    links,
+    homeHref: homeLink.href,
+    breadcrumbHome: {
+      href: homeLink.href,
+      label: homeLink.label,
+    },
+    switchHref: isTranslation ? '/' : '/translation/',
+    switchText,
+  };
+}
 
 export function getHreflangLinks(pathname: string, site: URL | undefined) {
   if (!site || !pathname.startsWith('/translation')) return [];
@@ -110,63 +227,36 @@ export function getHreflangLinks(pathname: string, site: URL | undefined) {
   return links;
 }
 
-export function getNavigationState(pathname: string) {
-  const isFi = pathname.startsWith('/translation/fi');
-  const isEn = pathname.startsWith('/translation/en');
-  const isTranslation = pathname.startsWith('/translation');
+export function resolveBreadcrumbs(
+  pathname: string,
+  pageHeading: string,
+  manualBreadcrumbs?: Array<{ label: string; href?: string }>
+) {
+  if (manualBreadcrumbs && manualBreadcrumbs.length > 0) {
+    return manualBreadcrumbs;
+  }
 
-  const lang: 'ru' | 'fi' | 'en' = isFi ? 'fi' : isEn ? 'en' : 'ru';
+  const cleanCurrent = normalizePath(pathname);
+  if (HOME_PATHS.has(cleanCurrent)) {
+    return [];
+  }
 
-  let links = tutorLinks;
-  if (isFi) links = translationLinksFi;
-  else if (isEn) links = translationLinksEn;
-  else if (isTranslation) links = translationLinks;
-
-  const switchText = {
-    ru: isTranslation ? '← Преподавание финского языка' : 'Услуги перевода →',
-    fi: '← Kielen opetus (RU)',
-    en: '← Language Tutoring (RU)',
-  }[lang];
-
-  const homeLink = links.find((link) => link.isHome) || { href: '/', label: 'Обучение' };
-
-  const breadcrumbHome = {
-    href: homeLink.href,
-    label: homeLink.label,
-  };
-
-  return {
-    lang,
-    isTranslation,
-    links,
-    homeHref: homeLink.href,
-    breadcrumbHome,
-    switchHref: isTranslation ? '/' : '/translation/',
-    switchText,
-  };
-}
-
-export function getAutoBreadcrumbs(pathname: string, pageHeading: string) {
   const { links } = getNavigationState(pathname);
-  const cleanCurrent = pathname.replace(/\/+$/, '') || '/';
 
   // 1. Если страница есть в верхнем меню — берём её точное название оттуда
-  const matchedNav = links.find((link) => {
-    const cleanLink = link.href.split('?')[0].replace(/\/+$/, '') || '/';
-    return cleanLink === cleanCurrent && !link.isHome;
-  });
-
+  const matchedNav = links.find(
+    (link) => !link.isHome && normalizePath(link.href) === cleanCurrent
+  );
   if (matchedNav) {
     return [{ label: matchedNav.label }];
   }
 
-  // Очищаем заголовок страницы от SEO-хвоста после «—» или «|», если передан SEO-title
+  // Очищаем заголовок от SEO-хвоста после «—» или «|»
   const cleanLabel = pageHeading.split(/\s+[—|]\s+/)[0].trim();
 
-  // 2. Автоматически определяем родительский раздел по вложенности URL
-  // Например, для /translation/written/passport/ родителем станет пункт меню /translation/written/
+  // 2. Родительский раздел по вложенности URL
   const parentNav = links.find((link) => {
-    const cleanLink = link.href.split('?')[0].replace(/\/+$/, '') || '/';
+    const cleanLink = normalizePath(link.href);
     return !link.isHome && cleanLink !== '/' && cleanCurrent.startsWith(`${cleanLink}/`);
   });
 
@@ -174,46 +264,5 @@ export function getAutoBreadcrumbs(pathname: string, pageHeading: string) {
     return [{ label: parentNav.label, href: parentNav.href }, { label: cleanLabel }];
   }
 
-  // 3. Для всех остальных страниц (например, /translation/apostille/)
   return [{ label: cleanLabel }];
 }
-
-export const footerTutorLinks: NavLink[] = [
-  { href: '/', label: 'Индивидуальные уроки' },
-  { href: '/metodika/', label: 'Методика преподавания' },
-  { href: '/about/', label: 'Обо мне и квалификация' },
-  { href: '/articles/?cat=learning', label: 'Полезные материалы' },
-  { href: '/faq/', label: 'Вопросы об обучении' },
-  { href: '/contact/', label: 'Запись на занятия' },
-];
-
-export const footerTranslationLinks: Record<TranslationLang, NavLink[]> = {
-  ru: [
-    { href: '/translation/', label: 'Услуги перевода' },
-    { href: '/translation/interpreting/', label: 'Устный перевод' },
-    { href: '/translation/written/', label: 'Письменный перевод' },
-    { href: '/translation/certification/', label: 'Заверение перевода' },
-    { href: '/translation/apostille/', label: 'Проставление апостиля' },
-    { href: '/translation/assignments/', label: 'Поручения и документы в СПб' },
-    { href: '/translation/price/', label: 'Стоимость перевода' },
-    { href: '/articles/?cat=translation', label: 'Заметки о финском языке' },
-    { href: '/translation/faq/', label: 'Вопросы о переводе' },
-    { href: '/translation/contact/', label: 'Заказать перевод' },
-  ],
-  fi: [
-    { href: '/translation/fi/', label: 'Käännöspalvelut' },
-    { href: '/translation/fi/interpreting/', label: 'Tulkkaus' },
-    { href: '/translation/fi/written/', label: 'Kirjalliset käännökset' },
-    { href: '/translation/fi/price/', label: 'Hinnasto' },
-    { href: '/translation/fi/faq/', label: 'Usein kysytyt kysymykset' },
-    { href: '/translation/fi/assignments/', label: 'Toimeksiannot' },
-    { href: '/translation/fi/contact/', label: 'Ota yhteyttä' },
-  ],
-  en: [
-    { href: '/translation/en/', label: 'Translation Services' },
-    { href: '/translation/en/interpreting/', label: 'Interpreting' },
-    { href: '/translation/en/written/', label: 'Written Translation' },
-    { href: '/translation/en/price/', label: 'Pricing' },
-    { href: '/translation/en/contact/', label: 'Contact' },
-  ],
-};

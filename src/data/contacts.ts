@@ -1,8 +1,13 @@
+const PHONE_RAW = '79117770297';
+const PHONE_DISPLAY = '+7 911 777 02 97';
+const EMAIL_ADDRESS = 'grigori.konopelko@mail.ru';
+const POSTAL_CODE = '194017';
+
 export const CONTACTS = {
   inn: '781310750485',
   phone: {
-    display: '+7 911 777 02 97',
-    href: 'tel:+79117770297',
+    display: PHONE_DISPLAY,
+    href: `tel:+${PHONE_RAW}`,
     hours: {
       ru: 'Пн–Пт: 9:00 – 21:00 (МСК), Сб–Вс: вых.',
       fi: 'Ma–Pe klo 9.00–21.00 (MSK), La–Su: suljettu',
@@ -15,15 +20,31 @@ export const CONTACTS = {
     },
   },
   address: {
-    ru: '194017, Санкт-Петербург, Выборгский район, ул. Рашетова, д. 7 (м. Удельная)',
-    fi: '194017, Pietari, Rashetova 7 (Udelnaja-metroasema)',
-    en: '7 Rashetova, Saint Petersburg, 194017 (Udelnaya metro)',
+    ru: `${POSTAL_CODE}, Санкт-Петербург, Выборгский район, ул. Рашетова, д. 7 (м. Удельная)`,
+    fi: `${POSTAL_CODE}, Pietari, Rashetova 7 (Udelnaja-metroasema)`,
+    en: `7 Rashetova, Saint Petersburg, ${POSTAL_CODE} (Udelnaya metro)`,
     schema: {
-      streetAddress: 'ул. Рашетова, д. 7',
-      addressLocality: 'Санкт-Петербург',
-      addressRegion: 'Санкт-Петербург',
-      postalCode: '194017',
-      addressCountry: 'RU',
+      ru: {
+        streetAddress: 'ул. Рашетова, д. 7',
+        addressLocality: 'Санкт-Петербург',
+        addressRegion: 'Санкт-Петербург',
+        postalCode: POSTAL_CODE,
+        addressCountry: 'RU',
+      },
+      fi: {
+        streetAddress: 'Rashetova 7',
+        addressLocality: 'Pietari',
+        addressRegion: 'Pietari',
+        postalCode: POSTAL_CODE,
+        addressCountry: 'RU',
+      },
+      en: {
+        streetAddress: '7 Rashetova',
+        addressLocality: 'Saint Petersburg',
+        addressRegion: 'Saint Petersburg',
+        postalCode: POSTAL_CODE,
+        addressCountry: 'RU',
+      },
     },
     geo: {
       latitude: 60.0177,
@@ -31,19 +52,14 @@ export const CONTACTS = {
     },
   },
   email: {
-    display: 'grigori.konopelko@mail.ru',
-    href: 'mailto:grigori.konopelko@mail.ru',
-    note: {
-      ru: 'Отвечаю в течение 24 часов',
-      fi: 'Kätevä tiedostojen lähettämiseen hinta-arviota varten',
-      en: 'Convenient for sending files for a quote',
-    },
+    display: EMAIL_ADDRESS,
+    href: `mailto:${EMAIL_ADDRESS}`,
   },
   messengers: [
     {
       name: 'WhatsApp',
       icon: 'whatsapp',
-      href: 'https://wa.me/79117770297',
+      href: `https://wa.me{PHONE_RAW}`,
     },
     {
       name: 'Telegram',

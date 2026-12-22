@@ -3,20 +3,30 @@ import { getNavigationState } from '../../data/navigation';
 import Button from './Button.astro';
 
 const pathname = Astro.url.pathname;
-const { links: currentLinks } = getNavigationState(pathname);
+const { lang, links: currentLinks } = getNavigationState(pathname);
+
+const navAriaLabel = {
+  ru: 'Основная навигация',
+  fi: 'Päävalikko',
+  en: 'Main navigation',
+}[lang];
+
+const normalize = (path: string) => path.split('?')[0].replace(/\/+$/, '') || '/';
+const currentPath = normalize(pathname);
 ---
 
-<nav class="nav-desktop" aria-label="Основная навигация">
+<nav class="nav-desktop" aria-label={navAriaLabel}>
   <div class="nav-links">
     {
       currentLinks.map((link) => {
-        const isActive = pathname === link.href.split('?')[0];
+        const isActive = currentPath === normalize(link.href);
         return (
           <Button
             href={link.href}
             variant="nav-link"
             size="medium"
             class={isActive ? 'is-active' : ''}
+            aria-current={isActive ? 'page' : undefined}
           >
             {link.label}
           </Button>
@@ -24,22 +34,22 @@ const { links: currentLinks } = getNavigationState(pathname);
       })
     }
   </div>
-
-  <style>
-    .nav-desktop {
-      display: none;
-    }
-
-    @media (min-width: 64rem) {
-      .nav-desktop {
-        display: flex;
-      }
-
-      .nav-links {
-        display: flex;
-        gap: 0.5rem;
-        align-items: center;
-      }
-    }
-  </style>
 </nav>
+
+<style>
+  .nav-desktop {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .nav-desktop {
+      display: flex;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+  }
+</style>

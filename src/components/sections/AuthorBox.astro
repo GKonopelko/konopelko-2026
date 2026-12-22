@@ -13,7 +13,7 @@ const bioText = AUTHOR_INFO.bioByCategory[category];
   <a href={AUTHOR_INFO.aboutPath} class="author-avatar-link" aria-hidden="true" tabindex="-1">
     <img
       src={AUTHOR_INFO.avatar}
-      alt={AUTHOR_INFO.name}
+      alt={AUTHOR_INFO.shortName.ru}
       width="56"
       height="56"
       loading="lazy"
@@ -22,7 +22,7 @@ const bioText = AUTHOR_INFO.bioByCategory[category];
   </a>
   <div class="author-content">
     <p>
-      <a href={AUTHOR_INFO.aboutPath}><strong>{AUTHOR_INFO.name}</strong></a><br />
+      <a href={AUTHOR_INFO.aboutPath}><strong>{AUTHOR_INFO.shortName.ru}</strong></a><br />
       {bioText}{' '}
       <a href={AUTHOR_INFO.aboutPath}>Об авторе →</a>
     </p>

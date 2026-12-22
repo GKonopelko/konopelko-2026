@@ -1,12 +1,15 @@
 ---
-export interface Props {
+import type { HTMLAttributes } from 'astro/types';
+
+export interface Props
+  extends Omit<HTMLAttributes<'a'>, 'type'>, Omit<HTMLAttributes<'button'>, 'type'> {
   href?: string;
   variant?: 'primary' | 'soft' | 'button-link' | 'nav-link';
   size?: 'small' | 'medium' | 'large';
   class?: string;
   target?: string;
   rel?: string;
-  type?: 'button' | 'submit';
+  type?: 'button' | 'submit' | 'reset';
 }
 
 const {
@@ -19,6 +22,8 @@ const {
   type = 'button',
   ...rest
 } = Astro.props;
+
+const computedRel = rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined);
 
 const classes = ['btn', `btn-${variant}`, size !== 'medium' ? `btn--${size}` : '', className]
   .filter(Boolean)

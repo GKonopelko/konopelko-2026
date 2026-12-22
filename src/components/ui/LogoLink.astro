@@ -1,7 +1,8 @@
 ---
 import Button from './Button.astro';
 import Logo from './Logo.astro';
-import { getNavigationState } from '../../data/navigation';
+import { AUTHOR_INFO } from '../../data/author';
+import { getNavigationState, type TranslationLang } from '../../data/navigation';
 
 export interface Props {
   showText?: boolean;
@@ -9,27 +10,28 @@ export interface Props {
 
 const { showText } = Astro.props;
 const { lang, isTranslation, homeHref } = getNavigationState(Astro.url.pathname);
+const fullName = AUTHOR_INFO.fullName[lang];
 
-const logoContent = {
+const logoContent: Record<
+  TranslationLang,
+  {
+    title: string;
+    ariaLabel: string;
+  }
+> = {
   ru: {
-    href: homeHref,
     title: 'Преподаватель и переводчик финского языка',
-    subtitle: 'Конопелько Григорий Викторович',
     ariaLabel: isTranslation
-      ? 'На главную раздела переводов — Переводчик финского языка Конопелько Григорий Викторович'
-      : 'На главную страницу — Преподаватель и переводчик финского языка Конопелько Григорий Викторович',
+      ? `На главную раздела переводов — Переводчик финского языка ${fullName}`
+      : `На главную страницу — Преподаватель и переводчик финского языка ${fullName}`,
   },
   fi: {
-    href: '/translation/fi/',
     title: 'Venäjän kielen kääntäjä ja tulkki',
-    subtitle: 'Grigori Konopelko',
-    ariaLabel: 'Etusivulle — Venäjän ja suomen kielen kääntäjä ja tulkki Grigori Konopelko',
+    ariaLabel: `Etusivulle — Venäjän ja suomen kielen kääntäjä ja tulkki ${fullName}`,
   },
   en: {
-    href: '/translation/en/',
     title: 'Finnish-Russian-English Translator & Interpreter',
-    subtitle: 'Grigori Konopelko',
-    ariaLabel: 'Home — Finnish-Russian-English Translator & Interpreter Grigori Konopelko',
+    ariaLabel: `Home — Finnish-Russian-English Translator & Interpreter ${fullName}`,
   },
 };
 
@@ -37,7 +39,7 @@ const currentLogo = logoContent[lang];
 ---
 
 <Button
-  href={currentLogo.href}
+  href={homeHref}
   variant="button-link"
   size="medium"
   class="logo-home-link"
@@ -49,7 +51,7 @@ const currentLogo = logoContent[lang];
       showText && (
         <div class="logo-text">
           <span class="logo-title">{currentLogo.title}</span>
-          <span class="logo-subtitle">{currentLogo.subtitle}</span>
+          <span class="logo-subtitle">{fullName}</span>
         </div>
       )
     }

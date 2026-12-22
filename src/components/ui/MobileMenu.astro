@@ -3,25 +3,43 @@ import { getNavigationState } from '../../data/navigation';
 import Button from './Button.astro';
 import LogoLink from './LogoLink.astro';
 
-interface Props {
+export interface Props {
   menuId: string;
 }
 
 const { menuId } = Astro.props;
 
 const pathname = Astro.url.pathname;
-const { links: currentLinks, switchHref, switchText } = getNavigationState(pathname);
+const { lang, links: currentLinks, switchHref, switchText } = getNavigationState(pathname);
+
+const navAriaLabel = {
+  ru: 'Мобильная навигация',
+  fi: 'Mobiilivalikko',
+  en: 'Mobile navigation',
+}[lang];
+
+const normalize = (path: string) => path.split('?')[0].replace(/\/+$/, '') || '/';
+const currentPath = normalize(pathname);
 ---
 
-<nav class="nav-mobile" id={menuId} aria-label="Мобильная навигация" aria-hidden="true">
+<nav class="nav-mobile" id={menuId} aria-label={navAriaLabel} aria-hidden="true">
   <div class="mobile-links">
     <LogoLink showText={false} />
     {
-      currentLinks.map((link) => (
-        <Button href={link.href} variant="button-link" size="large" class="nav-item">
-          {link.label}
-        </Button>
-      ))
+      currentLinks.map((link) => {
+        const isActive = currentPath === normalize(link.href);
+        return (
+          <Button
+            href={link.href}
+            variant="button-link"
+            size="large"
+            class={`nav-item ${isActive ? 'is-active' : ''}`.trim()}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {link.label}
+          </Button>
+        );
+      })
     }
 
     <Button href={switchHref} variant="soft" size="medium" class="nav-item--cta">
@@ -31,7 +49,6 @@ const { links: currentLinks, switchHref, switchText } = getNavigationState(pathn
 </nav>
 
 <style>
-  /* Стили оставьте без изменений */
   .nav-mobile {
     position: fixed;
     top: 0;

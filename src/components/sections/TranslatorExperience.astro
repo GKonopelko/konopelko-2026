@@ -4,89 +4,201 @@ import FlexRow from '../ui/FlexRow.astro';
 import Card from '../ui/Card.astro';
 import Icon from '../ui/Icon.astro';
 import { getNavigationState } from '../../data/navigation';
+import { AUTHOR_INFO } from '../../data/author';
+
+type Lang = ReturnType<typeof getNavigationState>['lang'];
 
 const { lang } = getNavigationState(Astro.url.pathname);
+const years = AUTHOR_INFO.experienceYears;
 
-const content = {
+interface ListItem {
+  label: string;
+  text: string;
+}
+
+interface ExperienceContent {
+  title: string;
+  lead: string;
+  sublead: string;
+  eduTitle: string;
+  eduList: ListItem[];
+  statusTitle: string;
+  statusList: ListItem[];
+  clientsTitle: string;
+  clientsIntro: string;
+  clientsList: ListItem[];
+}
+
+const content: Record<Lang, ExperienceContent> = {
   ru: {
     title: 'Опыт и квалификация',
-    lead: 'Профессиональный устный и письменный переводчик финского языка с опытом работы более 20 лет.',
+    lead: `Профессиональный устный и письменный переводчик финского языка с опытом работы более ${years} лет.`,
     sublead:
       'Работайте напрямую с дипломированным специалистом, который несет личную ответственность за точность перевода и соблюдение сроков.',
     eduTitle: 'Профильное образование',
     eduList: [
-      '<strong>Санкт-Петербургский государственный университет (СПбГУ)</strong> — филологический факультет, кафедра финно-угорской филологии (специальность: финский язык).',
-      '<strong>Хельсинкский университет</strong> — факультет гуманитарных наук, кафедра финского языка и литературы (обучение по обмену).',
-      '<strong>Хельсинкская высшая школа экономики</strong> — программа подготовки специалистов по внешнеэкономической деятельности.',
+      {
+        label: 'Санкт-Петербургский государственный университет (СПбГУ)',
+        text: 'филологический факультет, кафедра финно-угорской филологии (специальность: финский язык).',
+      },
+      {
+        label: 'Хельсинкский университет',
+        text: 'факультет гуманитарных наук, кафедра финского языка и литературы (обучение по обмену).',
+      },
+      {
+        label: 'Хельсинкская высшая школа экономики',
+        text: 'программа подготовки специалистов по внешнеэкономической деятельности.',
+      },
     ],
     statusTitle: 'Профессиональный статус',
     statusList: [
-      '<strong>Более 20 лет практики:</strong> большой опыт устных переводов на официальных визитах и конференциях, а также сложных технических и юридических текстов.',
-      '<strong>Нотариальное заверение:</strong> статус дипломированного переводчика позволяет заверять переводы у любого нотариуса Санкт-Петербурга.',
-      '<strong>Глубокое знание финского менталитета:</strong> опыт жизни, учебы и регулярной работы в Финляндии.',
+      {
+        label: `Более ${years} лет практики:`,
+        text: 'большой опыт устных переводов на официальных визитах и конференциях, а также сложных технических и юридических текстов.',
+      },
+      {
+        label: 'Нотариальное заверение:',
+        text: 'статус дипломированного переводчика позволяет заверять переводы у любого нотариуса Санкт-Петербурга.',
+      },
+      {
+        label: 'Глубокое знание финского менталитета:',
+        text: 'опыт жизни, учебы и регулярной работы в Финляндии.',
+      },
     ],
     clientsTitle: 'Компании и организации, для которых я выполнял переводы',
     clientsIntro:
       'Среди моих заказчиков — государственные ведомства, университеты, торгово-промышленные палаты и промышленные концерны России и Финляндии:',
     clientsList: [
-      '<strong>Государственные и городские структуры:</strong> Комитет по внешним связям Санкт-Петербурга, администрации городов Хельсинки и Котка, суды и нотариальные конторы.',
-      '<strong>Деловые и инновационные центры:</strong> Финско-российская и Ленинградская торгово-промышленные палаты, Finpro Ry, Хельсинки-центр в СПб, Cursor Oy, Kouvola Innovation, Lappeenranta Innovation.',
-      '<strong>Наука, образование и медицина:</strong> Университет Аалто (Aalto University), Государственный технический исследовательский центр Финляндии (VTT), клиника «Евромед».',
-      '<strong>Промышленность, строительство и медиа:</strong> UPM-Kymmene, Sandvik, Skanska, Lemminkäinen, Kiiltoplast Oy, Илим Палп, ЗАО «Интернешнл Пейпер», Forbes Suomi.',
+      {
+        label: 'Государственные и городские структуры:',
+        text: 'Комитет по внешним связям Санкт-Петербурга, администрации городов Хельсинки и Котка, суды и нотариальные конторы.',
+      },
+      {
+        label: 'Деловые и инновационные центры:',
+        text: 'Финско-российская и Ленинградская торгово-промышленные палаты, Finpro Ry, Хельсинки-центр в СПб, Cursor Oy, Kouvola Innovation, Lappeenranta Innovation.',
+      },
+      {
+        label: 'Наука, образование и медицина:',
+        text: 'Университет Аалто (Aalto University), Государственный технический исследовательский центр Финляндии (VTT), клиника «Евромед».',
+      },
+      {
+        label: 'Промышленность, строительство и медиа:',
+        text: 'UPM-Kymmene, Sandvik, Skanska, Lemminkäinen, Kiiltoplast Oy, Илим Палп, ЗАО «Интернешнл Пейпер», Forbes Suomi.',
+      },
     ],
   },
   fi: {
     title: 'Kokemus ja pätevyys',
-    lead: 'Ammattitaitoinen suomen ja venäjän kielen kääntäjä ja tulkki, jolla on yli 20 vuoden kokemus.',
+    lead: `Ammattitaitoinen suomen ja venäjän kielen kääntäjä ja tulkki, jolla on yli ${years} vuoden kokemus.`,
     sublead:
       'Työskentele suoraan diplomikääntäjän kanssa, joka vastaa henkilökohtaisesti käännöksen tarkkuudesta ja aikataulujen pitävyydestä.',
     eduTitle: 'Koulutus',
     eduList: [
-      '<strong>Pietarin valtionyliopisto (SPbU)</strong> — filologinen tiedekunta, suomalais-ugrilaisen filologian laitos (pääaineena suomen kieli).',
-      '<strong>Helsingin yliopisto</strong> — humanistinen tiedekunta, suomen kielen ja kirjallisuuden laitos (vaihto-opiskelu).',
-      '<strong>Helsingin kauppakorkeakoulu</strong> — ulkomaankaupan asiantuntijakoulutus.',
+      {
+        label: 'Pietarin valtionyliopisto (SPbU)',
+        text: 'filologinen tiedekunta, suomalais-ugrilaisen filologian laitos (pääaineena suomen kieli).',
+      },
+      {
+        label: 'Helsingin yliopisto',
+        text: 'humanistinen tiedekunta, suomen kielen ja kirjallisuuden laitos (vaihto-opiskelu).',
+      },
+      {
+        label: 'Helsingin kauppakorkeakoulu',
+        text: 'ulkomaankaupan asiantuntijakoulutus.',
+      },
     ],
     statusTitle: 'Ammatillinen pätevyys',
     statusList: [
-      '<strong>Yli 20 vuoden kokemus:</strong> laaja kokemus virallisten vierailujen ja konferenssien tulkkauksesta sekä vaativista teknisistä ja juridisista käännöksistä.',
-      '<strong>Notaarin vahvistamat käännökset:</strong> diplomikääntäjän pätevyys oikeuttaa vahvistamaan käännökset Pietarin notaareilla.',
-      '<strong>Suomalaisen kulttuurin tuntemus:</strong> pitkä kokemus asumisesta, opiskelusta ja työskentelystä Suomessa.',
+      {
+        label: `Yli ${years} vuoden kokemus:`,
+        text: 'laaja kokemus virallisten vierailujen ja konferenssien tulkkauksesta sekä vaativista teknisistä ja juridisista käännöksistä.',
+      },
+      {
+        label: 'Notaarin vahvistamat käännökset:',
+        text: 'diplomikääntäjän pätevyys oikeuttaa vahvistamaan käännökset Pietarin notaareilla.',
+      },
+      {
+        label: 'Suomalaisen kulttuurin tuntemus:',
+        text: 'pitkä kokemus asumisesta, opiskelusta ja työskentelystä Suomessa.',
+      },
     ],
     clientsTitle: 'Yritykset ja organisaatiot, joille olen tehnyt käännöksiä',
     clientsIntro:
       'Asiakkaisiini kuuluu valtion virastoja, yliopistoja, kauppakamareita sekä suomalaisia ja venäläisiä suuryrityksiä:',
     clientsList: [
-      '<strong>Julkinen sektori:</strong> Pietarin ulkosuhdekomitea, Helsingin ja Kotkan kaupungit, tuomioistuimet ja notaaritoimistot.',
-      '<strong>Kauppakamarit ja kehitysyhtiöt:</strong> Suomalais-Venäläinen kauppakamari, Finpro Ry, Helsinki-keskus Pietarissa, Cursor Oy, Kouvola Innovation, Lappeenranta Innovation.',
-      '<strong>Tiede, koulutus ja terveydenhuolto:</strong> Aalto-yliopisto, Teknologian tutkimuskeskus VTT, Euromed-klinikka.',
-      '<strong>Teollisuus, rakentaminen ja media:</strong> UPM-Kymmene, Sandvik, Skanska, Lemminkäinen, Kiiltoplast Oy, Ilim Pulp, International Paper, Forbes Suomi.',
+      {
+        label: 'Julkinen sektori:',
+        text: 'Pietarin ulkosuhdekomitea, Helsingin ja Kotkan kaupungit, tuomioistuimet ja notaaritoimistot.',
+      },
+      {
+        label: 'Kauppakamarit ja kehitysyhtiöt:',
+        text: 'Suomalais-Venäläinen kauppakamari, Finpro Ry, Helsinki-keskus Pietarissa, Cursor Oy, Kouvola Innovation, Lappeenranta Innovation.',
+      },
+      {
+        label: 'Tiede, koulutus ja terveydenhuolto:',
+        text: 'Aalto-yliopisto, Teknologian tutkimuskeskus VTT, Euromed-klinikka.',
+      },
+      {
+        label: 'Teollisuus, rakentaminen ja media:',
+        text: 'UPM-Kymmene, Sandvik, Skanska, Lemminkäinen, Kiiltoplast Oy, Ilim Pulp, International Paper, Forbes Suomi.',
+      },
     ],
   },
   en: {
     title: 'Experience & Qualifications',
-    lead: 'Professional Finnish–Russian–English translator and interpreter with over 20 years of experience.',
+    lead: `Professional Finnish–Russian–English translator and interpreter with over ${years} years of experience.`,
     sublead:
       'Work directly with a certified specialist who takes personal responsibility for translation accuracy and meeting your deadlines.',
     eduTitle: 'Education',
     eduList: [
-      '<strong>Saint Petersburg State University (SPbU)</strong> — Faculty of Philology, Department of Finno-Ugric Philology (Finnish Language).',
-      '<strong>University of Helsinki</strong> — Faculty of Arts, Department of Finnish Language and Literature (Exchange Program).',
-      '<strong>Helsinki School of Economics</strong> — Foreign Trade Specialist Program.',
+      {
+        label: 'Saint Petersburg State University (SPbU)',
+        text: 'Faculty of Philology, Department of Finno-Ugric Philology (Finnish Language).',
+      },
+      {
+        label: 'University of Helsinki',
+        text: 'Faculty of Arts, Department of Finnish Language and Literature (Exchange Program).',
+      },
+      {
+        label: 'Helsinki School of Economics',
+        text: 'Foreign Trade Specialist Program.',
+      },
     ],
     statusTitle: 'Professional Credentials',
     statusList: [
-      '<strong>Over 20 years of practice:</strong> extensive background in conference interpreting, official delegations, and complex technical or legal translations.',
-      '<strong>Notarized translations:</strong> certified degree allows official notarization of documents in Saint Petersburg.',
-      '<strong>Deep cultural insight:</strong> years of living, studying, and working closely with Finnish businesses and institutions.',
+      {
+        label: `Over ${years} years of practice:`,
+        text: 'extensive background in conference interpreting, official delegations, and complex technical or legal translations.',
+      },
+      {
+        label: 'Notarized translations:',
+        text: 'certified degree allows official notarization of documents in Saint Petersburg.',
+      },
+      {
+        label: 'Deep cultural insight:',
+        text: 'years of living, studying, and working closely with Finnish businesses and institutions.',
+      },
     ],
     clientsTitle: 'Selected Clients & Organizations',
     clientsIntro:
       'My clients include government agencies, universities, chambers of commerce, and leading industrial corporations in Finland and Russia:',
     clientsList: [
-      '<strong>Government & Municipalities:</strong> Committee for External Relations of Saint Petersburg, Cities of Helsinki and Kotka, courts, and notary offices.',
-      '<strong>Business & Innovation Agencies:</strong> Finnish-Russian Chamber of Commerce, Finpro Ry, Helsinki Centre in St. Petersburg, Cursor Oy, Kouvola Innovation, Lappeenranta Innovation.',
-      '<strong>Science, Education & Healthcare:</strong> Aalto University, VTT Technical Research Centre of Finland, Euromed Clinic.',
-      '<strong>Industry, Construction & Media:</strong> UPM-Kymmene, Sandvik, Skanska, Lemminkäinen, Kiiltoplast Oy, Ilim Pulp, International Paper, Forbes Suomi.',
+      {
+        label: 'Government & Municipalities:',
+        text: 'Committee for External Relations of Saint Petersburg, Cities of Helsinki and Kotka, courts, and notary offices.',
+      },
+      {
+        label: 'Business & Innovation Agencies:',
+        text: 'Finnish-Russian Chamber of Commerce, Finpro Ry, Helsinki Centre in St. Petersburg, Cursor Oy, Kouvola Innovation, Lappeenranta Innovation.',
+      },
+      {
+        label: 'Science, Education & Healthcare:',
+        text: 'Aalto University, VTT Technical Research Centre of Finland, Euromed Clinic.',
+      },
+      {
+        label: 'Industry, Construction & Media:',
+        text: 'UPM-Kymmene, Sandvik, Skanska, Lemminkäinen, Kiiltoplast Oy, Ilim Pulp, International Paper, Forbes Suomi.',
+      },
     ],
   },
 };
@@ -106,7 +218,13 @@ const current = content[lang];
       <Icon name="bookOpen" />
       <h3>{current.eduTitle}</h3>
       <ul>
-        {current.eduList.map((item) => <li set:html={item} />)}
+        {
+          current.eduList.map((item) => (
+            <li>
+              <strong>{item.label}</strong> — {item.text}
+            </li>
+          ))
+        }
       </ul>
     </Card>
 
@@ -114,16 +232,28 @@ const current = content[lang];
       <Icon name="users" />
       <h3>{current.statusTitle}</h3>
       <ul>
-        {current.statusList.map((item) => <li set:html={item} />)}
+        {
+          current.statusList.map((item) => (
+            <li>
+              <strong>{item.label}</strong> {item.text}
+            </li>
+          ))
+        }
       </ul>
     </Card>
   </FlexRow>
 
-  <div style="margin-top: 2rem;">
+  <div class="clients-block">
     <h3>{current.clientsTitle}</h3>
     <p class="text-center">{current.clientsIntro}</p>
     <ul>
-      {current.clientsList.map((item) => <li set:html={item} />)}
+      {
+        current.clientsList.map((item) => (
+          <li>
+            <strong>{item.label}</strong> {item.text}
+          </li>
+        ))
+      }
     </ul>
   </div>
 </Section>

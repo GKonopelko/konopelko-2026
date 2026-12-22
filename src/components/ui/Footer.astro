@@ -2,45 +2,44 @@
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import { CONTACTS } from '../../data/contacts';
+import { AUTHOR_INFO } from '../../data/author';
 import {
   getNavigationState,
   footerTutorLinks,
   footerTranslationLinks,
+  type TranslationLang,
 } from '../../data/navigation';
 
 const { lang } = getNavigationState(Astro.url.pathname);
 
 const footerUi: Record<
-  'ru' | 'fi' | 'en',
+  TranslationLang,
   {
     translationTitle: string;
     phone: string;
     email: string;
-    copyright: string;
   }
 > = {
   ru: {
     translationTitle: 'Услуги переводчика',
     phone: 'Позвонить',
     email: 'Написать',
-    copyright: '© Конопелько Григорий Викторович',
   },
   fi: {
     translationTitle: 'Käännös- ja tulkkauspalvelut',
     phone: 'Soita',
     email: 'Sähköposti',
-    copyright: '© Grigori Konopelko',
   },
   en: {
     translationTitle: 'Translation & Interpreting Services',
     phone: 'Call',
     email: 'Email',
-    copyright: '© Grigori Konopelko',
   },
 };
 
 const currentUi = footerUi[lang];
 const currentTranslationLinks = footerTranslationLinks[lang];
+const currentYear = new Date().getFullYear();
 ---
 
 <footer class="footer">
@@ -103,12 +102,15 @@ const currentTranslationLinks = footerTranslationLinks[lang];
     </div>
 
     <p class="footer-copyright text-center">
-      {currentUi.copyright}, {new Date().getFullYear()}
+      © {AUTHOR_INFO.fullName[lang]}, {currentYear}
     </p>
+
     {
       lang === 'ru' && (
         <div class="footer-legal text-center">
-          <p>Самозанятый Конопелько Григорий Викторович • ИНН {CONTACTS.inn}</p>
+          <p>
+            Самозанятый {AUTHOR_INFO.fullName.ru} • ИНН {CONTACTS.inn}
+          </p>
           <p>
             Тел.: <a href={CONTACTS.phone.href}>{CONTACTS.phone.display}</a> • E-mail:{' '}
             <a href={CONTACTS.email.href}>{CONTACTS.email.display}</a> •{' '}
@@ -197,17 +199,12 @@ const currentTranslationLinks = footerTranslationLinks[lang];
   .footer-legal a {
     color: inherit;
     text-decoration: none;
-    border-bottom: 1px solid currentColor;
-  }
-
-  /* Если хотите оставить подчеркивание только у договора оферты, добавьте ему класс или используйте: */
-  .footer-legal a {
     border-bottom: none;
   }
 
   .footer-legal a:hover {
     opacity: 1;
-    border-bottom: 1px solid currentColor;
+    border-bottom: 0.0625rem solid currentColor;
   }
 
   @media (min-width: 48rem) {

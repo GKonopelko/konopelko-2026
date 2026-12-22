@@ -6,36 +6,31 @@ import favicon from '@assets/images/parrotsvg.svg';
 import Analytics from '../components/analytics/Analytics.astro';
 import ScrollAnimations from '../components/scripts/ScrollAnimations.astro';
 import '../styles/global.css';
-import { CONTACTS } from '../data/contacts';
-import { RATES, formatPrice } from '../data/prices';
-import { getAutoBreadcrumbs, getHreflangLinks } from '../data/navigation';
+import { AUTHOR_INFO, SITE_META } from '../data/author';
+import { getHreflangLinks, getNavigationState, resolveBreadcrumbs } from '../data/navigation';
+import { buildPageSchema, type SiteLang } from '../data/schema';
 
 export interface Props {
   title: string;
   description: string;
   canonicalUrl?: string;
-  structuredData?: object;
+  schemaNodes?: Record<string, unknown>[];
   faqData?: Array<{ question: string; answer: string }>;
   breadcrumbs?: BreadcrumbItem[];
-  lang?: 'ru' | 'fi' | 'en';
+  lang?: SiteLang;
   noindex?: boolean;
 }
 
 const {
   title,
   description,
-  canonicalUrl = new URL(Astro.url.pathname, Astro.site).href,
-  structuredData,
+  canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE_META.url).href,
+  schemaNodes = [],
   faqData = [],
   breadcrumbs,
   lang = 'ru',
   noindex = false,
 } = Astro.props;
-
-// Проверяем, является ли страница одной из главных
-const normalizedPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const homePaths = ['/', '/translation', '/translation/fi', '/translation/en'];
-const isHomePage = homePaths.includes(normalizedPath);
 
 // Читаем HTML страницы и автоматически вытаскиваем текст из <h1> (если он есть)
 const slotHtml = await Astro.slots.render('default');
@@ -43,102 +38,39 @@ const h1Match = slotHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
 const extractedH1 = h1Match ? h1Match[1].replace(/<[^>]+>/g, '').trim() : '';
 
 // Собираем крошки: ручной массив (для статей) -> пункт из меню -> <h1> страницы -> SEO title
-const resolvedBreadcrumbs: BreadcrumbItem[] =
-  breadcrumbs && breadcrumbs.length > 0
-    ? breadcrumbs
-    : !isHomePage
-      ? getAutoBreadcrumbs(Astro.url.pathname, extractedH1 || title)
-      : [];
+// Для главных страниц resolveBreadcrumbs автоматически возвращает []
+const resolvedBreadcrumbs = resolveBreadcrumbs(
+  Astro.url.pathname,
+  extractedH1 || title,
+  breadcrumbs
+);
 
-const shouldRenderBreadcrumbs = !isHomePage && resolvedBreadcrumbs.length > 0;
+const { isTranslation } = getNavigationState(Astro.url.pathname);
 
-// Определяем, относится ли страница к переводам
-const isTranslation =
-  Astro.url.pathname.startsWith('/translation') ||
-  Astro.url.pathname.startsWith('/fi') ||
-  Astro.url.pathname.startsWith('/en');
-
-const siteUrl = 'https://konopelko.com';
-const fullOgImage = siteUrl + '/images/grigori.webp';
-
-const siteNames = {
+const siteNames: Record<SiteLang, string> = {
   ru: isTranslation
-    ? 'Переводчик финского языка — Григорий Конопелько'
-    : 'Репетитор финского языка — Григорий Конопелько',
-  fi: 'Venäjän kielen kääntäjä ja tulkki — Grigori Konopelko',
-  en: 'Finnish-Russian-English Translator & Interpreter — Grigori Konopelko',
+    ? `Переводчик финского языка — ${AUTHOR_INFO.shortName.ru}`
+    : `Репетитор финского языка — ${AUTHOR_INFO.shortName.ru}`,
+  fi: SITE_META.businessName.fi,
+  en: SITE_META.businessName.en,
 };
 
-const ogLocales = {
+const ogLocales: Record<SiteLang, string> = {
   ru: 'ru_RU',
   fi: 'fi_FI',
   en: 'en_US',
 };
 
-const siteName = siteNames[lang];
+const pageSchema = buildPageSchema({
+  lang,
+  path: Astro.url.pathname,
+  title,
+  description,
+  extraNodes: schemaNodes,
+  faqData,
+});
 
-const jsonLdString = JSON.stringify(
-  structuredData || {
-    '@context': 'https://schema.org',
-    '@type': isTranslation ? 'ProfessionalService' : 'EducationalOrganization',
-    name: siteName,
-    description: description,
-    url: new URL(Astro.url.pathname, Astro.site).href,
-    telephone: CONTACTS.phone.display,
-    email: CONTACTS.email.display,
-    image: fullOgImage,
-    priceRange: isTranslation
-      ? `${formatPrice(RATES.translation.writtenPerWord, 2)} — ${formatPrice(RATES.translation.interpretingPerHour)}`
-      : `${formatPrice(RATES.tutor.single)} — ${formatPrice(RATES.tutor.double)}`,
-    address: {
-      '@type': 'PostalAddress',
-      addressCountry: 'RU',
-      addressLocality: 'Санкт-Петербург',
-    },
-    areaServed: isTranslation ? ['Россия', 'Финляндия'] : ['Россия', 'Финляндия', 'Весь мир'],
-    knowsAbout: [
-      'Преподавание финского языка',
-      'Подготовка к экзамену YKI',
-      'Письменный перевод с финского и на финский язык',
-      'Устный последовательный и синхронный перевод',
-      'Нотариальный перевод документов',
-    ],
-    founder: {
-      '@type': 'Person',
-      name: 'Григорий Викторович Конопелько',
-      jobTitle: 'Преподаватель и переводчик финского языка',
-      alumniOf: [
-        {
-          '@type': 'CollegeOrUniversity',
-          name: 'Санкт-Петербургский государственный университет',
-        },
-        {
-          '@type': 'CollegeOrUniversity',
-          name: 'Хельсинкский университет',
-        },
-      ],
-      knowsLanguage: ['ru', 'fi', 'en'],
-    },
-  }
-);
-
-const faqStructuredData =
-  faqData.length > 0
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: faqData.map((q) => ({
-          '@type': 'Question',
-          name: q.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: q.answer.replace(/<[^>]*>/g, ''),
-          },
-        })),
-      }
-    : null;
-
-const hreflangLinks = getHreflangLinks(Astro.url.pathname, Astro.site);
+const hreflangLinks = getHreflangLinks(Astro.url.pathname, Astro.site ?? new URL(SITE_META.url));
 ---
 
 <!doctype html>
@@ -161,16 +93,16 @@ const hreflangLinks = getHreflangLinks(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={fullOgImage} />
+    <meta property="og:image" content={SITE_META.ogImage} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={siteName} />
+    <meta property="og:site_name" content={siteNames[lang]} />
     <meta property="og:locale" content={ogLocales[lang]} />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={fullOgImage} />
+    <meta name="twitter:image" content={SITE_META.ogImage} />
 
     <!-- Аналитика -->
     <Analytics />
@@ -179,16 +111,10 @@ const hreflangLinks = getHreflangLinks(Astro.url.pathname, Astro.site);
     <link rel="icon" href={favicon.src} type="image/svg+xml" />
 
     <!-- Предзагрузка главного изображения -->
-    <link rel="preload" as="image" href="/images/grigori.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href={AUTHOR_INFO.avatar} fetchpriority="high" />
 
-    <!-- Структурированные данные -->
-    <script is:inline type="application/ld+json" set:html={jsonLdString} />
-
-    {
-      faqStructuredData && (
-        <script is:inline type="application/ld+json" set:html={JSON.stringify(faqStructuredData)} />
-      )
-    }
+    <!-- Структурированные данные (@graph) -->
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
 
     <!-- Критический CSS -->
     <style>
@@ -271,7 +197,7 @@ const hreflangLinks = getHreflangLinks(Astro.url.pathname, Astro.site);
     <div class="body-wrapper">
       <Header />
       <main class="main-container">
-        {shouldRenderBreadcrumbs && <Breadcrumbs items={resolvedBreadcrumbs} />}
+        {resolvedBreadcrumbs.length > 0 && <Breadcrumbs items={resolvedBreadcrumbs} />}
         <Fragment set:html={slotHtml} />
       </main>
       <Footer />

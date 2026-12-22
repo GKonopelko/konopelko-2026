@@ -6,10 +6,6 @@ import Icon from '../ui/Icon.astro';
 import { CONTACTS } from '../../data/contacts';
 import { getNavigationState } from '../../data/navigation';
 
-interface Props {
-  emailNote?: string;
-}
-
 const { lang } = getNavigationState(Astro.url.pathname);
 
 const titles = {
@@ -17,8 +13,6 @@ const titles = {
   fi: { phone: 'Puhelin', messengers: 'Pikaviestimet' },
   en: { phone: 'Phone', messengers: 'Messengers' },
 };
-
-const { emailNote = CONTACTS.email.note[lang] } = Astro.props;
 ---
 
 <FlexRow>
@@ -37,7 +31,6 @@ const { emailNote = CONTACTS.email.note[lang] } = Astro.props;
       <Icon name="email" size="sm" />
       {CONTACTS.email.display}
     </Button>
-    <p>{emailNote}</p>
   </Card>
 
   <Card>

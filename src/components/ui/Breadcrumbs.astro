@@ -23,25 +23,6 @@ const navAriaLabel = {
   fi: 'Murupolku',
   en: 'Breadcrumb',
 }[lang];
-
-const siteUrl = Astro.site ? Astro.site.origin : 'https://konopelko.com';
-
-const schemaData = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: fullItems.map((item, index) => {
-    const position = index + 1;
-    const isLast = index === fullItems.length - 1;
-    const itemUrl = item.href ? new URL(item.href, siteUrl).href : Astro.url.href;
-
-    return {
-      '@type': 'ListItem',
-      position,
-      name: item.label,
-      ...(!isLast || item.href ? { item: itemUrl } : {}),
-    };
-  }),
-};
 ---
 
 {
@@ -73,8 +54,6 @@ const schemaData = {
           })}
         </ol>
       </div>
-
-      <script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
     </nav>
   )
 }
