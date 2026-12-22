@@ -5,51 +5,32 @@ import FlexRow from '../components/ui/FlexRow.astro';
 import Card from '../components/ui/Card.astro';
 import FaqPreview from '../components/faq/FaqPreview.astro';
 import ContactCards from '../components/sections/ContactCards.astro';
-import { PRICING, RATES, formatPrice, formatDuration } from '../data/prices';
+import { CONTACTS } from '../data/contacts';
+import { AUTHOR_INFO, SITE_META } from '../data/author';
+import { PRICING, PRICES, formatDuration } from '../data/prices';
 
-const pageTitle = 'Запись на уроки финского | Контакты репетитора Григория Конопелько';
-const pageDescription =
-  'Запишитесь на онлайн-урок финского языка по тел. ${CONTCTS.phone.display}. Индивидуальные занятия для учеников из России, Финляндии и других стран. WhatsApp, Telegram, Email.';
+const pageTitle = `Запись на уроки финского | Контакты репетитора ${AUTHOR_INFO.shortName.ru}`;
+const pageDescription = `Запишитесь на онлайн-урок финского языка по тел. ${CONTACTS.phone.display}. Индивидуальные занятия для учеников из России, Финляндии и других стран. WhatsApp, Telegram, Email.`;
 
-const structuredData = {
-  '@context': 'https://schema.org',
+const pageUrl = new URL(Astro.url.pathname, SITE_META.url).href;
+
+const contactPageNode: Record<string, unknown> = {
   '@type': 'ContactPage',
-  name: 'Контакты репетитора финского языка',
+  '@id': `${pageUrl}#contactpage`,
+  url: pageUrl,
+  name: pageTitle,
   description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  mainEntity: {
-    '@type': 'ProfessionalService',
-    name: 'Репетитор финского языка - Григорий Конопелько',
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: '+7-911-777-02-97',
-      email: 'grigori.konopelko@mail.ru',
-      address: {
-        '@type': 'PostalAddress',
-        addressCountry: 'RU',
-        addressLocality: 'Санкт-Петербург',
-      },
-      contactType: 'customer service',
-      areaServed: ['RU', 'FI'],
-      availableLanguage: ['Russian', 'Finnish'],
-      hoursAvailable: {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-        opens: '09:00',
-        closes: '21:00',
-      },
-    },
-  },
+  mainEntity: { '@id': `${SITE_META.url}/#business` },
 };
 
 const contactQuestions = [
   {
     question: 'Сколько стоят занятия?',
-    answer: `Разовый онлайн-урок (${formatDuration(1)}) — ${formatPrice(RATES.tutor.single)}, сдвоенное занятие (${formatDuration(2)}) — ${formatPrice(RATES.tutor.double)}. Абонемент на месяц (${PRICING.packageLessons} уроков): ${formatPrice(RATES.tutor.subSingle)} за одинарные или ${formatPrice(RATES.tutor.subDouble)} за сдвоенные занятия.`,
+    answer: `Разовый онлайн-урок (${formatDuration(1)}) — ${PRICES.ru.tutor.single}, сдвоенное занятие (${formatDuration(2)}) — ${PRICES.ru.tutor.double}. Пакет из ${PRICING.packageLessons} уроков: ${PRICES.ru.tutor.subSingle} за одинарные или ${PRICES.ru.tutor.subDouble} за сдвоенные занятия.`,
   },
   {
     question: 'Какой график занятий?',
-    answer: `Гибкий график: утренние, дневные или вечерние занятия 2–3 раза в неделю. Стандартный урок длится ${PRICING.lessonMinutes} минут, но для быстрого прогресса рекомендую сдвоенные уроки по ${PRICING.lessonMinutes * 2} минут 2 раза в неделю. Работаю с 9:00 до 21:00 по московскому времени.`,
+    answer: `Гибкий график: утренние, дневные или вечерние занятия 2–3 раза в неделю. Стандартный урок длится ${formatDuration(1)}, но для быстрого прогресса рекомендую сдвоенные уроки по ${formatDuration(2)} 2 раза в неделю. Работаю с 9:00 до 21:00 по московскому времени.`,
   },
   {
     question: 'Как проходит первое занятие?',
@@ -59,7 +40,12 @@ const contactQuestions = [
 ];
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription} structuredData={structuredData}>
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  schemaNodes={[contactPageNode]}
+  faqData={contactQuestions}
+>
   <Section>
     <h1>Контакты и запись на занятия</h1>
     <p class="text-center">Пишите в мессенджер, на электронную почту или звоните.</p>
@@ -105,8 +91,8 @@ const contactQuestions = [
     <Card variant="wide-accent">
       <h3>Почему выбирают меня:</h3>
       <p>
-        Преподаватель финского языка с опытом работы более 20 лет. Эффективно подтягиваю школьный
-        финский, готовлю к YKI-тесту, поступлению в вузы Финляндии и учу с нуля. Результат
+        Преподаватель финского языка с опытом работы более {AUTHOR_INFO.experienceYears} лет. Эффективно
+        подтягиваю школьный финский, готовлю к YKI-тесту, поступлению в вузы Финляндии и учу с нуля. Результат
         достигается благодаря разговорной практике, системной грамматике и индивидуальному подходу.
       </p>
     </Card>

@@ -204,6 +204,22 @@ video {
   font-weight: 700;
 }
 
+.article-meta {
+  width: 100%;
+  font-size: var(--text-sm);
+  opacity: 0.75;
+  margin-bottom: 1.5rem;
+}
+
+.draft-banner {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-light);
+  padding: 0.75rem 1rem;
+  border-radius: var(--border-radius);
+  margin-bottom: 1.25rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
 /* ==========================================================================
    5. УТИЛИТЫ И АДАПТИВНЫЕ КОРРЕКТИРОВКИ
    ========================================================================== */

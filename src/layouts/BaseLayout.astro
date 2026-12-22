@@ -21,6 +21,8 @@ export interface Props {
   noindex?: boolean;
 }
 
+const { lang: detectedLang, isTranslation } = getNavigationState(Astro.url.pathname);
+
 const {
   title,
   description,
@@ -28,7 +30,7 @@ const {
   schemaNodes = [],
   faqData = [],
   breadcrumbs,
-  lang = 'ru',
+  lang = detectedLang,
   noindex = false,
 } = Astro.props;
 
@@ -44,8 +46,6 @@ const resolvedBreadcrumbs = resolveBreadcrumbs(
   extractedH1 || title,
   breadcrumbs
 );
-
-const { isTranslation } = getNavigationState(Astro.url.pathname);
 
 const siteNames: Record<SiteLang, string> = {
   ru: isTranslation

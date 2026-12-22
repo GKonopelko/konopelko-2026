@@ -4,33 +4,81 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Section from '../../components/ui/Section.astro';
 import Card from '../../components/ui/Card.astro';
 import Button from '../../components/ui/Button.astro';
+import { AUTHOR_INFO, SITE_META } from '../../data/author';
 
 const allArticles = await getCollection('articles', ({ data }) => {
   const isPublished = import.meta.env.PROD ? !data.draft : true;
   return data.lang === 'ru' && isPublished;
 });
-const sortedArticles = [...allArticles].sort(
-  (a, b) => (a.data.order || 100) - (b.data.order || 100)
-);
 
-const pageTitle = 'Полезные материалы и заметки | Григорий Конопелько';
+const sortedArticles = [...allArticles]
+  .sort((a, b) => (a.data.order || 100) - (b.data.order || 100))
+  .map((article) => ({
+    ...article,
+    cleanSlug: article.id.split('/').pop()!.replace(/\.md$/, ''),
+  }));
+
+const pageTitle = `Полезные материалы и заметки | ${AUTHOR_INFO.shortName.ru}`;
 const pageDescription =
   'Статьи об изучении финского языка, школьной программе Финляндии и практике устного и письменного перевода.';
+
+const collectionUrl = new URL('/articles/', SITE_META.url).href;
+
+const articlesListSchema: Record<string, unknown>[] = [
+  {
+    '@type': 'CollectionPage',
+    '@id': `${collectionUrl}#collection`,
+    url: collectionUrl,
+    name: pageTitle,
+    description: pageDescription,
+    mainEntity: { '@id': `${collectionUrl}#itemlist` },
+    isPartOf: { '@id': `${SITE_META.url}/#business` },
+  },
+  {
+    '@type': 'ItemList',
+    '@id': `${collectionUrl}#itemlist`,
+    numberOfItems: sortedArticles.length,
+    itemListElement: sortedArticles.map((article, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: new URL(`/articles/${article.cleanSlug}/`, SITE_META.url).href,
+      name: article.data.title,
+    })),
+  },
+];
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription}>
+<BaseLayout title={pageTitle} description={pageDescription} schemaNodes={articlesListSchema}>
   <Section background="light">
     <h1>Полезные материалы</h1>
     <p class="text-center">Статьи об изучении финского языка и заметки из практики переводчика.</p>
 
-    <div class="filter-tabs">
-      <Button variant="soft" size="small" class="tab-btn is-active" data-filter="all">
+    <div class="filter-tabs" role="group" aria-label="Фильтр материалов по темам">
+      <Button
+        variant="soft"
+        size="small"
+        class="tab-btn is-active"
+        data-filter="all"
+        aria-pressed="true"
+      >
         Все материалы
       </Button>
-      <Button variant="soft" size="small" class="tab-btn" data-filter="learning">
+      <Button
+        variant="soft"
+        size="small"
+        class="tab-btn"
+        data-filter="learning"
+        aria-pressed="false"
+      >
         Изучение финского
       </Button>
-      <Button variant="soft" size="small" class="tab-btn" data-filter="translation">
+      <Button
+        variant="soft"
+        size="small"
+        class="tab-btn"
+        data-filter="translation"
+        aria-pressed="false"
+      >
         Перевод и язык
       </Button>
     </div>
@@ -38,22 +86,19 @@ const pageDescription =
 
   <Section>
     {
-      sortedArticles.map((article) => {
-        const cleanSlug = article.id.split('/').pop()?.replace(/\.md$/, '');
-        return (
-          <div class="article-item" data-category={article.data.category}>
-            <Card variant="wide" href={`/articles/${cleanSlug}/`}>
-              <h3 class="text-left article-title">
-                {article.data.draft && <span class="draft-badge">Черновик</span>}
-                {article.data.title} →
-              </h3>
-              {article.data.description && (
-                <p class="text-left article-desc">{article.data.description}</p>
-              )}
-            </Card>
-          </div>
-        );
-      })
+      sortedArticles.map((article) => (
+        <div class="article-item" data-category={article.data.category}>
+          <Card variant="wide" href={`/articles/${article.cleanSlug}/`}>
+            <h2 class="text-left article-title">
+              {article.data.draft && <span class="draft-badge">Черновик</span>}
+              {article.data.title} →
+            </h2>
+            {article.data.description && (
+              <p class="text-left article-desc">{article.data.description}</p>
+            )}
+          </Card>
+        </div>
+      ))
     }
   </Section>
 </BaseLayout>
@@ -64,7 +109,9 @@ const pageDescription =
 
   function applyFilter(filter: string) {
     buttons.forEach((btn) => {
-      btn.classList.toggle('is-active', btn.getAttribute('data-filter') === filter);
+      const isSelected = btn.getAttribute('data-filter') === filter;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
     });
 
     items.forEach((item) => {
@@ -102,12 +149,14 @@ const pageDescription =
     width: 100%;
   }
 
-  .article-title,
-  .article-desc {
+  .article-title {
     width: 100%;
+    font-size: var(--text-xl, 1.25rem);
+    margin-top: 0;
   }
 
   .article-desc {
+    width: 100%;
     margin-bottom: 0;
   }
 

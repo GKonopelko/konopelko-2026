@@ -138,7 +138,7 @@ export const TUTOR_PLANS: TutorPlan[] = [
     priceLabel: PRICES.ru.tutor.trial,
     description:
       'Знакомство, определение текущего уровня и составление индивидуального плана обучения.',
-    isActive: true,
+    isActive: false,
   },
   {
     id: 'single',
@@ -162,8 +162,7 @@ export const TUTOR_PLANS: TutorPlan[] = [
     group: 'package',
     title: `Базовый: ${PRICING.packageLessons} уроков по ${formatDuration(1)}`,
     priceLabel: PRICES.ru.tutor.subSingle,
-    description:
-      'Гибкий график без привязки к календарному месяцу — уроки не сгорают при переносе.',
+    description: 'Занятия 2 раза в неделю.',
     isActive: true,
   },
   {
@@ -171,7 +170,7 @@ export const TUTOR_PLANS: TutorPlan[] = [
     group: 'package',
     title: `Интенсив: ${PRICING.packageLessons} уроков по ${formatDuration(2)}`,
     priceLabel: PRICES.ru.tutor.subDouble,
-    description: 'Максимальный результат в комфортном темпе без жёстких сроков сгорания пакета.',
+    description: 'Максимальный результат за месяц.',
     isActive: true,
   },
 ];

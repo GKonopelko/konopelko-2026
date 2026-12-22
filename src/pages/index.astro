@@ -7,52 +7,53 @@ import CTASection from '../components/sections/CTASection.astro';
 import FaqPreview from '../components/faq/FaqPreview.astro';
 import Icon from '../components/ui/Icon.astro';
 import Card from '../components/ui/Card.astro';
-import Button from '../components/ui/Button.astro';
-import { PRICING, RATES, formatPrice, formatDuration } from '../data/prices';
-import { CONTACTS } from '../data/contacts';
+import { AUTHOR_INFO } from '../data/author';
+import { PRICING, RATES, PRICES, TUTOR_PLANS, formatDuration } from '../data/prices';
+import { createServiceNode } from '../data/schema';
 
-const TEACHER_INFO = {
-  name: 'Конопелько Григорий Викторович',
-  experience: '20+ лет',
-  phone: '+7 911 777 02 97',
-  email: 'grigori.konopelko@mail.ru',
-};
+const years = AUTHOR_INFO.experienceYears;
 
-const pageTitle = 'Репетитор финского языка | Индивидуальные уроки онлайн с Григорием Конопелько';
-const pageDescription =
-  'Профессиональный репетитор финского с 20-летним опытом. Подготовка к YKI, переезду, работе в Финляндии. Индивидуальные онлайн-уроки. Начните говорить по-фински!';
+const pageTitle = `Репетитор финского языка | Индивидуальные уроки онлайн с ${AUTHOR_INFO.shortName.ru}`;
+const pageDescription = `Профессиональный репетитор финского с ${years}-летним опытом. Подготовка к YKI, переезду, работе в Финляндии. Индивидуальные онлайн-уроки. Начните говорить по-фински!`;
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: 'Репетитор финского языка - Григорий Конопелько',
-  description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  telephone: CONTACTS.phone.display,
-  email: CONTACTS.email.display,
-  address: {
-    '@type': 'PostalAddress',
-    addressCountry: 'RU',
-    addressLocality: 'Санкт-Петербург',
-  },
-  areaServed: ['Россия', 'Финляндия', 'СНГ'],
-  serviceType: ['Языковые курсы', 'Репетиторство'],
-  provider: {
-    '@type': 'Person',
-    name: 'Григорий Конопелько',
-    jobTitle: 'Репетитор финского языка',
-    alumniOf: {
-      '@type': 'CollegeOrUniversity',
-      name: 'СПбГУ',
-    },
-  },
-  offers: {
-    '@type': 'Offer',
-    description: 'Индивидуальные уроки финского языка онлайн',
-    price: String(RATES.tutor.single),
-    priceCurrency: 'RUB',
-  },
-};
+const activePlans = TUTOR_PLANS.filter((plan) => plan.isActive);
+const singlePlans = activePlans.filter((plan) => plan.group === 'single');
+const packagePlans = activePlans.filter((plan) => plan.group === 'package');
+
+const tutorServiceNodes = [
+  createServiceNode({
+    name: `Индивидуальный онлайн-урок финского языка (${formatDuration(1)})`,
+    description: 'Разовый индивидуальный урок финского языка с дипломированным филологом.',
+    path: '/',
+    serviceType: 'Репетиторство по финскому языку',
+    priceRub: RATES.tutor.single,
+    idSuffix: 'service-single',
+  }),
+  createServiceNode({
+    name: `Сдвоенный онлайн-урок финского языка (${formatDuration(2)})`,
+    description: 'Углублённое индивидуальное занятие по финскому языку длительностью 100 минут.',
+    path: '/',
+    serviceType: 'Репетиторство по финскому языку',
+    priceRub: RATES.tutor.double,
+    idSuffix: 'service-double',
+  }),
+  createServiceNode({
+    name: `Абонемент на ${PRICING.packageLessons} уроков финского языка по ${formatDuration(1)}`,
+    description: 'Базовый абонемент на 8 индивидуальных занятий.',
+    path: '/',
+    serviceType: 'Языковые курсы',
+    priceRub: RATES.tutor.subSingle,
+    idSuffix: 'service-package-single',
+  }),
+  createServiceNode({
+    name: `Абонемент на ${PRICING.packageLessons} уроков финского языка по ${formatDuration(2)}`,
+    description: 'Интенсивный абонемент на 8 сдвоенных занятий.',
+    path: '/',
+    serviceType: 'Языковые курсы',
+    priceRub: RATES.tutor.subDouble,
+    idSuffix: 'service-package-double',
+  }),
+];
 
 const mainQuestions = [
   {
@@ -67,7 +68,7 @@ const mainQuestions = [
   },
   {
     question: 'Сколько стоят занятия?',
-    answer: `Разовый индивидуальный онлайн-урок (${formatDuration(1)}) стоит ${formatPrice(RATES.tutor.single)}, сдвоенное занятие (${formatDuration(2)}) — ${formatPrice(RATES.tutor.double)}. Абонемент на месяц (${PRICING.packageLessons} уроков): ${formatPrice(RATES.tutor.subSingle)} за одинарные занятия или ${formatPrice(RATES.tutor.subDouble)} за сдвоенные.`,
+    answer: `Разовый индивидуальный онлайн-урок (${formatDuration(1)}) стоит ${PRICES.ru.tutor.single}, сдвоенное занятие (${formatDuration(2)}) — ${PRICES.ru.tutor.double}. Абонемент на месяц (${PRICING.packageLessons} уроков): ${PRICES.ru.tutor.subSingle} за одинарные занятия или ${PRICES.ru.tutor.subDouble} за сдвоенные.`,
   },
 ];
 ---
@@ -75,10 +76,10 @@ const mainQuestions = [
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
-  structuredData={structuredData}
+  schemaNodes={tutorServiceNodes}
   faqData={mainQuestions}
 >
-  <HeroSection teacherInfo={TEACHER_INFO} />
+  <HeroSection />
 
   <Section>
     <h2>Почему выбирают меня</h2>
@@ -113,48 +114,45 @@ const mainQuestions = [
   <Section background="light">
     <h2>Форматы и стоимость обучения</h2>
     <FlexRow>
-      <Card>
-        <Icon name="video" />
-        <h3>Разовый онлайн-урок</h3>
-        <ul>
-          <li>
-            <strong>Одинарный ({formatDuration(1)}) — {formatPrice(RATES.tutor.single)}</strong><br
-            />
-            <small>Для поддержания языковой практики и работы над текущими задачами.</small>
-          </li>
-          <li>
-            <strong>Сдвоенный ({formatDuration(2)}) — {formatPrice(RATES.tutor.double)}</strong><br
-            />
-            <small
-              >Погружение в язык без спешки: успеваем разобрать сложную грамматику и потренировать
-              ее использование на практике.</small
-            >
-          </li>
-        </ul>
-      </Card>
+      {
+        singlePlans.length > 0 && (
+          <Card>
+            <Icon name="video" />
+            <h3>Разовый онлайн-урок</h3>
+            <ul>
+              {singlePlans.map((plan) => (
+                <li>
+                  <strong>
+                    {plan.title} — {plan.priceLabel}
+                  </strong>
+                  <br />
+                  <small>{plan.description}</small>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )
+      }
 
-      <Card variant="accent">
-        <Icon name="award" />
-        <h3>Абонемент на месяц</h3>
-        <ul>
-          <li>
-            <strong>
-              Базовый: {PRICING.packageLessons} уроков по {formatDuration(1)} — {
-                formatPrice(RATES.tutor.subSingle)
-              }
-            </strong><br />
-            <small>Занятия 2 раза в неделю.</small>
-          </li>
-          <li>
-            <strong>
-              Интенсив: {PRICING.packageLessons} уроков по {formatDuration(2)} — {
-                formatPrice(RATES.tutor.subDouble)
-              }
-            </strong><br />
-            <small>Максимальный результат за месяц.</small>
-          </li>
-        </ul>
-      </Card>
+      {
+        packagePlans.length > 0 && (
+          <Card variant="accent">
+            <Icon name="award" />
+            <h3>Абонемент на месяц</h3>
+            <ul>
+              {packagePlans.map((plan) => (
+                <li>
+                  <strong>
+                    {plan.title} — {plan.priceLabel}
+                  </strong>
+                  <br />
+                  <small>{plan.description}</small>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )
+      }
     </FlexRow>
   </Section>
 
@@ -162,9 +160,9 @@ const mainQuestions = [
   <Section>
     <h2>Эффективная методика обучения</h2>
     <p class="text-center">
-      Моя авторская методика, разработанная за 20 лет преподавания и переводческой практики,
-      строится на понимании логики языка. Использую наглядные авторские схемы и опорные примеры — вы
-      не просто зубрите правила, а видите, как устроен финский язык, и сразу применяете его в речи.
+      Моя авторская методика, разработанная за {years} лет преподавания и переводческой практики, строится
+      на понимании логики языка. Использую наглядные авторские схемы и опорные примеры — вы не просто
+      зубрите правила, а видите, как устроен финский язык, и сразу применяете его в речи.
     </p>
 
     <FlexRow>
@@ -236,42 +234,37 @@ const mainQuestions = [
       <Card>
         <Icon name="flag" size="sm" />
         <p>
-          <strong>Сергей</strong> (сдал YKI на B1): <em
-            >"Занимались с Григорием интенсивно целый год, практически ежедневно. Зато и результат
-            потрясающий. Сдал YKI на уровень В1. Очень доволен!"</em
-          >
+          <strong>Сергей</strong> (сдал YKI на B1):{' '}
+          <em>
+            "Занимались с Григорием интенсивно целый год, практически ежедневно. Зато и результат
+            потрясающий. Сдал YKI на уровень В1. Очень доволен!"
+          </em>
         </p>
       </Card>
       <Card>
         <Icon name="mapPin" size="sm" />
         <p>
-          <strong>Алина</strong> (живет в Финляндии): <em
-            >"Структура уроков очень продуманная. Объясняет доступно темы, которые нужны в
-            повседневной жизни. Стала лучше понимать мужа-финна и окружающих."</em
-          >
+          <strong>Алина</strong> (живет в Финляндии):{' '}
+          <em>
+            "Структура уроков очень продуманная. Объясняет доступно темы, которые нужны в
+            повседневной жизни. Стала лучше понимать мужа-финна и окружающих."
+          </em>
         </p>
       </Card>
       <Card>
         <Icon name="trendingUp" size="sm" />
         <p>
-          <strong>Мария</strong> (начала с нуля): <em>
+          <strong>Мария</strong> (начала с нуля):{' '}
+          <em>
             "Несколько месяцев назад не знала ни слова. Начинали с алфавита, сейчас уже могу
-            поддержать беседу. Обучение комфортное и эффективное!"</em
-          >
+            поддержать беседу. Обучение комфортное и эффективное!"
+          </em>
         </p>
       </Card>
     </FlexRow>
   </Section>
 
-  <CTASection
-    badgeText="Идет набор новых учеников"
-    title="Готовы сделать первый шаг к свободному финскому?"
-    subtitle={`
-    Вводное занятие — это диагностика вашего уровня и подробный план обучения. Запишитесь на первый урок, и мы сразу приступим к практике!
-  `}
-    buttonText="Начать обучение"
-    buttonHref="/contact/"
-  />
+  <CTASection />
 
   <Section background="light">
     <FaqPreview
@@ -285,11 +278,11 @@ const mainQuestions = [
     <Card variant="wide-accent">
       <h3>Услуги переводчика финского языка</h3>
       <p>
-        Помимо преподавания, я более 20 лет работаю как <a href="/translation/"
-          >устный и письменный переводчик финского и английского языков</a
-        > в Санкт-Петербурге и онлайн: выполняю <a href="/translation/certification/"
-          >нотариальный перевод документов</a
-        >, сопровождаю сделки, переговоры и звонки в Финляндию.
+        Помимо преподавания, я более {years} лет работаю как
+        <a href="/translation/">устный и письменный переводчик финского и английского языков</a>
+        в Санкт-Петербурге и онлайн: выполняю
+        <a href="/translation/certification/">нотариальный перевод документов</a>, сопровождаю
+        сделки, переговоры и звонки в Финляндию.
       </p>
     </Card>
   </Section>

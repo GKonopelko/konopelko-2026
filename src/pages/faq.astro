@@ -5,6 +5,7 @@ import FaqSection from '../components/faq/FaqSection.astro';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { parseQuestions } from '../lib/markdown';
+import { AUTHOR_INFO } from '../data/author';
 
 const faqCategories = await getCollection('faq', ({ data }) => data.category === 'learning');
 const sortedCategories = faqCategories.sort(
@@ -16,16 +17,14 @@ const categoriesWithQuestions = sortedCategories.map((category) => ({
   questions: parseQuestions(category.body),
 }));
 
-const pageTitle = 'Частые вопросы по изучению финского языка | Репетитор Григорий Конопелько';
+const allQuestions = categoriesWithQuestions.flatMap((cat) => cat.questions);
+
+const pageTitle = `Частые вопросы по изучению финского языка | Репетитор ${AUTHOR_INFO.shortName.ru}`;
 const pageDescription =
   'Ответы на частые вопросы: подготовка к YKI, стоимость занятий, обучение с нуля, методика преподавания финского языка';
 ---
 
-<BaseLayout
-  title={pageTitle}
-  description={pageDescription}
-  faqData={categoriesWithQuestions.flatMap((cat) => cat.questions)}
->
+<BaseLayout title={pageTitle} description={pageDescription} faqData={allQuestions}>
   <Section>
     <h1>Ответы на часто задаваемые вопросы по изучению финского языка</h1>
   </Section>

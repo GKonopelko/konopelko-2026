@@ -5,6 +5,8 @@ import Icon from '../components/ui/Icon.astro';
 import Section from '../components/ui/Section.astro';
 import FlexRow from '../components/ui/FlexRow.astro';
 import BaseLayout from './BaseLayout.astro';
+import { CONTACTS } from '../data/contacts';
+import { RATES, formatEur } from '../data/prices';
 
 export interface ScheduleItem {
   student?: string; // Имя (если учеников несколько)
@@ -35,7 +37,7 @@ const {
   schedules,
   materials,
   showTeams = true,
-  paymentStatusUrl = '#',
+  paymentStatusUrl,
   showPaymentStatus = true,
   showProdamus = false,
   showSbp = true,
@@ -44,33 +46,32 @@ const {
 // Общая ссылка-приглашение в Teams
 const TEAMS_INVITE_URL = 'https://teams.live.com/l/invite/FEAjqn2pr4HPjTviw?v=g1';
 
-// Единый список тарифов Prodamus для зарубежных карт
+// Единый список тарифов Prodamus для зарубежных карт (цены в € синхронизированы с prices.ts)
 const PRODAMUS_TARIFFS = [
   {
     title: 'Одинарный урок',
-    priceEur: '25 €',
-    priceRub: '2 240 ₽',
+    priceEur: formatEur(RATES.tutor.single),
     url: 'https://link.payform.ru/?paymentLinkId=e715b22c-b548-4c40-ad3a-abf38e5992ec',
   },
   {
     title: 'Сдвоенный урок',
-    priceEur: '48 €',
-    priceRub: '4 300 ₽',
+    priceEur: formatEur(RATES.tutor.double),
     url: 'https://link.payform.ru/?paymentLinkId=96175061-344c-4918-8dd0-98523cb4aeab',
   },
   {
     title: 'Абонемент Базовый',
-    priceEur: '182 €',
-    priceRub: '16 290 ₽',
+    priceEur: formatEur(RATES.tutor.subSingle),
     url: 'https://link.payform.ru/?paymentLinkId=3ed9f25e-404f-4c42-b9b4-40fd068e8330',
   },
   {
     title: 'Абонемент Интенсив',
-    priceEur: '355 €',
-    priceRub: '31 770 ₽',
+    priceEur: formatEur(RATES.tutor.subDouble),
     url: 'https://link.payform.ru/?paymentLinkId=a98bf6b1-9a34-4206-ac53-b37f29ab348b',
   },
 ];
+
+const hasPaymentStatus = showPaymentStatus && Boolean(paymentStatusUrl) && paymentStatusUrl !== '#';
+const hasPaymentSection = showSbp || hasPaymentStatus || showProdamus || Astro.slots.has('payment');
 ---
 
 <BaseLayout title={title} description={description} noindex={true}>
@@ -165,21 +166,21 @@ const PRODAMUS_TARIFFS = [
 
   <!-- Блок оплаты -->
   {
-    (showSbp || showPaymentStatus || showProdamus || Astro.slots.has('payment')) && (
+    hasPaymentSection && (
       <Section>
         <h2>Оплата</h2>
 
         {/* 1-я строка: Перевод по СБП и Состояние оплаты */}
-        {(showSbp || showPaymentStatus) && (
+        {(showSbp || hasPaymentStatus) && (
           <FlexRow>
             {showSbp && (
               <Card>
                 <h3>Перевод по СБП (Т-Банк)</h3>
-                <p>+7 (911) 777-02-97 (Григорий Викторович К.)</p>
+                <p>{CONTACTS.phone.display} (Григорий Викторович К.)</p>
               </Card>
             )}
 
-            {showPaymentStatus && (
+            {hasPaymentStatus && (
               <Card>
                 <Button
                   href={paymentStatusUrl}

@@ -1,5 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 
+const langEnum = z.enum(['ru', 'fi', 'en']).default('ru');
+
 const faqCollection = defineCollection({
   type: 'content',
   schema: z.object({
@@ -8,6 +10,7 @@ const faqCollection = defineCollection({
     order: z.number().default(100),
     featured: z.boolean().default(false),
     category: z.enum(['learning', 'translation']).default('learning'),
+    lang: langEnum,
     fb_rvf: z.string().nullable().optional(),
     fb_helsinki: z.string().nullable().optional(),
     fb_pmzh: z.string().nullable().optional(),
@@ -24,9 +27,9 @@ const articlesCollection = defineCollection({
     updatedDate: z.coerce.date().optional(),
     order: z.number().default(100),
     category: z.enum(['learning', 'translation', 'both']).default('learning'),
-    lang: z.enum(['ru', 'fi', 'en']).default('ru'),
+    lang: langEnum,
     draft: z.boolean().default(false),
-    toc: z.boolean().default(true), // <-- Новое поле для управления содержанием
+    toc: z.boolean().default(true),
     fb_rvf: z.string().optional(),
     fb_helsinki: z.string().optional(),
     fb_pmzh: z.string().optional(),

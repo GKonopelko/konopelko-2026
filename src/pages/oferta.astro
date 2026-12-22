@@ -2,11 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Section from '../components/ui/Section.astro';
 import { CONTACTS } from '../data/contacts';
+import { AUTHOR_INFO, SITE_META } from '../data/author';
 ---
 
 <BaseLayout
   lang="ru"
-  title="Договор оферты и политика конфиденциальности | Григорий Конопелько"
+  title={`Договор оферты и политика конфиденциальности | ${AUTHOR_INFO.shortName.ru}`}
   description="Условия оказания репетиторских и переводческих услуг, порядок оплаты и политика обработки персональных данных."
 >
   <Section>
@@ -22,9 +23,7 @@ import { CONTACTS } from '../data/contacts';
       <h3>1. Общие положения</h3>
       <p>
         1.1. Настоящий документ является официальным публичным предложением (офертой) плательщика
-        налога на профессиональный доход (самозанятого) <strong
-          >Конопелько Григория Викторовича</strong
-        >
+        налога на профессиональный доход (самозанятого) <strong>{AUTHOR_INFO.fullName.ru}</strong>
         (ИНН: {CONTACTS.inn}), именуемого в дальнейшем «Исполнитель», заключить договор на оказание
         платных консультационных, репетиторских и переводческих услуг с любым физическим или
         юридическим лицом, именуемым в дальнейшем «Заказчик».
@@ -43,7 +42,7 @@ import { CONTACTS } from '../data/contacts';
       <p>
         2.2. Перечень услуг, их продолжительность, формат (онлайн через Google Meet, Zoom, Яндекс
         Телемост, Microsoft Teams или иные согласованные сервисы) и актуальная стоимость указаны на
-        сайте Исполнителя по адресу: <strong>{Astro.site?.origin}</strong>.
+        сайте Исполнителя по адресу: <strong>{SITE_META.url}</strong>.
       </p>
       <p>
         2.3. Услуги носят консультационно-образовательный характер, не сопровождаются итоговой
@@ -92,11 +91,20 @@ import { CONTACTS } from '../data/contacts';
 
       <h3>5. Реквизиты Исполнителя</h3>
       <ul>
-        <li><strong>ФИО:</strong> Конопелько Григорий Викторович (самозанятый)</li>
+        <li><strong>ФИО:</strong> {AUTHOR_INFO.fullName.ru} (самозанятый)</li>
         <li><strong>ИНН:</strong> {CONTACTS.inn}</li>
-        <li><strong>Телефон:</strong> {CONTACTS.phone.display}</li>
-        <li><strong>Электронная почта:</strong> {CONTACTS.email.display}</li>
-        <li><strong>Сайт:</strong> {Astro.site?.origin}</li>
+        <li>
+          <strong>Телефон:</strong>{' '}
+          <a href={CONTACTS.phone.href}>{CONTACTS.phone.display}</a>
+        </li>
+        <li>
+          <strong>Электронная почта:</strong>{' '}
+          <a href={CONTACTS.email.href}>{CONTACTS.email.display}</a>
+        </li>
+        <li>
+          <strong>Сайт:</strong>
+          <a href={SITE_META.url}>{SITE_META.url}</a>
+        </li>
       </ul>
 
       <hr style="margin: 2rem 0; border: 0; border-top: 1px solid #e5e7eb;" />
@@ -106,8 +114,7 @@ import { CONTACTS } from '../data/contacts';
       <h3>1. Общие положения</h3>
       <p>
         1.1. Настоящая Политика определяет порядок обработки и защиты информации о пользователях
-        сайта
-        <strong>{Astro.site?.origin}</strong> и клиентах Исполнителя в соответствии с Федеральным законом
+        сайта <strong>{SITE_META.url}</strong> и клиентах Исполнителя в соответствии с Федеральным законом
         РФ от 27.07.2006 № 152-ФЗ «О персональных данных».
       </p>
       <p>
@@ -130,14 +137,13 @@ import { CONTACTS } from '../data/contacts';
       <h3>3. Защита и передача данных</h3>
       <p>
         3.1. Исполнитель обязуется не передавать персональные данные третьим лицам, за исключением
-        случаев, необходимых для проведения платежей (передача данных платежному сервису Robokassa)
-        и исполнения требований законодательства РФ.
+        случаев, необходимых для проведения платежей (передача данных платежному сервису Prodamus) и
+        исполнения требований законодательства РФ.
       </p>
       <p>
         3.2. Заказчик может в любой момент отозвать согласие на обработку своих персональных данных,
-        направив письмо в свободной форме на электронную почту Исполнителя: {
-          CONTACTS.email.display
-        }.
+        направив письмо в свободной форме на электронную почту Исполнителя:{' '}
+        <a href={CONTACTS.email.href}>{CONTACTS.email.display}</a>.
       </p>
     </div>
   </Section>

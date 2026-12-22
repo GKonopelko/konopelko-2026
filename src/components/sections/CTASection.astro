@@ -1,8 +1,11 @@
 ---
 import Button from '../ui/Button.astro';
 import Icon, { type Props as IconProps } from '../ui/Icon.astro';
+import { CTA_PRESETS, type CtaPresetKey } from '../../data/author';
+import { getNavigationState } from '../../data/navigation';
 
 export interface Props {
+  preset?: CtaPresetKey;
   badgeText?: string;
   title?: string;
   subtitle?: string;
@@ -11,13 +14,17 @@ export interface Props {
   iconName?: IconProps['name'];
 }
 
+const { lang, isTranslation } = getNavigationState(Astro.url.pathname);
+const defaultPresetKey: CtaPresetKey = isTranslation ? 'translation' : 'learning';
+const activePreset = CTA_PRESETS[Astro.props.preset ?? defaultPresetKey][lang];
+
 const {
-  badgeText = 'Идет набор новых учеников',
-  title = 'Готовы начать обучение?',
-  subtitle = 'Свяжитесь со мной для консультации',
-  buttonText = 'Записаться на урок',
-  buttonHref = '/contact/',
-  iconName = 'calendar',
+  badgeText = activePreset.badge,
+  title = activePreset.title,
+  subtitle = activePreset.subtitle,
+  buttonText = activePreset.buttonText,
+  buttonHref = activePreset.buttonHref,
+  iconName = activePreset.iconName,
 } = Astro.props;
 ---
 

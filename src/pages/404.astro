@@ -3,52 +3,39 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Section from '../components/ui/Section.astro';
 import FlexRow from '../components/ui/FlexRow.astro';
 import Button from '../components/ui/Button.astro';
+import { AUTHOR_INFO } from '../data/author';
+
+const titles = {
+  ru: `404 — Страница не найдена | ${AUTHOR_INFO.shortName.ru}`,
+  en: `404 — Page Not Found | ${AUTHOR_INFO.shortName.en}`,
+  fi: `404 — Sivua ei löytynyt | ${AUTHOR_INFO.shortName.fi}`,
+};
 ---
 
-<!-- Русская версия (по умолчанию) -->
-<div id="layout-ru">
-  <BaseLayout
-    lang="ru"
-    noindex={true}
-    title="404 — Страница не найдена | Григорий Конопелько"
-    description="Запрашиваемая страница не найдена или была перемещена."
-  >
-    <Section>
-      <p
-        class="text-center"
-        style="font-size: 4rem; font-weight: 700; margin-bottom: 0.5rem; line-height: 1;"
-      >
-        404
-      </p>
+<BaseLayout
+  lang="ru"
+  noindex={true}
+  breadcrumbs={[{ label: '404' }]}
+  title={titles.ru}
+  description="Запрашиваемая страница не найдена или была перемещена."
+>
+  <Section>
+    <p class="error-code text-center">404</p>
+
+    <div id="not-found-ru">
       <h1 class="text-center">Страница не найдена</h1>
       <p class="text-center">
         Возможно, вы перешли по старой ссылке после обновления сайта или в адресе допущена опечатка.
       </p>
       <FlexRow>
-        <Button href="/" variant="primary" size="large"> Обучение финскому языку </Button>
+        <Button href="/" variant="primary" size="large">Обучение финскому языку</Button>
         <Button href="/translation/" variant="button-link" size="large">
           Услуги переводчика →
         </Button>
       </FlexRow>
-    </Section>
-  </BaseLayout>
-</div>
+    </div>
 
-<!-- Английская версия -->
-<div id="layout-en" style="display: none;">
-  <BaseLayout
-    lang="en"
-    noindex={true}
-    title="404 — Page Not Found | Grigori Konopelko"
-    description="The requested page could not be found."
-  >
-    <Section>
-      <p
-        class="text-center"
-        style="font-size: 4rem; font-weight: 700; margin-bottom: 0.5rem; line-height: 1;"
-      >
-        404
-      </p>
+    <div id="not-found-en" class="is-hidden">
       <h1 class="text-center">Page Not Found</h1>
       <p class="text-center">
         The page you are looking for may have been moved after a site update, or the link contains a
@@ -62,62 +49,59 @@ import Button from '../components/ui/Button.astro';
           Contact
         </Button>
       </FlexRow>
-    </Section>
-  </BaseLayout>
-</div>
+    </div>
 
-<!-- Финская версия -->
-<div id="layout-fi" style="display: none;">
-  <BaseLayout
-    lang="fi"
-    noindex={true}
-    title="404 — Sivua ei löytynyt | Grigori Konopelko"
-    description="Haettua sivua ei löytynyt."
-  >
-    <Section>
-      <p
-        class="text-center"
-        style="font-size: 4rem; font-weight: 700; margin-bottom: 0.5rem; line-height: 1;"
-      >
-        404
-      </p>
+    <div id="not-found-fi" class="is-hidden">
       <h1 class="text-center">Sivua ei löytynyt</h1>
       <p class="text-center">
         Etsimäsi sivu on saattanut siirtyä sivuston päivityksen yhteydessä tai osoitteessa on
         kirjoitusvirhe.
       </p>
       <FlexRow>
-        <Button href="/translation/fi/" variant="primary" size="large"> Käännöspalvelut → </Button>
+        <Button href="/translation/fi/" variant="primary" size="large">Käännöspalvelut →</Button>
         <Button href="/translation/fi/contact/" variant="button-link" size="large">
           Ota yhteyttä
         </Button>
       </FlexRow>
-    </Section>
-  </BaseLayout>
-</div>
+    </div>
+  </Section>
+</BaseLayout>
 
-<script is:inline>
+<script is:inline define:vars={{ titles }}>
   (function () {
     const path = window.location.pathname.toLowerCase();
-    const ru = document.getElementById('layout-ru');
-    const en = document.getElementById('layout-en');
-    const fi = document.getElementById('layout-fi');
+    const ru = document.getElementById('not-found-ru');
+    const en = document.getElementById('not-found-en');
+    const fi = document.getElementById('not-found-fi');
 
     if (path.startsWith('/translation/en')) {
-      if (ru) ru.remove();
-      if (fi) fi.remove();
-      if (en) en.style.display = 'block';
+      ru?.remove();
+      fi?.remove();
+      en?.classList.remove('is-hidden');
       document.documentElement.lang = 'en';
-      document.title = '404 — Page Not Found | Grigori Konopelko';
+      document.title = titles.en;
     } else if (path.startsWith('/translation/fi')) {
-      if (ru) ru.remove();
-      if (en) en.remove();
-      if (fi) fi.style.display = 'block';
+      ru?.remove();
+      en?.remove();
+      fi?.classList.remove('is-hidden');
       document.documentElement.lang = 'fi';
-      document.title = '404 — Sivua ei löytynyt | Grigori Konopelko';
+      document.title = titles.fi;
     } else {
-      if (en) en.remove();
-      if (fi) fi.remove();
+      en?.remove();
+      fi?.remove();
     }
   })();
 </script>
+
+<style>
+  .error-code {
+    font-size: 4rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    line-height: 1;
+  }
+
+  .is-hidden {
+    display: none;
+  }
+</style>
