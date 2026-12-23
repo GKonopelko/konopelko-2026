@@ -20,6 +20,7 @@ export async function buildPageSchema(params: {
   const siteUrl = author.site.url;
   const personId = `${siteUrl}/#person`;
   const businessId = `${siteUrl}/#business`;
+  const websiteId = `${siteUrl}/#website`;
   const pageUrl = new URL(params.path, siteUrl).href;
 
   const personNode = {
@@ -66,6 +67,15 @@ export async function buildPageSchema(params: {
     founder: { '@id': personId },
   };
 
+  const websiteNode = {
+    '@type': 'WebSite',
+    '@id': websiteId,
+    url: siteUrl,
+    name: author.site.businessName[lang],
+    inLanguage: ['ru', 'fi', 'en'],
+    publisher: { '@id': businessId },
+  };
+
   const webPageNode = {
     '@type': 'WebPage',
     '@id': `${pageUrl}#webpage`,
@@ -73,11 +83,11 @@ export async function buildPageSchema(params: {
     name: params.title,
     description: params.description,
     inLanguage: lang,
-    isPartOf: { '@id': businessId },
+    isPartOf: { '@id': websiteId },
     about: { '@id': personId },
   };
 
-  const graph: Record<string, unknown>[] = [personNode, businessNode, webPageNode];
+  const graph: Record<string, unknown>[] = [personNode, businessNode, websiteNode, webPageNode];
 
   if (params.extraNodes && params.extraNodes.length > 0) {
     graph.push(...params.extraNodes);
