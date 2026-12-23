@@ -6,79 +6,51 @@ import Card from '../../../components/ui/Card.astro';
 import Icon from '../../../components/ui/Icon.astro';
 import Button from '../../../components/ui/Button.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { CONTACTS } from '../../../data/contacts';
-import { PRICES, RATES } from '../../../data/prices';
+import { getAuthor, getFormattedPrices } from '../../../lib/globals';
+import { createServiceNode } from '../../../lib/schema';
 
-const pageTitle = 'Finnish-Russian-English Interpreting | Grigori Konopelko';
+const [author, prices] = await Promise.all([getAuthor(), getFormattedPrices()]);
+const enPrices = prices.en.translation;
+const rawRates = prices.raw.translation;
+
+const pageTitle = `Finnish-Russian-English Interpreting | ${author.person.shortName.en}`;
 const pageDescription =
   'Professional consecutive and simultaneous interpreting between Finnish, Russian, and English at a reasonable price. Notary interpreting in Saint Petersburg and remote interpreting online.';
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: 'Finnish-Russian-English Consecutive & Simultaneous Interpreting',
-  description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'Interpreting Rates',
-    itemListElement: [
-      {
-        '@type': 'Offer',
-        name: 'Consecutive Interpreting',
-        price: RATES.translation.interpretingPerHour,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.interpretingPerHour,
-          priceCurrency: 'RUB',
-          unitText: 'hour',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Simultaneous Interpreting',
-        price: RATES.translation.simultaneousPerHour,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.simultaneousPerHour,
-          priceCurrency: 'RUB',
-          unitText: 'hour',
-        },
-      },
-    ],
-  },
-  provider: {
-    '@type': 'ProfessionalService',
-    name: 'Grigori Konopelko — Finnish-Russian-English Translator & Interpreter',
-    telephone: CONTACTS.phone.display,
-    knowsLanguage: ['en', 'fi', 'ru'],
-    address: {
-      '@type': 'PostalAddress',
-      ...CONTACTS.address.schema,
-    },
-  },
-  areaServed: ['Saint Petersburg', 'Russia', 'Finland'],
-};
+const serviceNodes = await Promise.all([
+  createServiceNode({
+    name: 'Consecutive Interpreting (Finnish, Russian, English)',
+    description:
+      'Consecutive interpreting for business meetings, notary offices, courts, and government agencies in Saint Petersburg and online.',
+    path: '/translation/en/interpreting/',
+    serviceType: 'Consecutive Interpreting',
+    price: rawRates.interpretingPerHour,
+    idSuffix: 'en-consecutive-interpreting',
+    lang: 'en',
+  }),
+  createServiceNode({
+    name: 'Simultaneous Interpreting (Finnish, Russian, English)',
+    description: 'Simultaneous interpreting for conferences, seminars, and online webinars.',
+    path: '/translation/en/interpreting/',
+    serviceType: 'Simultaneous Interpreting',
+    price: rawRates.simultaneousPerHour,
+    idSuffix: 'en-simultaneous-interpreting',
+    lang: 'en',
+  }),
+]);
 ---
 
-<BaseLayout
-  lang="en"
-  title={pageTitle}
-  description={pageDescription}
-  structuredData={structuredData}
->
+<BaseLayout lang="en" title={pageTitle} description={pageDescription} schemaNodes={serviceNodes}>
   <Section>
     <h1>Finnish-Russian-English Consecutive & Simultaneous Interpreting</h1>
     <p class="text-center">
       Finnish – Russian – Finnish • English – Russian – English • Finnish – English – Finnish
     </p>
     <p class="text-center">
-      <strong
-        >Working personally and with a team of top Finnish and English interpreters directly without
-        intermediaries.</strong
-      >
+      <strong>
+        Working personally and with a team of top Finnish and English interpreters directly without
+        intermediaries.
+      </strong>
     </p>
 
     <FlexRow>
@@ -137,7 +109,7 @@ const structuredData = {
           The speaker pauses every 1 to 3 minutes so the interpreter can convey the message.
           Consecutive interpreting requires no additional technical equipment.
         </p>
-        <p><strong>from {PRICES.en.translation.interpretingPerHour} / hour</strong></p>
+        <p><strong>from {enPrices.interpretingPerHour} / hour</strong></p>
       </Card>
 
       <Card>
@@ -148,7 +120,7 @@ const structuredData = {
           and headsets (a team of two interpreters alternating every 20–30 minutes) or online via
           Zoom.
         </p>
-        <p><strong>from {PRICES.en.translation.simultaneousPerHour} / hour</strong></p>
+        <p><strong>from {enPrices.simultaneousPerHour} / hour</strong></p>
       </Card>
     </FlexRow>
   </Section>

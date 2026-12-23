@@ -1,191 +1,127 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Section from '../../../components/ui/Section.astro';
-import Card from '../../../components/ui/Card.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { CONTACTS } from '../../../data/contacts';
-import { PRICES, RATES, getEurNumber } from '../../../data/prices';
+import { getAuthor, getContacts, getFormattedPrices } from '../../../lib/globals';
+import { createServiceNode } from '../../../lib/schema';
 
-const prices = PRICES.fi.translation;
+const [author, contacts, prices] = await Promise.all([
+  getAuthor(),
+  getContacts(),
+  getFormattedPrices(),
+]);
 
-const eurInterpreting = getEurNumber(RATES.translation.interpretingPerHour);
-const eurSimultaneous = getEurNumber(RATES.translation.simultaneousPerHour);
-const eurWord = getEurNumber(RATES.translation.writtenPerWord, 2);
-const eurPage = getEurNumber(RATES.translation.writtenPerPage);
-const eurNotary = getEurNumber(RATES.translation.notaryCertification);
-const eurApostille = getEurNumber(RATES.translation.apostille);
+const fiPrices = prices.fi.translation;
+const rawRates = prices.raw.translation;
 
-const pageTitle = 'Käännösten ja tulkkauksen hinnasto | Grigori Konopelko';
-const pageDescription = `Venäjä–suomi–venäjä ja venäjä–englanti–venäjä käännösten (alk. ${prices.writtenPerWord} / sana) ja tulkkausten (alk. ${prices.interpretingPerHour} / tunti) hinnat suoraan ammattikääntäjältä ilman välikäsiä. Notaarin vahvistus ja apostille.`;
+const pageTitle = `Käännösten ja tulkkauksen hinnasto | ${author.person.shortName.fi}`;
+const pageDescription = `Venäjä–suomi–venäjä ja venäjä–englanti–venäjä käännösten (alk. ${fiPrices.writtenPerWord} / sana) ja tulkkausten (alk. ${fiPrices.interpretingPerHour} / tunti) hinnat suoraan ammattikääntäjältä ilman välikäsiä. Notaarin vahvistus ja apostille.`;
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: 'Käännösten ja tulkkauksen hinnasto (suomi, venäjä, englanti)',
-  description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'Käännös- ja tulkkauspalveluiden hinnasto',
-    itemListElement: [
-      {
-        '@type': 'Offer',
-        name: 'Konsekutiivitulkkaus',
-        price: eurInterpreting,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurInterpreting,
-          priceCurrency: 'EUR',
-          unitText: 'tunti',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Simultaanitulkkaus',
-        price: eurSimultaneous,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurSimultaneous,
-          priceCurrency: 'EUR',
-          unitText: 'tunti',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Kirjallinen käännös (sanahinta)',
-        price: eurWord,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurWord,
-          priceCurrency: 'EUR',
-          unitText: 'sana',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Kirjallinen käännös (sivuhinta)',
-        price: eurPage,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurPage,
-          priceCurrency: 'EUR',
-          unitText: 'sivu (1800 merkkiä)',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Notaarin vahvistama käännös',
-        price: eurNotary,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurNotary,
-          priceCurrency: 'EUR',
-          unitText: 'asiakirja',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Apostille-todistuksen hankinta',
-        price: eurApostille,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurApostille,
-          priceCurrency: 'EUR',
-          unitText: 'asiakirja',
-        },
-      },
-    ],
-  },
-  provider: {
-    '@type': 'ProfessionalService',
-    name: 'Grigori Konopelko — Venäjän kielen kääntäjä ja tulkki',
-    telephone: CONTACTS.phone.display,
-    knowsLanguage: ['fi', 'ru', 'en'],
-    address: {
-      '@type': 'PostalAddress',
-      ...CONTACTS.address.schema,
-    },
-  },
-  areaServed: ['Suomi', 'Venäjä', 'Pietari'],
-};
+const serviceNodes = await Promise.all([
+  createServiceNode({
+    name: 'Konsekutiivitulkkaus (suomi, venäjä, englanti)',
+    description: 'Konsekutiivitulkkaus Pietarissa ja etänä verkossa.',
+    path: '/translation/fi/price/',
+    serviceType: 'Konsekutiivitulkkaus',
+    price: rawRates.interpretingPerHour,
+    idSuffix: 'fi-price-interpreting',
+    lang: 'fi',
+  }),
+  createServiceNode({
+    name: 'Simultaanitulkkaus (suomi, venäjä, englanti)',
+    description: 'Simultaanitulkkaus konferensseissa, seminaareissa ja verkossa.',
+    path: '/translation/fi/price/',
+    serviceType: 'Simultaanitulkkaus',
+    price: rawRates.simultaneousPerHour,
+    idSuffix: 'fi-price-simultaneous',
+    lang: 'fi',
+  }),
+  createServiceNode({
+    name: 'Kirjallinen käännös (suomi, venäjä, englanti)',
+    description: 'Asiakirjojen ja erikoisalojen tekstien käännökset.',
+    path: '/translation/fi/price/',
+    serviceType: 'Kirjallinen käännös',
+    price: rawRates.writtenPerPage,
+    idSuffix: 'fi-price-written',
+    lang: 'fi',
+  }),
+  createServiceNode({
+    name: 'Notaarin vahvistama käännös',
+    description: 'Virallisesti vahvistettu käännös Venäjän viranomaisia varten.',
+    path: '/translation/fi/price/',
+    serviceType: 'Virallinen käännös',
+    price: rawRates.notarization,
+    idSuffix: 'fi-price-notarization',
+    lang: 'fi',
+  }),
+  createServiceNode({
+    name: 'Apostille-todistuksen hankinta Venäjällä',
+    description: 'Apostille-todistuksen hankinta ZAGS-rekisteristä tai oikeusministeriöstä.',
+    path: '/translation/fi/price/',
+    serviceType: 'Apostille-todistus',
+    price: rawRates.apostille,
+    idSuffix: 'fi-price-apostille',
+    lang: 'fi',
+  }),
+]);
 ---
 
-<BaseLayout
-  lang="fi"
-  title={pageTitle}
-  description={pageDescription}
-  structuredData={structuredData}
->
+<BaseLayout lang="fi" title={pageTitle} description={pageDescription} schemaNodes={serviceNodes}>
   <Section>
     <h1>Hinnasto ja hinnoitteluperusteet</h1>
     <p class="text-center">
       Laadukkaat venäjän, suomen ja englannin kielen käännökset ja tulkkaukset suoraan
       ammattikääntäjältä ilman käännöstoimistojen välikäsiä.
     </p>
-  </Section>
 
-  <Section background="light">
-    <Card variant="wide">
-      <h2>Perushinnasto</h2>
-      <ul class="price-list">
-        <li>
-          <strong>Konsekutiivitulkkaus:</strong>
-          alk. {prices.interpretingPerHour} / tunti
-        </li>
-        <li>
-          <strong>Simultaanitulkkaus:</strong>
-          alk. {prices.simultaneousPerHour} / tunti
-        </li>
-        <li>
-          <strong>Kirjallinen käännös:</strong>
-          alk. {prices.writtenPerWord} / sana (alk. {prices.writtenPerPage} / sivu, 1800 merkkiä)
-        </li>
-        <li>
-          <strong>Notaarin vahvistama käännös:</strong>
-          alk. {prices.notaryCertification} / asiakirja
-        </li>
-        <li>
-          <strong>Apostille-todistuksen hankinta Venäjällä (ZAGS / oikeusministeriö):</strong>
-          alk. {prices.apostille} / asiakirja
-        </li>
-      </ul>
-    </Card>
+    <h2>Perushinnasto</h2>
+    <ul class="price-list">
+      <li>
+        <strong>Konsekutiivitulkkaus:</strong>
+        alk. {fiPrices.interpretingPerHour} / tunti
+      </li>
+      <li>
+        <strong>Simultaanitulkkaus:</strong>
+        alk. {fiPrices.simultaneousPerHour} / tunti
+      </li>
+      <li>
+        <strong>Kirjallinen käännös:</strong>
+        alk. {fiPrices.writtenPerWord} / sana (alk. {fiPrices.writtenPerPage} / sivu, 1800 merkkiä)
+      </li>
+      <li>
+        <strong>Notaarin vahvistama käännös:</strong>
+        alk. {fiPrices.notarization} / asiakirja
+      </li>
+      <li>
+        <strong>Apostille-todistuksen hankinta Venäjällä (ZAGS / oikeusministeriö):</strong>
+        alk. {fiPrices.apostille} / asiakirja
+      </li>
+    </ul>
 
-    <Card variant="wide">
-      <h2>Tulkkauspalveluiden hinnoittelu</h2>
-      <p>
-        Tulkkauspalveluni hinta Pietarissa perustuu tuntihintaan (minimitilaus Pietarissa on <strong
-          >3 tuntia</strong
-        >). Pietarin ulkopuolella (esim. Helsingissä, Kotkassa, Lappeenrannassa, Kouvolassa,
-        Lahdessa, Turussa, Moskovassa tai Viipurissa) on aina päivähinnoittelu.
-      </p>
-      <p>
-        Palkkion suuruus pitkäaikaisista tulkkaustöistä sovitaan erikseen, ja hinta riippuu
-        tilanteen vaativuuden, matkan pituuden sekä aikataulusta. Tulkkaustapahtumaa edeltää
-        perusteellinen valmistautuminen, joten toimitattehan esitykset ja tausta-aineistot
-        etukäteen.
-      </p>
-    </Card>
+    <h2>Tulkkauspalveluiden hinnoittelu</h2>
+    <p>
+      Tulkkauspalveluni hinta Pietarissa perustuu tuntihintaan (minimitilaus Pietarissa on <strong
+        >3 tuntia</strong
+      >). Pietarin ulkopuolella (esim. Helsingissä, Kotkassa, Lappeenrannassa, Kouvolassa, Lahdessa,
+      Turussa, Moskovassa tai Viipurissa) on aina päivähinnoittelu.
+    </p>
+    <p>
+      Palkkion suuruus pitkäaikaisista tulkkaustöistä sovitaan erikseen, ja hinta riippuu tilanteen
+      vaativuuden, matkan pituuden sekä aikataulusta. Tulkkaustapahtumaa edeltää perusteellinen
+      valmistautuminen, joten toimitattehan esitykset ja tausta-aineistot etukäteen.
+    </p>
 
-    <Card variant="wide">
-      <h2>Kirjallisten käännösten hinnoittelu</h2>
-      <p>
-        Käännöspalveluni hinta määritellään toimeksiannon vaativuuden, erikoisalan, kiireellisyyden
-        ja laajuuden perusteella. Säännöllisten toimeksiantojen kohdalla neuvottelemme edullisemman
-        sopimushinnan.
-      </p>
-      <p>
-        Saat selville tarkan hinnan ja toimitusajan lähettämällä tiedoston, skannauksen tai kuvan
-        sähköpostitse <a href={CONTACTS.email.href}><strong>{CONTACTS.email.display}</strong></a>,
-        Telegramissa tai WhatsAppissa.
-      </p>
-    </Card>
+    <h2>Kirjallisten käännösten hinnoittelu</h2>
+    <p>
+      Käännöspalveluni hinta määritellään toimeksiannon vaativuuden, erikoisalan, kiireellisyyden ja
+      laajuuden perusteella. Säännöllisten toimeksiantojen kohdalla neuvottelemme edullisemman
+      sopimushinnan.
+    </p>
+    <p>
+      Saat selville tarkan hinnan ja toimitusajan lähettämällä tiedoston, skannauksen tai kuvan
+      sähköpostitse <a href={contacts.email.href}><strong>{contacts.email.display}</strong></a>,
+      Telegramissa tai WhatsAppissa.
+    </p>
   </Section>
 
   <CTASection />

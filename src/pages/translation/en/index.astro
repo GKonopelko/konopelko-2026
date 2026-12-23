@@ -7,36 +7,53 @@ import Icon from '../../../components/ui/Icon.astro';
 import Button from '../../../components/ui/Button.astro';
 import FaqPreview from '../../../components/faq/FaqPreview.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { PRICES } from '../../../data/prices';
+import { getAuthor, getFormattedPrices } from '../../../lib/globals';
+import { createServiceNode } from '../../../lib/schema';
+import { getFaqForPlacement } from '../../../lib/faq';
 
-const pageTitle =
-  'Finnish-Russian-English Translator & Interpreter in Saint Petersburg | Grigori Konopelko';
-const pageDescription = `Professional written translations and oral interpreting between Finnish, Russian, and English directly from an experienced translator. Written translation from ${PRICES.en.translation.writtenPerWord}/ word, interpreting from ${PRICES.en.translation.interpretingPerHour}/ hour.`;
+const [author, prices, translationFaqEn] = await Promise.all([
+  getAuthor(),
+  getFormattedPrices(),
+  getFaqForPlacement('/translation/en/', 'en'),
+]);
 
-const translationQuestionsEn = [
-  {
-    question: 'How is the cost of written translation calculated?',
-    answer:
-      '<p>The price depends on the volume (number of words or standard 1,800-character pages) and complexity of the text, with basic proofreading and formatting included. You can view the current rates on the <a href="/translation/en/price/">Pricing page</a> or send me your document for an exact quote.</p>',
-  },
-  {
-    question: 'Do you provide notarized translations?',
-    answer:
-      '<p>Yes, I provide officially notarized translations of personal and corporate documents. Standard turnaround time is usually 1 business day.</p>',
-  },
-  {
-    question: 'In what formats do you accept and deliver files?',
-    answer:
-      '<p>I accept editable formats (doc, docx, rtf) as well as scans and photos of documents. Completed translations are delivered via email (including digitally certified PDFs) or handed over in person in Saint Petersburg.</p>',
-  },
-];
+const enPrices = prices.en.translation;
+const rawRates = prices.raw.translation;
+const years = author.person.experienceYears;
+
+const pageTitle = `Finnish-Russian-English Translator & Interpreter in Saint Petersburg | ${author.person.shortName.en}`;
+const pageDescription = `Professional written translations and oral interpreting between Finnish, Russian, and English directly from an experienced translator. Written translation from ${enPrices.writtenPerWord} / word, interpreting from ${enPrices.interpretingPerHour} / hour.`;
+
+const serviceNodes = await Promise.all([
+  createServiceNode({
+    name: 'Written Translation (Finnish, Russian, English)',
+    description: 'Official documents, personal certificates, general and specialized texts.',
+    path: '/translation/en/written/',
+    serviceType: 'Written Translation',
+    price: rawRates.writtenPerWord,
+    idSuffix: 'en-written',
+    lang: 'en',
+  }),
+  createServiceNode({
+    name: 'Consecutive & Simultaneous Interpreting',
+    description: 'Consecutive and simultaneous interpreting in Saint Petersburg and online.',
+    path: '/translation/en/interpreting/',
+    serviceType: 'Interpreting',
+    price: rawRates.interpretingPerHour,
+    idSuffix: 'en-interpreting',
+    lang: 'en',
+  }),
+]);
+
+const previewQuestions = translationFaqEn.slice(0, 3);
 ---
 
 <BaseLayout
   lang="en"
   title={pageTitle}
   description={pageDescription}
-  faqData={translationQuestionsEn}
+  faqData={previewQuestions}
+  schemaNodes={serviceNodes}
 >
   <Section>
     <h1>Finnish-Russian-English Translator & Interpreter in Saint Petersburg</h1>
@@ -52,7 +69,7 @@ const translationQuestionsEn = [
         <Icon name="bookOpen" />
         <h3>Written Translation</h3>
         <p>Official documents, personal certificates, general and specialized texts</p>
-        <p><strong>from {PRICES.en.translation.writtenPerWord} / word</strong></p>
+        <p><strong>from {enPrices.writtenPerWord} / word</strong></p>
         <a href="/translation/en/written/">Learn more →</a>
       </Card>
 
@@ -60,7 +77,7 @@ const translationQuestionsEn = [
         <Icon name="users" />
         <h3>Interpreting</h3>
         <p>Consecutive and simultaneous interpreting in Saint Petersburg and online</p>
-        <p><strong>from {PRICES.en.translation.interpretingPerHour} / hour</strong></p>
+        <p><strong>from {enPrices.interpretingPerHour} / hour</strong></p>
         <a href="/translation/en/interpreting/">Learn more →</a>
       </Card>
     </FlexRow>
@@ -76,7 +93,7 @@ const translationQuestionsEn = [
   </Section>
 
   <Section background="light">
-    <h2>Over 20 Years of Experience & Comprehensive Linguistic Services</h2>
+    <h2>Over {years} Years of Experience & Comprehensive Linguistic Services</h2>
     <p>
       I am a professional translator and interpreter with a deep understanding of Russian and
       Finnish languages and business culture. I assist individuals, companies, and organizations in
@@ -89,9 +106,13 @@ const translationQuestionsEn = [
     </p>
   </Section>
 
-  <Section>
-    <FaqPreview title="Frequently Asked Questions" questions={translationQuestionsEn} />
-  </Section>
+  {
+    previewQuestions.length > 0 && (
+      <Section>
+        <FaqPreview title="Frequently Asked Questions" questions={previewQuestions} />
+      </Section>
+    )
+  }
 
   <CTASection />
 </BaseLayout>

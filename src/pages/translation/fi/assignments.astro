@@ -4,69 +4,26 @@ import Section from '../../../components/ui/Section.astro';
 import FlexRow from '../../../components/ui/FlexRow.astro';
 import Card from '../../../components/ui/Card.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { createServiceSchema } from '../../../data/schema';
 import FaqPreview from '../../../components/faq/FaqPreview.astro';
+import { getAuthor } from '../../../lib/globals';
+import { createServiceNode } from '../../../lib/schema';
+import { getFaqForPlacement } from '../../../lib/faq';
 
-const pageTitle =
-  'Toimeksiannot ja asiakirjojen hankinta Pietarissa ja Venäjällä | Grigori Konopelko';
+const [author, faqItems] = await Promise.all([
+  getAuthor(),
+  getFaqForPlacement('/translation/fi/assignments/', 'fi'),
+]);
+
+const pageTitle = `Toimeksiannot ja asiakirjojen hankinta Pietarissa ja Venäjällä | ${author.person.shortName.fi}`;
 const pageDescription =
   'Luotettava paikallinen tuki Pietarissa ja Venäjällä ilman matkustamista: asiakirjojen ja todistusten hankinta, arkistohaut, sukulaisten etsintä (yhteistyökokemus Pelastakaa Lapset ry:n kanssa), valtakirja-asiointi sekä käännökset ja apostille.';
 
-const assignmentExamples = [
-  {
-    title: 'Asiakirjojen ja todistusten hankinta Pietarissa',
-    description:
-      'apu virallisten todistusten, ZAGS-rekisteriotteiden (syntymä-, vihki- ja avioerotodistukset), esteettömyystodistusten, rikosrekisteriotteiden sekä opiskelu- ja työtodistusten hankinnassa Pietarissa ja Leningradin alueella — tarvittaessa suoraan käännettyinä ja apostille-leimalla varustettuina.',
-  },
-  {
-    title: 'Edustaminen valtakirjalla ja asiakirjojen toimitus',
-    description:
-      'asiakirjojen jättäminen ja noutaminen virastoissa (ZAGS, MFC, oikeusministeriö), notaarilla ja yrityksissä notaarin vahvistamalla valtakirjalla ilman henkilökohtaista käyntiä Venäjällä sekä alkuperäisten asiakirjojen toimituksen järjestäminen Suomeen.',
-  },
-  {
-    title: 'Arkistohaut ja sukulaisuussuhteiden selvittäminen',
-    description:
-      'tiedustelujen laatiminen ja asiakirjojen etsintä Pietarin ja Leningradin alueen valtion- ja paikallisarkistoista (esim. sukututkimusta tai sukulaisuuden vahvistamista varten).',
-  },
-  {
-    title: 'Henkilö- ja yhteystietohaut',
-    description:
-      'sukulaisten, biologisten läheisten ja kadonneiden yhteystietojen etsintä Venäjällä avoimista lähteistä, sosiaalisesta mediasta, hakemistoista ja arkistoista ehdottoman luottamuksellisesti.',
-  },
-  {
-    title: 'Virallisten kirjeiden ja hakemusten laatiminen',
-    description:
-      'virallisten kirjeiden, hakemusten, tiedustelujen ja liikekirjeenvaihdon laatiminen sujuvalla venäjän tai suomen kielellä molempien maiden viranomaiskäytäntöjen mukaisesti.',
-  },
-  {
-    title: 'Puhelut ja neuvottelut Venäjällä',
-    description:
-      'puhelinsoitot venäläisiin virastoihin, arkistoihin, notaaritoimistoihin, isännöitsijöille tai yhteistyökumppaneille toimeksiantajan puolesta etukäteen sovitun kysymyslistan mukaisesti.',
-  },
-];
-
-const faqItems = [
-  {
-    question: 'Miten valtakirja laaditaan, jos asun Suomessa?',
-    answer:
-      '<p>Valtakirjan voi vahvistaa Suomessa julkisella notaarilla (ja hakea siihen DVV:n apostille-todistuksen) tai Venäjän suurlähetystön konsuliosastolla Helsingissä. Ennen notaarikäyntiä lähetän tarkan valtakirjaluonnoksen toimeksiantoasi varten.</p>',
-  },
-  {
-    question: 'Miten valmiit asiakirjat toimitetaan Pietarista Suomeen?',
-    answer:
-      '<p>Skannatut asiakirjat ja kääntäjän leimalla varustetut sähköiset käännökset lähetetään sähköpostitse heti niiden valmistuttua. Paperiset alkuperäiskappaleet voidaan luovuttaa edustajallesi Pietarissa tai lähettää kuriiripalvelulla.</p>',
-  },
-  {
-    question: 'Miten toimeksiannon hinta määräytyy?',
-    answer:
-      '<p>Hinta riippuu tehtävän vaativuudesta, virasto- tai arkistokäyntien määrästä, viranomaismaksuista sekä mahdollisista käännös- ja notaarikuluista. Ilmoitan tarkan hinnan ja maksutavan (euroina tai ruplina) aina etukäteen ennen työn aloittamista.</p>',
-  },
-];
-
-const serviceSchema = createServiceSchema({
+const serviceNode = await createServiceNode({
   name: 'Toimeksiannot ja asiakirjojen hankinta Pietarissa ja Venäjällä',
   description: pageDescription,
   path: '/translation/fi/assignments/',
+  serviceType: 'Asiakirjojen hankinta ja edustaminen',
+  idSuffix: 'fi-assignments',
   lang: 'fi',
 });
 ---
@@ -75,7 +32,7 @@ const serviceSchema = createServiceSchema({
   lang="fi"
   title={pageTitle}
   description={pageDescription}
-  structuredData={serviceSchema}
+  schemaNodes={[serviceNode]}
   faqData={faqItems}
 >
   <Section>
@@ -90,13 +47,38 @@ const serviceSchema = createServiceSchema({
   <Section background="light">
     <h2>Esimerkkejä tarjottavista toimeksiannoista</h2>
     <ul>
-      {
-        assignmentExamples.map((item) => (
-          <li>
-            <strong>{item.title}:</strong> {item.description}
-          </li>
-        ))
-      }
+      <li>
+        <strong>Asiakirjojen ja todistusten hankinta Pietarissa:</strong> apu virallisten todistusten,
+        ZAGS-rekisteriotteiden (syntymä-, vihki- ja avioerotodistukset), esteettömyystodistusten, rikosrekisteriotteiden
+        sekä opiskelu- ja työtodistusten hankinnassa Pietarissa ja Leningradin alueella — tarvittaessa
+        suoraan käännettyinä ja apostille-leimalla varustettuina.
+      </li>
+      <li>
+        <strong>Edustaminen valtakirjalla ja asiakirjojen toimitus:</strong> asiakirjojen jättäminen ja
+        noutaminen virastoissa (ZAGS, MFC, oikeusministeriö), notaarilla ja yrityksissä notaarin vahvistamalla
+        valtakirjalla ilman henkilökohtaista käyntiä Venäjällä sekä alkuperäisten asiakirjojen toimituksen
+        järjestäminen Suomeen.
+      </li>
+      <li>
+        <strong>Arkistohaut ja sukulaisuussuhteiden selvittäminen:</strong> tiedustelujen laatiminen ja
+        asiakirjojen etsintä Pietarin ja Leningradin alueen valtion- ja paikallisarkistoista (esim. sukututkimusta
+        tai sukulaisuuden vahvistamista varten).
+      </li>
+      <li>
+        <strong>Henkilö- ja yhteystietohaut:</strong> sukulaisten, biologisten läheisten ja kadonneiden
+        yhteystietojen etsintä Venäjällä avoimista lähteistä, sosiaalisesta mediasta, hakemistoista ja
+        arkistoista ehdottoman luottamuksellisesti.
+      </li>
+      <li>
+        <strong>Virallisten kirjeiden ja hakemusten laatiminen:</strong> virallisten kirjeiden, hakemusten,
+        tiedustelujen ja liikekirjeenvaihdon laatiminen sujuvalla venäjän tai suomen kielellä molempien
+        maiden viranomaiskäytäntöjen mukaisesti.
+      </li>
+      <li>
+        <strong>Puhelut ja neuvottelut Venäjällä:</strong> puhelinsoitot venäläisiin virastoihin, arkistoihin,
+        notaaritoimistoihin, isännöitsijöille tai yhteistyökumppaneille toimeksiantajan puolesta etukäteen
+        sovitun kysymyslistan mukaisesti.
+      </li>
     </ul>
   </Section>
 
@@ -142,9 +124,13 @@ const serviceSchema = createServiceSchema({
     </FlexRow>
   </Section>
 
-  <Section>
-    <FaqPreview title="Usein kysyttyä toimeksiannoista" questions={faqItems} />
-  </Section>
+  {
+    faqItems.length > 0 && (
+      <Section>
+        <FaqPreview title="Usein kysyttyä toimeksiannoista" questions={faqItems} />
+      </Section>
+    )
+  }
 
   <CTASection />
 </BaseLayout>

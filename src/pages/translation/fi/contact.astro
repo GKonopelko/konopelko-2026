@@ -4,78 +4,37 @@ import Section from '../../../components/ui/Section.astro';
 import Card from '../../../components/ui/Card.astro';
 import FaqPreview from '../../../components/faq/FaqPreview.astro';
 import ContactCards from '../../../components/sections/ContactCards.astro';
-import { CONTACTS } from '../../../data/contacts';
-import { PRICES } from '../../../data/prices';
+import { getAuthor } from '../../../lib/globals';
+import { getFaqForPlacement } from '../../../lib/faq';
 
-const prices = PRICES.fi.translation;
+const [author, contactQuestionsFi] = await Promise.all([
+  getAuthor(),
+  getFaqForPlacement('/translation/fi/contact/', 'fi'),
+]);
 
-const pageTitle = 'Yhteystiedot ja käännöstilaus | Kääntäjä Grigori Konopelko';
+const pageTitle = `Yhteystiedot ja käännöstilaus | Kääntäjä ${author.person.shortName.fi}`;
 const pageDescription =
   'Tilaa venäjän ja suomen kielen tulkkaus tai kirjallinen käännös suoraan ammattikääntäjältä. Lähetä asiakirja hinta-arviota varten sähköpostitse, Telegramissa tai WhatsAppissa.';
 
-const structuredData = {
-  '@context': 'https://schema.org',
+const pageUrl = new URL(Astro.url.pathname, author.site.url).href;
+const contactPageNode = {
   '@type': 'ContactPage',
+  '@id': `${pageUrl}#contactpage`,
   name: 'Venäjän kielen kääntäjän ja tulkin yhteystiedot',
   description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  mainEntity: {
-    '@type': 'ProfessionalService',
-    name: 'Venäjän kielen kääntäjä ja tulkki — Grigori Konopelko',
-    url: 'https://konopelko.com/translation/',
-    telephone: CONTACTS.phone.display,
-    email: CONTACTS.email.display,
-    priceRange: '€€',
-    address: {
-      '@type': 'PostalAddress',
-      ...CONTACTS.address.schema,
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      ...CONTACTS.address.geo,
-    },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        ...CONTACTS.phone.schema,
-      },
-    ],
-    areaServed: ['FI', 'RU'],
-    knowsLanguage: ['Finnish', 'Russian', 'English'],
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: CONTACTS.phone.display,
-      email: CONTACTS.email.display,
-      contactType: 'customer service',
-      availableLanguage: ['Finnish', 'Russian', 'English'],
-    },
-  },
+  url: pageUrl,
+  mainEntity: { '@id': `${author.site.url}/#business` },
 };
 
-const contactQuestionsFi = [
-  {
-    question: 'Miten tilaan kirjallisen käännöksen ja saan tarkan hinta-arvion?',
-    answer: `Lähetä tiedosto, skannaus tai valokuva asiakirjasta sähköpostitse tai pikaviestimellä. Arvioin tarkan hinnan (alk. ${prices.writtenPerWord} / sana) ja toimitusajan. Hyväksynnän ja maksun jälkeen saat valmiin käännöksen sovitussa aikataulussa.`,
-  },
-  {
-    question: 'Kuinka nopeasti asiakirjojen käännös valmistuu?',
-    answer:
-      'Tavanomaiset henkilökohtaiset asiakirjat (todistukset, otteet, tutkintotodistukset) käännetään yleensä 1 työpäivässä, joskus jo saman päivän aikana. Notaarin vahvistus vie 1 työpäivän.',
-  },
-  {
-    question: 'Mitä maksutapoja on käytettävissä?',
-    answer:
-      'Maksu onnistuu tilisiirtona tai pikamaksuna. Uusien asiakkaiden kanssa työ aloitetaan ennakkomaksun perusteella.',
-  },
-];
+const previewQuestions = contactQuestionsFi.slice(0, 3);
 ---
 
 <BaseLayout
   lang="fi"
   title={pageTitle}
   description={pageDescription}
-  faqData={contactQuestionsFi}
-  structuredData={structuredData}
+  faqData={previewQuestions}
+  schemaNodes={[contactPageNode]}
 >
   <Section>
     <h1>Yhteystiedot ja käännöstilaus</h1>
@@ -98,12 +57,11 @@ const contactQuestionsFi = [
     </Card>
   </Section>
 
-  <Section background="light">
-    <FaqPreview
-      title="Usein kysyttyä ennen tilausta"
-      questions={contactQuestionsFi}
-      showMoreLink="/translation/fi/faq/"
-      limit={3}
-    />
-  </Section>
+  {
+    previewQuestions.length > 0 && (
+      <Section background="light">
+        <FaqPreview title="Usein kysyttyä ennen tilausta" questions={previewQuestions} />
+      </Section>
+    )
+  }
 </BaseLayout>

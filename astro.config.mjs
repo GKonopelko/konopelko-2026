@@ -47,8 +47,8 @@ export default defineConfig({
     '/questions-ru.html': '/translation/faq/',
     '/questions-ru': '/translation/faq/',
 
-    '/notes-ru.html': '/articles/?cat=translation',
-    '/notes-ru': '/articles/?cat=translation',
+    '/notes-ru.html': '/articles/translation/',
+    '/notes-ru': '/articles/translation/',
 
     '/map-ru.html': '/translation/',
     '/map-ru': '/translation/',

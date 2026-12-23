@@ -1,191 +1,128 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Section from '../../../components/ui/Section.astro';
-import Card from '../../../components/ui/Card.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { CONTACTS } from '../../../data/contacts';
-import { PRICES, RATES, getEurNumber } from '../../../data/prices';
+import { getAuthor, getContacts, getFormattedPrices } from '../../../lib/globals';
+import { createServiceNode } from '../../../lib/schema';
 
-const prices = PRICES.en.translation;
+const [author, contacts, prices] = await Promise.all([
+  getAuthor(),
+  getContacts(),
+  getFormattedPrices(),
+]);
 
-const eurInterpreting = getEurNumber(RATES.translation.interpretingPerHour);
-const eurSimultaneous = getEurNumber(RATES.translation.simultaneousPerHour);
-const eurWord = getEurNumber(RATES.translation.writtenPerWord, 2);
-const eurPage = getEurNumber(RATES.translation.writtenPerPage);
-const eurNotary = getEurNumber(RATES.translation.notaryCertification);
-const eurApostille = getEurNumber(RATES.translation.apostille);
+const enPrices = prices.en.translation;
+const rawRates = prices.raw.translation;
 
-const pageTitle = 'Translation & Interpreting Pricing | Grigori Konopelko';
-const pageDescription = `Rates for Finnish, Russian, and English written translation (from ${prices.writtenPerWord} / word), interpreting (from ${prices.interpretingPerHour} / hour), notarization, and apostille services.`;
+const pageTitle = `Translation & Interpreting Pricing | ${author.person.shortName.en}`;
+const pageDescription = `Rates for Finnish, Russian, and English written translation (from ${enPrices.writtenPerWord} / word), interpreting (from ${enPrices.interpretingPerHour} / hour), notarization, and apostille services.`;
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: 'Translation & Interpreting Pricing (Finnish, Russian, English)',
-  description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'Translation & Interpreting Rates',
-    itemListElement: [
-      {
-        '@type': 'Offer',
-        name: 'Consecutive interpreting',
-        price: eurInterpreting,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurInterpreting,
-          priceCurrency: 'EUR',
-          unitText: 'hour',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Simultaneous interpreting',
-        price: eurSimultaneous,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurSimultaneous,
-          priceCurrency: 'EUR',
-          unitText: 'hour',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Written translation (per word)',
-        price: eurWord,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurWord,
-          priceCurrency: 'EUR',
-          unitText: 'word',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Written translation (per page)',
-        price: eurPage,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurPage,
-          priceCurrency: 'EUR',
-          unitText: 'page (1,800 characters)',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Notarization of translation',
-        price: eurNotary,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurNotary,
-          priceCurrency: 'EUR',
-          unitText: 'document',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Apostille affixing',
-        price: eurApostille,
-        priceCurrency: 'EUR',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: eurApostille,
-          priceCurrency: 'EUR',
-          unitText: 'document',
-        },
-      },
-    ],
-  },
-  provider: {
-    '@type': 'ProfessionalService',
-    name: 'Grigori Konopelko — Finnish-Russian-English Translator & Interpreter',
-    telephone: CONTACTS.phone.display,
-    knowsLanguage: ['en', 'fi', 'ru'],
-    address: {
-      '@type': 'PostalAddress',
-      ...CONTACTS.address.schema,
-    },
-  },
-  areaServed: ['Saint Petersburg', 'Russia', 'Finland'],
-};
+const serviceNodes = await Promise.all([
+  createServiceNode({
+    name: 'Consecutive Interpreting (Finnish, Russian, English)',
+    description: 'Consecutive interpreting in Saint Petersburg and online.',
+    path: '/translation/en/price/',
+    serviceType: 'Consecutive Interpreting',
+    price: rawRates.interpretingPerHour,
+    idSuffix: 'en-price-interpreting',
+    lang: 'en',
+  }),
+  createServiceNode({
+    name: 'Simultaneous Interpreting (Finnish, Russian, English)',
+    description: 'Simultaneous interpreting for conferences, seminars, and online events.',
+    path: '/translation/en/price/',
+    serviceType: 'Simultaneous Interpreting',
+    price: rawRates.simultaneousPerHour,
+    idSuffix: 'en-price-simultaneous',
+    lang: 'en',
+  }),
+  createServiceNode({
+    name: 'Written Translation (Finnish, Russian, English)',
+    description: 'Written translation of official documents and specialized texts.',
+    path: '/translation/en/price/',
+    serviceType: 'Written Translation',
+    price: rawRates.writtenPerPage,
+    idSuffix: 'en-price-written',
+    lang: 'en',
+  }),
+  createServiceNode({
+    name: 'Notarization of Translation',
+    description: 'Official notarization of translated documents in Saint Petersburg.',
+    path: '/translation/en/price/',
+    serviceType: 'Notarized Translation',
+    price: rawRates.notarization,
+    idSuffix: 'en-price-notarization',
+    lang: 'en',
+  }),
+  createServiceNode({
+    name: 'Apostille Affixing',
+    description: 'Apostille affixing at the Civil Registry Office or Ministry of Justice.',
+    path: '/translation/en/price/',
+    serviceType: 'Apostille Service',
+    price: rawRates.apostille,
+    idSuffix: 'en-price-apostille',
+    lang: 'en',
+  }),
+]);
 ---
 
-<BaseLayout
-  lang="en"
-  title={pageTitle}
-  description={pageDescription}
-  structuredData={structuredData}
->
+<BaseLayout lang="en" title={pageTitle} description={pageDescription} schemaNodes={serviceNodes}>
   <Section>
     <h1>Cost of Services</h1>
     <p class="text-center">
       Direct Finnish, Russian, and English translation and interpreting services without
       intermediaries.
     </p>
-  </Section>
 
-  <Section background="light">
-    <Card variant="wide">
-      <h2>Base Rates</h2>
-      <ul class="price-list">
-        <li>
-          <strong>Consecutive interpreting:</strong>
-          from {prices.interpretingPerHour} / hour
-        </li>
-        <li>
-          <strong>Simultaneous interpreting:</strong>
-          from {prices.simultaneousPerHour} / hour
-        </li>
-        <li>
-          <strong>Written translation:</strong>
-          from {prices.writtenPerWord} / word (from {prices.writtenPerPage} / page of 1,800 characters)
-        </li>
-        <li>
-          <strong>Notarization of translation:</strong>
-          from {prices.notaryCertification} / document
-        </li>
-        <li>
-          <strong>Apostille affixing (Civil Registry Office / Ministry of Justice):</strong>
-          from {prices.apostille} / document
-        </li>
-      </ul>
-    </Card>
+    <h2>Base Rates</h2>
+    <ul class="price-list">
+      <li>
+        <strong>Consecutive interpreting:</strong>
+        from {enPrices.interpretingPerHour} / hour
+      </li>
+      <li>
+        <strong>Simultaneous interpreting:</strong>
+        from {enPrices.simultaneousPerHour} / hour
+      </li>
+      <li>
+        <strong>Written translation:</strong>
+        from {enPrices.writtenPerWord} / word (from {enPrices.writtenPerPage} / page of 1,800 characters)
+      </li>
+      <li>
+        <strong>Notarization of translation:</strong>
+        from {enPrices.notarization} / document
+      </li>
+      <li>
+        <strong>Apostille affixing (Civil Registry Office / Ministry of Justice):</strong>
+        from {enPrices.apostille} / document
+      </li>
+    </ul>
 
-    <Card variant="wide">
-      <h2>How Interpreting Is Priced</h2>
-      <p>
-        Interpreting is priced by the hour. In Saint Petersburg, the minimum engagement is <strong
-          >3 hours</strong
-        >. The final rate depends on the format of the event (business talks, court hearings,
-        seminars, conferences), travel time to the venue, and preparation requirements.
-      </p>
-      <p>
-        Interpreting at specialized events requires careful preparation, including reviewing the
-        topics, presentations, and terminology in advance—please share reference materials ahead of
-        time. Long-term projects and multi-day business trips are priced per day by individual
-        agreement.
-      </p>
-    </Card>
+    <h2>How Interpreting Is Priced</h2>
+    <p>
+      Interpreting is priced by the hour. In Saint Petersburg, the minimum engagement is <strong
+        >3 hours</strong
+      >. The final rate depends on the format of the event (business talks, court hearings,
+      seminars, conferences), travel time to the venue, and preparation requirements.
+    </p>
+    <p>
+      Interpreting at specialized events requires careful preparation, including reviewing the
+      topics, presentations, and terminology in advance—please share reference materials ahead of
+      time. Long-term projects and multi-day business trips are priced per day by individual
+      agreement.
+    </p>
 
-    <Card variant="wide">
-      <h2>How Written Translation Is Priced</h2>
-      <p>
-        The cost of written translation depends on the volume, subject complexity, and formatting
-        requirements of the text. Specialized legal, technical, or medical translations require
-        thorough terminology research and proofreading.
-      </p>
-      <p>
-        To get an exact quote and turnaround estimate, please send your file, scan, or photo via
-        email to <a href={CONTACTS.email.href}><strong>{CONTACTS.email.display}</strong></a>,
-        Telegram, or WhatsApp.
-      </p>
-    </Card>
+    <h2>How Written Translation Is Priced</h2>
+    <p>
+      The cost of written translation depends on the volume, subject complexity, and formatting
+      requirements of the text. Specialized legal, technical, or medical translations require
+      thorough terminology research and proofreading.
+    </p>
+    <p>
+      To get an exact quote and turnaround estimate, please send your file, scan, or photo via email
+      to <a href={contacts.email.href}><strong>{contacts.email.display}</strong></a>, Telegram, or
+      WhatsApp.
+    </p>
   </Section>
 
   <CTASection />

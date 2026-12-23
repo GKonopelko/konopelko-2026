@@ -3,7 +3,7 @@ import Section from '../ui/Section.astro';
 import FlexRow from '../ui/FlexRow.astro';
 import Card from '../ui/Card.astro';
 import Icon from '../ui/Icon.astro';
-import { TUTOR_PLANS } from '../../data/prices';
+import { getFormattedPrices } from '../../lib/globals';
 
 export interface Props {
   title?: string;
@@ -12,7 +12,8 @@ export interface Props {
 
 const { title = 'Форматы и стоимость обучения', background = 'light' } = Astro.props;
 
-const activePlans = TUTOR_PLANS.filter((plan) => plan.isActive);
+const prices = await getFormattedPrices();
+const activePlans = prices.ru.tutor.filter((plan) => plan.active);
 const singlePlans = activePlans.filter((plan) => plan.group === 'single');
 const packagePlans = activePlans.filter((plan) => plan.group === 'package');
 ---

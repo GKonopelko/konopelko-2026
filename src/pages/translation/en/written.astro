@@ -6,74 +6,38 @@ import Card from '../../../components/ui/Card.astro';
 import Icon from '../../../components/ui/Icon.astro';
 import Button from '../../../components/ui/Button.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { CONTACTS } from '../../../data/contacts';
-import { PRICES, RATES } from '../../../data/prices';
+import { getAuthor, getFormattedPrices } from '../../../lib/globals';
+import { createServiceNode } from '../../../lib/schema';
 
-const prices = PRICES.en.translation;
+const [author, prices] = await Promise.all([getAuthor(), getFormattedPrices()]);
+const enPrices = prices.en.translation;
+const rawRates = prices.raw.translation;
 
-const pageTitle = 'Written Translation: Finnish, Russian, English | Grigori Konopelko';
-const pageDescription = `Professional written translations from English and Finnish into Russian, and from Russian into Finnish and English (from ${prices.writtenPerWord} / word). Notarized translations and translator seal certification.`;
+const pageTitle = `Written Translation: Finnish, Russian, English | ${author.person.shortName.en}`;
+const pageDescription = `Professional written translations from English and Finnish into Russian, and from Russian into Finnish and English (from ${enPrices.writtenPerWord} / word). Notarized translations and translator seal certification.`;
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: 'Written Translation: Finnish, Russian, English',
-  description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'Written Translation Rates',
-    itemListElement: [
-      {
-        '@type': 'Offer',
-        name: 'Standard personal document translation',
-        price: RATES.translation.standardDoc,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.standardDoc,
-          priceCurrency: 'RUB',
-          unitText: 'document',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Written translation (per word)',
-        price: RATES.translation.writtenPerWord,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerWord,
-          priceCurrency: 'RUB',
-          unitText: 'word',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Written translation (per page)',
-        price: RATES.translation.writtenPerPage,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerPage,
-          priceCurrency: 'RUB',
-          unitText: 'page (1,800 characters)',
-        },
-      },
-    ],
-  },
-  provider: {
-    '@type': 'ProfessionalService',
-    name: 'Grigori Konopelko — Finnish-Russian-English Translator & Interpreter',
-    telephone: CONTACTS.phone.display,
-    knowsLanguage: ['en', 'fi', 'ru'],
-    address: {
-      '@type': 'PostalAddress',
-      ...CONTACTS.address.schema,
-    },
-  },
-  areaServed: ['Saint Petersburg', 'Russia', 'Finland'],
-};
+const serviceNodes = await Promise.all([
+  createServiceNode({
+    name: 'Standard Personal Document Translation',
+    description:
+      'Written translation of birth and marriage certificates, school certificates, diplomas, and personal documents.',
+    path: '/translation/en/written/',
+    serviceType: 'Written Translation',
+    price: rawRates.standardDoc,
+    idSuffix: 'en-written-standard-doc',
+    lang: 'en',
+  }),
+  createServiceNode({
+    name: 'Written Translation of Specialized Texts (Finnish, Russian, English)',
+    description:
+      'Written translation of contracts, technical documentation, legal correspondence, and websites.',
+    path: '/translation/en/written/',
+    serviceType: 'Written Translation',
+    price: rawRates.writtenPerPage,
+    idSuffix: 'en-written-text',
+    lang: 'en',
+  }),
+]);
 
 const translationAreasEn = [
   {
@@ -119,12 +83,7 @@ const translationAreasEn = [
 ];
 ---
 
-<BaseLayout
-  lang="en"
-  title={pageTitle}
-  description={pageDescription}
-  structuredData={structuredData}
->
+<BaseLayout lang="en" title={pageTitle} description={pageDescription} schemaNodes={serviceNodes}>
   <Section>
     <h1>Written Translation: Finnish, Russian, English</h1>
     <p class="text-center">

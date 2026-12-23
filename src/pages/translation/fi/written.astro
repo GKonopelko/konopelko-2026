@@ -6,74 +6,38 @@ import Card from '../../../components/ui/Card.astro';
 import Icon from '../../../components/ui/Icon.astro';
 import Button from '../../../components/ui/Button.astro';
 import CTASection from '../../../components/sections/CTASection.astro';
-import { CONTACTS } from '../../../data/contacts';
-import { PRICES, RATES } from '../../../data/prices';
+import { getAuthor, getFormattedPrices } from '../../../lib/globals';
+import { createServiceNode } from '../../../lib/schema';
 
-const prices = PRICES.fi.translation;
+const [author, prices] = await Promise.all([getAuthor(), getFormattedPrices()]);
+const fiPrices = prices.fi.translation;
+const rawRates = prices.raw.translation;
+const years = author.person.experienceYears;
 
-const pageTitle = 'Venäjän kielen käännökset luotettavasti | Grigori Konopelko';
-const pageDescription = `Yleiskielen ja erikoisalojen käännökset (alk. ${prices.writtenPerWord} / sana) sekä asiakirjojen viralliset käännökset venäjä–suomi–venäjä ja venäjä–englanti–venäjä suoraan ammattikääntäjältä ilman välikäsiä.`;
+const pageTitle = `Venäjän kielen käännökset luotettavasti | ${author.person.shortName.fi}`;
+const pageDescription = `Yleiskielen ja erikoisalojen käännökset (alk. ${fiPrices.writtenPerWord} / sana) sekä asiakirjojen viralliset käännökset venäjä–suomi–venäjä ja venäjä–englanti–venäjä suoraan ammattikääntäjältä ilman välikäsiä.`;
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: 'Venäjän kielen kirjalliset käännökset (suomi, venäjä, englanti)',
-  description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'Kirjallisten käännösten hinnasto',
-    itemListElement: [
-      {
-        '@type': 'Offer',
-        name: 'Kirjallinen käännös (sanahinta)',
-        price: RATES.translation.writtenPerWord,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerWord,
-          priceCurrency: 'RUB',
-          unitText: 'sana',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Kirjallinen käännös (sivuhinta)',
-        price: RATES.translation.writtenPerPage,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerPage,
-          priceCurrency: 'RUB',
-          unitText: 'sivu (1800 merkkiä)',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Notaarin vahvistama käännös',
-        price: RATES.translation.notaryCertification,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.notaryCertification,
-          priceCurrency: 'RUB',
-          unitText: 'asiakirja',
-        },
-      },
-    ],
-  },
-  provider: {
-    '@type': 'ProfessionalService',
-    name: 'Grigori Konopelko — Venäjän kielen kääntäjä ja tulkki',
-    telephone: CONTACTS.phone.display,
-    knowsLanguage: ['fi', 'ru', 'en'],
-    address: {
-      '@type': 'PostalAddress',
-      ...CONTACTS.address.schema,
-    },
-  },
-  areaServed: ['Suomi', 'Venäjä', 'Pietari'],
-};
+const serviceNodes = await Promise.all([
+  createServiceNode({
+    name: 'Venäjän kielen kirjalliset käännökset (suomi, venäjä, englanti)',
+    description:
+      'Yleiskielen ja erikoisalojen käännökset sekä asiakirjojen käännökset kääntäjän leimalla.',
+    path: '/translation/fi/written/',
+    serviceType: 'Kirjallinen käännös',
+    price: rawRates.writtenPerWord,
+    idSuffix: 'fi-written-text',
+    lang: 'fi',
+  }),
+  createServiceNode({
+    name: 'Notaarin vahvistama käännös',
+    description: 'Viralliseksi vahvistetut käännökset Venäjän viranomaisia varten.',
+    path: '/translation/fi/written/',
+    serviceType: 'Virallinen käännös',
+    price: rawRates.notarization,
+    idSuffix: 'fi-written-notarization',
+    lang: 'fi',
+  }),
+]);
 
 const translationAreasFi = [
   {
@@ -108,22 +72,17 @@ const translationAreasFi = [
 ];
 ---
 
-<BaseLayout
-  lang="fi"
-  title={pageTitle}
-  description={pageDescription}
-  structuredData={structuredData}
->
+<BaseLayout lang="fi" title={pageTitle} description={pageDescription} schemaNodes={serviceNodes}>
   <Section>
     <h1>Venäjän kielen käännökset luotettavasti</h1>
     <p class="text-center">
       venäjä – suomi – venäjä • venäjä – englanti – venäjä • suomi – englanti – suomi
     </p>
     <p class="text-center">
-      <strong
-        >Laadukkaat kielipalvelut suoraan ammattikääntäjältä ilman välikäsiä ja välillisiä
-        kustannuksia.</strong
-      >
+      <strong>
+        Laadukkaat kielipalvelut suoraan ammattikääntäjältä ilman välikäsiä ja välillisiä
+        kustannuksia.
+      </strong>
     </p>
 
     <FlexRow>
@@ -139,11 +98,10 @@ const translationAreasFi = [
   <Section background="light">
     <h2>Laadunvarmistus ja kokonaisvaltainen kieliapu</h2>
     <p>
-      Teen käännöksiä ja tulkkauksia luotettavasti yli 20 vuoden kokemuksella Suomessa ja Venäjällä
-      yksityisille, yrityksille sekä valtion että kuntien organisaatioille. Erikoistuminen suomen,
-      venäjän ja englannin kieliin, pitkä käännösalan kokemus, nykyaikaiset käännösteknologiset
-      sovellukset (esim. SDL TRADOS) sekä kilpailukykyinen hinnoittelu takaavat työn parhaan
-      hinta-laatusuhteen.
+      Teen käännöksiä ja tulkkauksia luotettavasti yli {years} vuoden kokemuksella Suomessa ja Venäjällä
+      yksityisille, yrityksille sekä valtion että kuntien organisaatioille. Erikoistuminen suomen, venäjän
+      ja englannin kieliin, pitkä käännösalan kokemus, nykyaikaiset käännösteknologiset sovellukset (esim.
+      SDL TRADOS) sekä kilpailukykyinen hinnoittelu takaavat työn parhaan hinta-laatusuhteen.
     </p>
     <p>
       Julkaistavaksi tarkoitetut käännökset tarkistaa aina kohdekieltä äidinkielenään puhuva
@@ -162,7 +120,7 @@ const translationAreasFi = [
           Viralliseksi vahvistetut käännökset suomesta ja englannista venäjäksi Venäjän viranomaisia
           varten. Virallisen kääntäjän allekirjoituksen vahvistaa Venäjällä julkinen notaari.
         </p>
-        <p><strong>alk. {prices.notaryCertification} / asiakirja</strong></p>
+        <p><strong>alk. {fiPrices.notarization} / asiakirja</strong></p>
       </Card>
 
       <Card>
@@ -172,7 +130,7 @@ const translationAreasFi = [
           Virallisten asiakirjojen ja henkilökohtaisten todistusten käännökset venäjästä suomeksi
           tai englanniksi Suomen viranomaisia, oppilaitoksia ja Maahanmuuttovirastoa (Migri) varten.
         </p>
-        <p><strong>alk. {prices.writtenPerWord} / sana</strong></p>
+        <p><strong>alk. {fiPrices.writtenPerWord} / sana</strong></p>
       </Card>
     </FlexRow>
   </Section>
