@@ -1,0 +1,68 @@
+kind: cta
+presets:
+  learning:
+    ru:
+      badge: 'Опыт преподавания 20+ лет'
+      title: 'Готовы сделать первый шаг к свободному финскому?'
+      subtitle: 'Разберём грамматику по понятным схемам и начнём говорить с первых уроков.'
+      buttonText: 'Записаться на урок'
+      buttonHref: '/contact/'
+      iconName: 'calendar'
+    fi:
+      badge: 'Yli 20 vuoden kokemus'
+      title: 'Haluatko oppia puhumaan sujuvasti?'
+      subtitle: 'Yksilölliset verkkotunnit selkeällä rakenteella ja käytännön harjoituksilla.'
+      buttonText: 'Varaa oppitunti'
+      buttonHref: '/contact/'
+      iconName: 'calendar'
+    en:
+      badge: '20+ years of teaching experience'
+      title: 'Ready to speak Finnish with confidence?'
+      subtitle: 'Clear visual grammar schemes and speaking practice from the very first lesson.'
+      buttonText: 'Book a lesson'
+      buttonHref: '/contact/'
+      iconName: 'calendar'
+  translation:
+    ru:
+      badge: 'Без посредников • СПб и онлайн'
+      title: 'Нужен точный перевод документов или устное сопровождение?'
+      subtitle: 'Пришлите скан или фото документа для расчёта точной стоимости и сроков.'
+      buttonText: 'Заказать перевод'
+      buttonHref: '/translation/contact/'
+      iconName: 'fileCheck'
+    fi:
+      badge: 'Suoraan kääntäjältä • Pietari ja verkossa'
+      title: 'Tarvitsetko asiakirjojen käännöstä tai tulkkausta?'
+      subtitle: 'Lähetä asiakirja tai kuva tarkkaa hinta- ja aikatauluarviota varten.'
+      buttonText: 'Pyydä tarjous'
+      buttonHref: '/translation/fi/contact/'
+      iconName: 'fileCheck'
+    en:
+      badge: 'Direct translator • St. Petersburg & online'
+      title: 'Need an accurate document translation or interpreter?'
+      subtitle: 'Send a scan or photo of your document for an exact quote and turnaround time.'
+      buttonText: 'Request a quote'
+      buttonHref: '/translation/en/contact/'
+      iconName: 'fileCheck'
+  both:
+    ru:
+      badge: '20+ лет практики'
+      title: 'Нужна помощь с финским языком или переводом документов?'
+      subtitle: 'Подберу программу обучения или сделаю официальный перевод.'
+      buttonText: 'Связаться со мной'
+      buttonHref: '/contact/'
+      iconName: 'chat'
+    fi:
+      badge: 'Yli 20 vuoden kokemus'
+      title: 'Tarvitsetko apua kielen oppimisessa tai käännöksissä?'
+      subtitle: 'Ota yhteyttä ja katsotaan yhdessä sinulle sopivin ratkaisu.'
+      buttonText: 'Ota yhteyttä'
+      buttonHref: '/translation/fi/contact/'
+      iconName: 'chat'
+    en:
+      badge: '20+ years of experience'
+      title: 'Need help with Finnish lessons or official translations?'
+      subtitle: 'Get in touch to discuss your learning goals or translation project.'
+      buttonText: 'Contact me'
+      buttonHref: '/translation/en/contact/'
+      iconName: 'chat'

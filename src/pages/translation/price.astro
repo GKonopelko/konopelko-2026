@@ -1,161 +1,68 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Section from '../../components/ui/Section.astro';
-import Card from '../../components/ui/Card.astro';
 import FaqPreview from '../../components/faq/FaqPreview.astro';
 import CTASection from '../../components/sections/CTASection.astro';
-import { CONTACTS } from '../../data/contacts';
-import { PRICES, RATES } from '../../data/prices';
+import { getAuthor, getContacts, getFormattedPrices } from '../../lib/globals';
+import { createServiceNode } from '../../lib/schema';
+import { getFaqForPlacement } from '../../lib/faq';
 
-const pageTitle =
-  'Цены на перевод финского и английского языков в СПб и онлайн — прайс-лист | Григорий Конопелько';
-const pageDescription = `Актуальные цены на письменный, устный и нотариальный перевод с финского и английского языков без посредников. Стандартный документ от ${PRICES.ru.translation.standardDoc} / документ, устный перевод от ${PRICES.ru.translation.interpretingPerHour} / час, нотариальное заверение от ${PRICES.ru.translation.notaryCertification} / документ.`;
+const [author, contacts, prices, priceQuestions] = await Promise.all([
+  getAuthor(),
+  getContacts(),
+  getFormattedPrices(),
+  getFaqForPlacement('/translation/price/', 'ru'),
+]);
 
-const priceQuestions = [
-  {
-    question: 'Есть ли наценка за срочный перевод документов?',
-    answer:
-      '<p>Небольшие личные документы (свидетельства, справки, паспорта) я стараюсь выполнять в день обращения или на следующий рабочий день без дополнительной наценки. При больших объемах текста (от 8–10 учетных страниц в сутки) или работе в выходные дни стоимость согласовывается индивидуально до начала работы.</p>',
-  },
-  {
-    question: 'Предоставляете ли вы скидки при большом объеме заказа?',
-    answer:
-      '<p>Да, при заказе перевода крупных договоров, технических инструкций от 20 учетных страниц или при одновременном нотариальном заверении пакета из нескольких личных документов предоставляется скидка. Отправьте файлы на почту или в мессенджер для точного расчета.</p>',
-  },
-  {
-    question: 'Нужно ли вносить предоплату и как получить чек для бухгалтерии?',
-    answer:
-      '<p>С новыми частными клиентами работа ведется по предоплате после согласования точной стоимости и сроков (оплата по СБП, на карту РФ или в евро по ссылке).</p>',
-  },
-];
+const ruPrices = prices.ru.translation;
+const rawRates = prices.raw.translation;
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: 'Прайс-лист на услуги переводчика финского и английского языков',
-  description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'Прайс-лист на услуги перевода',
-    itemListElement: [
-      {
-        '@type': 'Offer',
-        name: 'Письменный перевод стандартного личного документа',
-        price: RATES.translation.standardDoc,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.standardDoc,
-          priceCurrency: 'RUB',
-          unitText: 'документ',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Письменный перевод текста (по словам)',
-        price: RATES.translation.writtenPerWord,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerWord,
-          priceCurrency: 'RUB',
-          unitText: 'слово',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Письменный перевод текста (по учетным страницам)',
-        price: RATES.translation.writtenPerPage,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerPage,
-          priceCurrency: 'RUB',
-          unitText: 'страница (1800 знаков)',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Нотариальное заверение перевода',
-        price: RATES.translation.notaryCertification,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.notaryCertification,
-          priceCurrency: 'RUB',
-          unitText: 'документ',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Последовательный устный перевод',
-        price: RATES.translation.interpretingPerHour,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.interpretingPerHour,
-          priceCurrency: 'RUB',
-          unitText: 'час',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Устный перевод по телефону и громкой связи',
-        price: RATES.translation.phoneInterpreting,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.phoneInterpreting,
-          priceCurrency: 'RUB',
-          unitText: '30 мин',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Синхронный перевод',
-        price: RATES.translation.simultaneousPerHour,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.simultaneousPerHour,
-          priceCurrency: 'RUB',
-          unitText: 'час',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Проставление апостиля',
-        price: RATES.translation.apostille,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.apostille,
-          priceCurrency: 'RUB',
-          unitText: 'документ',
-        },
-      },
-    ],
-  },
-  provider: {
-    '@type': 'ProfessionalService',
-    name: 'Переводчик финского языка Григорий Конопелько',
-    telephone: CONTACTS.phone.display,
-    knowsLanguage: ['ru', 'fi', 'en'],
-    address: {
-      '@type': 'PostalAddress',
-      ...CONTACTS.address.schema,
-    },
-  },
-  areaServed: ['Санкт-Петербург', 'Россия', 'Финляндия'],
-};
+const pageTitle = `Цены на перевод финского и английского языков в СПб и онлайн — прайс-лист | ${author.person.shortName.ru}`;
+const pageDescription = `Актуальные цены на письменный, устный и нотариальный перевод с финского и английского языков без посредников. Стандартный документ от ${ruPrices.standardDoc} / документ, устный перевод от ${ruPrices.interpretingPerHour} / час, нотариальное заверение от ${ruPrices.notarization} / документ.`;
+
+const serviceNodes = await Promise.all([
+  createServiceNode({
+    name: 'Письменный перевод стандартного личного документа',
+    description:
+      'Письменный перевод свидетельств, справок, паспортов и дипломов с финского и английского языков.',
+    path: '/translation/price/',
+    serviceType: 'Письменный перевод',
+    price: rawRates.standardDoc,
+    idSuffix: 'price-standard-doc',
+  }),
+  createServiceNode({
+    name: 'Нотариальное заверение перевода в Санкт-Петербурге',
+    description: 'Официальное нотариальное удостоверение подписи дипломированного переводчика.',
+    path: '/translation/price/',
+    serviceType: 'Нотариальный перевод',
+    price: rawRates.notarization,
+    idSuffix: 'price-notarization',
+  }),
+  createServiceNode({
+    name: 'Последовательный устный перевод финского и английского языков',
+    description: 'Последовательный устный перевод на встречах, в ЗАГСе, у нотариуса и в суде.',
+    path: '/translation/price/',
+    serviceType: 'Устный перевод',
+    price: rawRates.interpretingPerHour,
+    idSuffix: 'price-interpreting',
+  }),
+  createServiceNode({
+    name: 'Устный перевод по телефону и громкой связи',
+    description: 'Дистанционный перевод при звонках в клиники, банки и ведомства Финляндии.',
+    path: '/translation/price/',
+    serviceType: 'Перевод по телефону',
+    price: rawRates.phoneInterpreting,
+    idSuffix: 'price-phone-interpreting',
+  }),
+]);
 ---
 
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
   faqData={priceQuestions}
-  structuredData={structuredData}
+  schemaNodes={serviceNodes}
+  breadcrumbs={[{ label: 'Цены на перевод' }]}
 >
   <Section>
     <h1>Цены на письменный, устный и нотариальный перевод (финский и английский языки)</h1>
@@ -163,121 +70,102 @@ const structuredData = {
       Перевод в Санкт-Петербурге и онлайн в обоих направлениях: с финского и английского на русский
       и с русского на финский и английский без посредников.
     </p>
+
+    <h2>Базовые тарифы на перевод и заверение</h2>
+    <ul class="price-list">
+      <li>
+        <strong><a href="/translation/interpreting/">Устный последовательный перевод</a>:</strong>
+        от {ruPrices.interpretingPerHour} в час
+      </li>
+      <li>
+        <strong>
+          <a href="/translation/interpreting/">Устный перевод по телефону и громкой связи</a>
+          (включая звонки в Финляндию):
+        </strong>
+        от {ruPrices.phoneInterpreting} за 30 мин
+      </li>
+      <li>
+        <strong><a href="/translation/interpreting/">Устный синхронный перевод</a>:</strong>
+        от {ruPrices.simultaneousPerHour} в час
+      </li>
+      <li>
+        <strong>
+          <a href="/translation/written/">Письменный перевод</a> (стандартный личный документ):
+        </strong>
+        от {ruPrices.standardDoc} за документ
+      </li>
+      <li>
+        <strong>
+          <a href="/translation/written/">Письменный перевод</a> (нестандартный текст, договоры, техника):
+        </strong>
+        от {rawRates.writtenPerWord} ₽ за слово (от {ruPrices.writtenPerPage} за страницу 1800 знаков)
+      </li>
+      <li>
+        <strong>
+          <a href="/translation/certification/">Нотариальное заверение перевода</a> в Санкт-Петербурге:
+        </strong>
+        от {ruPrices.notarization} за документ
+      </li>
+      <li>
+        <strong><a href="/translation/apostille/">Проставление апостиля</a> (ЗАГС / Минюст):</strong
+        >
+        от {ruPrices.apostille} за документ
+      </li>
+    </ul>
+
+    <h2>Перевод типовых документов (онлайн и в СПб)</h2>
+    <p>
+      Заверение подписью и печатью дипломированного переводчика (в PDF или на бумаге) уже входит в
+      стоимость. Для точного расчета вышлите скан или фото документа по электронной почте
+      <a href={`mailto:${contacts.email}`}><strong>{contacts.email}</strong></a> или свяжитесь любым удобным
+      способом на странице <a href="/translation/contact/">контактов</a>.
+    </p>
+    <ul class="price-list">
+      <li>
+        Перевод свидетельства о рождении с финского или на финский язык —
+        <strong>от {ruPrices.standardDoc} за документ</strong>
+      </li>
+      <li>
+        Перевод свидетельства о браке или разводе с финского или на финский язык —
+        <strong>от {ruPrices.standardDoc} за документ</strong>
+      </li>
+      <li>
+        Перевод справки о несудимости для ВНЖ Финляндии (Migri) —
+        <strong>от {ruPrices.standardDoc} за документ</strong>
+      </li>
+      <li>
+        Перевод аттестата с приложением на финский или английский язык —
+        <strong>от {ruPrices.standardDoc} за документ</strong>
+      </li>
+      <li>
+        Перевод справки для военкомата с финского языка —
+        <strong>от {ruPrices.standardDoc} за документ</strong>
+      </li>
+      <li>
+        Перевод диплома (+ приложение с оценками) на финский или английский язык —
+        <strong>
+          от {ruPrices.standardDoc} за документ (+ от {rawRates.writtenPerWord} ₽ за слово)
+        </strong>
+      </li>
+      <li>
+        Перевод трудовой книжки с финского или на финский язык —
+        <strong>от {ruPrices.standardDoc} за документ</strong>
+      </li>
+      <li>
+        Перевод медицинской справки или выписки для клиник Финляндии —
+        <strong>от {ruPrices.standardDoc} за документ</strong>
+      </li>
+    </ul>
+
+    <h3>Порядок расчета и оплаты</h3>
+    <p>
+      Оценка стоимости по скану или фото документа проводится оперативно, обычно в течение часа в
+      рабочее время. Оплата принимается в российских рублях (переводом через СБП, на карту банка РФ)
+      либо в евро картой зарубежного банка по платежной ссылке.
+    </p>
   </Section>
 
   <Section background="light">
-    <Card variant="wide">
-      <h2>Базовые тарифы на перевод и заверение</h2>
-      <ul class="price-list">
-        <li>
-          <strong><a href="/translation/interpreting/">Устный последовательный перевод</a>:</strong>
-          от {PRICES.ru.translation.interpretingPerHour} в час
-        </li>
-        <li>
-          <strong
-            ><a href="/translation/interpreting/">Устный перевод по телефону и громкой связи</a>
-            (включая звонки в Финляндию):</strong
-          >
-          от {PRICES.ru.translation.phoneInterpreting} за 30 мин
-        </li>
-        <li>
-          <strong><a href="/translation/interpreting/">Устный синхронный перевод</a>:</strong>
-          от {PRICES.ru.translation.simultaneousPerHour} в час
-        </li>
-        <li>
-          <strong
-            ><a href="/translation/written/">Письменный перевод</a> (стандартный личный документ):</strong
-          >
-          от {PRICES.ru.translation.standardDoc} за документ
-        </li>
-        <li>
-          <strong
-            ><a href="/translation/written/">Письменный перевод</a> (нестандартный текст, договоры, техника):</strong
-          >
-          от {RATES.translation.writtenPerWord} ₽ за слово (от {
-            PRICES.ru.translation.writtenPerPage
-          } за страницу 1800 знаков)
-        </li>
-        <li>
-          <strong
-            ><a href="/translation/certification/">Нотариальное заверение перевода</a> в Санкт-Петербурге:</strong
-          >
-          от {PRICES.ru.translation.notaryCertification} за документ
-        </li>
-        <li>
-          <strong
-            ><a href="/translation/apostille/">Проставление апостиля</a> (ЗАГС / Минюст):</strong
-          >
-          от {PRICES.ru.translation.apostille} за документ
-        </li>
-      </ul>
-    </Card>
-
-    <Card variant="wide">
-      <h2>Перевод типовых документов (онлайн и в СПб)</h2>
-      <p>
-        Заверение подписью и печатью дипломированного переводчика (в PDF или на бумаге) уже входит в
-        стоимость. Для точного расчета вышлите скан или фото документа по электронной почте
-        <a href={CONTACTS.email.href}><strong>{CONTACTS.email.display}</strong></a> или свяжитесь любым
-        удобным способом на странице <a href="/translation/contact/">контактов</a>.
-      </p>
-      <ul class="price-list">
-        <li>
-          Перевод свидетельства о рождении с финского или на финский язык — <strong
-            >от {PRICES.ru.translation.standardDoc} за документ</strong
-          >
-        </li>
-        <li>
-          Перевод свидетельства о браке или разводе с финского или на финский язык — <strong
-            >от {PRICES.ru.translation.standardDoc} за документ</strong
-          >
-        </li>
-        <li>
-          Перевод справки о несудимости для ВНЖ Финляндии (Migri) — <strong
-            >от {PRICES.ru.translation.standardDoc} за документ</strong
-          >
-        </li>
-        <li>
-          Перевод аттестата с приложением на финский или английский язык — <strong
-            >от {PRICES.ru.translation.standardDoc} за документ</strong
-          >
-        </li>
-        <li>
-          Перевод справки для военкомата с финского языка — <strong
-            >от {PRICES.ru.translation.standardDoc} за документ</strong
-          >
-        </li>
-        <li>
-          Перевод диплома (+ приложение с оценками) на финский или английский язык — <strong
-            >от {PRICES.ru.translation.standardDoc} за документ (+ от {
-              RATES.translation.writtenPerWord
-            } ₽ за слово)</strong
-          >
-        </li>
-        <li>
-          Перевод трудовой книжки с финского или на финский язык — <strong
-            >от {PRICES.ru.translation.standardDoc} за документ</strong
-          >
-        </li>
-        <li>
-          Перевод медицинской справки или выписки для клиник Финляндии — <strong
-            >от {PRICES.ru.translation.standardDoc} за документ</strong
-          >
-        </li>
-      </ul>
-    </Card>
-
-    <Card variant="wide-accent">
-      <h3>Порядок расчета и оплаты</h3>
-      <p>
-        Оценка стоимости по скану или фото документа проводится оперативно, обычно в течение часа в
-        рабочее время. Оплата принимается в российских рублях (переводом через СБП, на карту банка
-        РФ) либо в евро картой зарубежного банка по платежной ссылке.
-      </p>
-    </Card>
-  </Section>
-
-  <Section>
     <FaqPreview
       title="Частые вопросы о ценах и оплате"
       questions={priceQuestions}

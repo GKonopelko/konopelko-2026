@@ -4,11 +4,10 @@ import Footer from '../components/ui/Footer.astro';
 import Breadcrumbs, { type BreadcrumbItem } from '../components/ui/Breadcrumbs.astro';
 import favicon from '@assets/images/parrotsvg.svg';
 import Analytics from '../components/analytics/Analytics.astro';
-import ScrollAnimations from '../components/scripts/ScrollAnimations.astro';
 import '../styles/global.css';
-import { AUTHOR_INFO, SITE_META } from '../data/author';
-import { getHreflangLinks, getNavigationState, resolveBreadcrumbs } from '../data/navigation';
-import { buildPageSchema, type SiteLang } from '../data/schema';
+import { getAuthor, type SiteLang } from '../lib/globals';
+import { getHreflangLinks, getNavigationState, resolveBreadcrumbs } from '../lib/navigation';
+import { buildPageSchema } from '../lib/schema';
 
 export interface Props {
   title: string;
@@ -21,12 +20,15 @@ export interface Props {
   noindex?: boolean;
 }
 
-const { lang: detectedLang, isTranslation } = getNavigationState(Astro.url.pathname);
+const [author, navState] = await Promise.all([getAuthor(), getNavigationState(Astro.url.pathname)]);
+
+const { lang: detectedLang, isTranslation } = navState;
+const siteOrigin = Astro.site ?? new URL(author.site.url);
 
 const {
   title,
   description,
-  canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE_META.url).href,
+  canonicalUrl = new URL(Astro.url.pathname, siteOrigin).href,
   schemaNodes = [],
   faqData = [],
   breadcrumbs,
@@ -34,14 +36,11 @@ const {
   noindex = false,
 } = Astro.props;
 
-// Читаем HTML страницы и автоматически вытаскиваем текст из <h1> (если он есть)
 const slotHtml = await Astro.slots.render('default');
 const h1Match = slotHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-const extractedH1 = h1Match ? h1Match[1].replace(/<[^>]+>/g, '').trim() : '';
+const extractedH1 = h1Match?.[1] ? h1Match[1].replace(/<[^>]+>/g, '').trim() : '';
 
-// Собираем крошки: ручной массив (для статей) -> пункт из меню -> <h1> страницы -> SEO title
-// Для главных страниц resolveBreadcrumbs автоматически возвращает []
-const resolvedBreadcrumbs = resolveBreadcrumbs(
+const resolvedBreadcrumbs = await resolveBreadcrumbs(
   Astro.url.pathname,
   extractedH1 || title,
   breadcrumbs
@@ -49,10 +48,10 @@ const resolvedBreadcrumbs = resolveBreadcrumbs(
 
 const siteNames: Record<SiteLang, string> = {
   ru: isTranslation
-    ? `Переводчик финского языка — ${AUTHOR_INFO.shortName.ru}`
-    : `Репетитор финского языка — ${AUTHOR_INFO.shortName.ru}`,
-  fi: SITE_META.businessName.fi,
-  en: SITE_META.businessName.en,
+    ? `Переводчик финского языка — ${author.person.shortName.ru}`
+    : `Репетитор финского языка — ${author.person.shortName.ru}`,
+  fi: author.site.businessName.fi,
+  en: author.site.businessName.en,
 };
 
 const ogLocales: Record<SiteLang, string> = {
@@ -61,7 +60,7 @@ const ogLocales: Record<SiteLang, string> = {
   en: 'en_US',
 };
 
-const pageSchema = buildPageSchema({
+const pageSchema = await buildPageSchema({
   lang,
   path: Astro.url.pathname,
   title,
@@ -70,7 +69,7 @@ const pageSchema = buildPageSchema({
   faqData,
 });
 
-const hreflangLinks = getHreflangLinks(Astro.url.pathname, Astro.site ?? new URL(SITE_META.url));
+const hreflangLinks = await getHreflangLinks(Astro.url.pathname, siteOrigin);
 ---
 
 <!doctype html>
@@ -93,7 +92,7 @@ const hreflangLinks = getHreflangLinks(Astro.url.pathname, Astro.site ?? new URL
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={SITE_META.ogImage} />
+    <meta property="og:image" content={author.site.ogImage} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteNames[lang]} />
     <meta property="og:locale" content={ogLocales[lang]} />
@@ -102,7 +101,7 @@ const hreflangLinks = getHreflangLinks(Astro.url.pathname, Astro.site ?? new URL
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={SITE_META.ogImage} />
+    <meta name="twitter:image" content={author.site.ogImage} />
 
     <!-- Аналитика -->
     <Analytics />
@@ -111,7 +110,7 @@ const hreflangLinks = getHreflangLinks(Astro.url.pathname, Astro.site ?? new URL
     <link rel="icon" href={favicon.src} type="image/svg+xml" />
 
     <!-- Предзагрузка главного изображения -->
-    <link rel="preload" as="image" href={AUTHOR_INFO.avatar} fetchpriority="high" />
+    <link rel="preload" as="image" href={author.site.avatarPath} fetchpriority="high" />
 
     <!-- Структурированные данные (@graph) -->
     <script is:inline type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
@@ -202,6 +201,5 @@ const hreflangLinks = getHreflangLinks(Astro.url.pathname, Astro.site ?? new URL
       </main>
       <Footer />
     </div>
-    <ScrollAnimations />
   </body>
 </html>

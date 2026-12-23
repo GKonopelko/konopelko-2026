@@ -1,7 +1,9 @@
 ---
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import { AUTHOR_INFO } from '../../data/author';
+import { getAuthor } from '../../lib/globals';
+
+const author = await getAuthor();
 ---
 
 <section class="hero">
@@ -12,8 +14,8 @@ import { AUTHOR_INFO } from '../../data/author';
       <div class="hero-with-photo-stats">
         <div class="image-circle-container">
           <img
-            src={AUTHOR_INFO.avatar}
-            alt={`${AUTHOR_INFO.shortName.ru} — репетитор финского языка`}
+            src={author.site.avatarPath}
+            alt={`${author.person.shortName.ru} — репетитор финского языка`}
             width="400"
             height="400"
             loading="eager"
@@ -25,7 +27,7 @@ import { AUTHOR_INFO } from '../../data/author';
         <div class="stat-container">
           <div class="stat-circle">
             <div class="stat-circle-content">
-              <span class="stat-number">{AUTHOR_INFO.experienceYears}+</span>
+              <span class="stat-number">{author.person.experienceYears}+</span>
               <span class="stat-label">лет опыта</span>
             </div>
           </div>
@@ -41,9 +43,9 @@ import { AUTHOR_INFO } from '../../data/author';
 
       <div class="text-content">
         <p class="intro-text">
-          Здравствуйте! Меня зовут <strong>{AUTHOR_INFO.fullName.ru}</strong>. <br /> Я профессиональный
+          Здравствуйте! Меня зовут <strong>{author.person.fullName.ru}</strong>. <br /> Я профессиональный
           преподаватель и переводчик финского языка из Санкт-Петербурга с опытом работы более {
-            AUTHOR_INFO.experienceYears
+            author.person.experienceYears
           } лет.
         </p>
       </div>
@@ -69,7 +71,7 @@ import { AUTHOR_INFO } from '../../data/author';
           <Icon name="calendar" size="sm" />
           Записаться на урок
         </Button>
-        <Button href={AUTHOR_INFO.aboutPath} variant="button-link" size="large">
+        <Button href={author.site.aboutPath} variant="button-link" size="large">
           <Icon name="bookOpen" size="sm" />
           Узнать больше
         </Button>
@@ -119,7 +121,6 @@ import { AUTHOR_INFO } from '../../data/author';
     box-shadow: var(--shadow);
   }
 
-  /* Десктоп по умолчанию (от 1024px) */
   .stat-container {
     display: flex;
     justify-content: center;
@@ -207,7 +208,6 @@ import { AUTHOR_INFO } from '../../data/author';
     white-space: nowrap;
   }
 
-  /* Планшеты и промежуточный диапазон (до 1024px) */
   @media (max-width: 64rem) {
     .stat-circle {
       width: clamp(5rem, 13vw, 6.25rem);
@@ -220,7 +220,6 @@ import { AUTHOR_INFO } from '../../data/author';
     }
   }
 
-  /* Мобильные экраны (до 768px) */
   @media (max-width: 48rem) {
     .stat-container {
       gap: clamp(6.5rem, 26vw, 11rem);
@@ -243,7 +242,6 @@ import { AUTHOR_INFO } from '../../data/author';
     }
   }
 
-  /* Узкие смартфоны (до 375px) */
   @media (max-width: 23.4375rem) {
     .stat-container {
       gap: 2rem;

@@ -231,6 +231,16 @@ video {
   text-align: left;
 }
 
+a.card h3 {
+  color: var(--link-color);
+  transition: var(--transition);
+}
+
+.card-left h2,
+.card-left h3 {
+  text-align: left;
+}
+
 .text-right {
   text-align: right;
 }

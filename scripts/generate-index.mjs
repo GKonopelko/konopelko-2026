@@ -10,6 +10,7 @@ function getFiles(dir, ext = '.md') {
   let results = [];
   if (!fs.existsSync(dir)) return results;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       results = results.concat(getFiles(fullPath, ext));
@@ -44,7 +45,6 @@ function htmlToCleanMarkdown(html, isHomePage = false) {
     .replace(/<style[\s\S]*?<\/style>/gi, '')
     .replace(/<svg[\s\S]*?<\/svg>/gi, '');
 
-  // На внутренних страницах вырезаем шапку и футер, чтобы не дублировать их
   if (!isHomePage) {
     text = text
       .replace(/<header[\s\S]*?<\/header>/gi, '')
@@ -77,13 +77,21 @@ function htmlToCleanMarkdown(html, isHomePage = false) {
     .join('\n');
 }
 
-const files = getFiles(contentDir, '.md');
+const yamlFiles = getFiles(path.join(contentDir, 'globals'), '.yaml').sort();
+const mdFiles = getFiles(contentDir, '.md');
 const articles = [];
 const faqs = [];
 let contextText = `# ПОЛНЫЙ КОНТЕНТ И СТРАНИЦЫ САЙТА KONOPELKO.COM\n\n`;
 
-// 1. Собираем оригиналы статей и FAQ из src/content
-for (const file of files) {
+// 1. Глобальные конфиги (цены, контакты, меню, автор, CTA)
+for (const file of yamlFiles) {
+  const raw = fs.readFileSync(file, 'utf-8');
+  const relPath = path.relative(contentDir, file).replace(/\\/g, '/');
+  contextText += `\n========================================\nCONFIG: ${relPath}\n========================================\n${raw}\n`;
+}
+
+// 2. Оригиналы статей и FAQ из src/content
+for (const file of mdFiles) {
   const raw = fs.readFileSync(file, 'utf-8');
   const stats = fs.statSync(file);
   const updatedDate = stats.mtime.toLocaleDateString('ru-RU', {
@@ -103,14 +111,15 @@ for (const file of files) {
       .map((s) => s.split('\n')[0].trim())
       .filter(Boolean);
 
-    faqs.push({ file: relPath, questions });
-  } else {
+    faqs.push({ file: relPath, placement: meta.placement || '[]', questions });
+  } else if (relPath.startsWith('articles/')) {
     const slug = path.basename(file, '.md');
     const internalLinks = (body.match(/\]\(\//g) || []).length;
 
     articles.push({
       title: meta.title || slug,
       slug,
+      category: meta.category || 'learning',
       lang: meta.lang || 'ru',
       draft: meta.draft === 'true',
       order: Number(meta.order) || 100,
@@ -123,34 +132,26 @@ for (const file of files) {
   }
 }
 
-// 2. Добавляем скомпилированные страницы из dist/ (если сборка уже выполнена)
+// 3. Скомпилированные страницы из dist/ (если сборка уже выполнена)
 if (fs.existsSync(distDir)) {
   const htmlFiles = getFiles(distDir, '.html').sort();
   for (const file of htmlFiles) {
     const relPath = path.relative(distDir, file).replace(/\\/g, '/');
 
-    // Пропускаем дубли статей/FAQ, а также закрытые личные и служебные страницы
     if (
       (relPath.startsWith('articles/') && relPath !== 'articles/index.html') ||
       (relPath.startsWith('faq/') && relPath !== 'faq/index.html') ||
-      relPath.startsWith('semen/') ||
-      relPath.startsWith('sever/') ||
-      relPath.startsWith('tatyana/') ||
+      relPath.startsWith('students/') ||
       relPath.startsWith('pravila')
     ) {
       continue;
     }
 
     const html = fs.readFileSync(file, 'utf-8');
-
-    // Пропускаем технические HTML-файлы редиректов Astro
-    if (html.includes('http-equiv="refresh"')) {
-      continue;
-    }
+    if (html.includes('http-equiv="refresh"')) continue;
 
     const isHomePage = relPath === 'index.html';
     const cleanText = htmlToCleanMarkdown(html, isHomePage);
-
     contextText += `\n========================================\nPAGE (RENDERED): /${relPath.replace(/index\.html$/, '')}\n========================================\n${cleanText}\n`;
   }
 }
@@ -160,18 +161,18 @@ articles.sort((a, b) => a.order - b.order);
 let indexText = `# Пульт управления контентом konopelko.com\n_Обновлено: ${new Date().toLocaleString('ru-RU')}_\n\n`;
 
 indexText += `## 1. Статьи и продвижение\n\n`;
-indexText += `| Заголовок статьи | Ссылки | Обновл. | РвФ (32,1к) | Хельсинки (26,4к) | ПМЖ (15,9к) |\n`;
-indexText += `| :--- | :---: | :---: | :---: | :---: | :---: |\n`;
+indexText += `| Заголовок статьи | Категория | Ссылки | Обновл. | РвФ (32,1к) | Хельсинки (26,4к) | ПМЖ (15,9к) |\n`;
+indexText += `| :--- | :---: | :---: | :---: | :---: | :---: | :---: |\n`;
 
 for (const a of articles) {
   if (a.lang !== 'ru') continue;
   const draftMark = a.draft ? '📝 ' : '';
-  indexText += `| ${draftMark}[${a.title}](/articles/${a.slug}/) | ${a.internalLinks} | ${a.updatedDate} | ${a.rvf} | ${a.helsinki} | ${a.pmzh} |\n`;
+  indexText += `| ${draftMark}[${a.title}](/articles/${a.slug}/) | \`${a.category}\` | ${a.internalLinks} | ${a.updatedDate} | ${a.rvf} | ${a.helsinki} | ${a.pmzh} |\n`;
 }
 
 indexText += `\n## 2. База вопросов ЧАВО (FAQ)\n\n`;
 for (const f of faqs) {
-  indexText += `### Файл: \`${f.file}\` (${f.questions.length} вопр.)\n`;
+  indexText += `### Файл: \`${f.file}\` (${f.questions.length} вопр.) — \`placement: ${f.placement}\`\n`;
   for (const q of f.questions) {
     indexText += `- ${q}\n`;
   }

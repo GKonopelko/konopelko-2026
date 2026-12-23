@@ -1,0 +1,20 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import StudentLayout from '../../layouts/StudentLayout.astro';
+
+export async function getStaticPaths() {
+  const students = await getCollection('students');
+  return students.map((student) => ({
+    params: { slug: student.id },
+    props: { student },
+  }));
+}
+
+interface Props {
+  student: CollectionEntry<'students'>;
+}
+
+const { student } = Astro.props;
+---
+
+<StudentLayout {...student.data} />

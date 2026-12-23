@@ -32,7 +32,7 @@ const classes = ['btn', `btn-${variant}`, size !== 'medium' ? `btn--${size}` : '
 
 {
   href ? (
-    <a href={href} class={classes} target={target} rel={rel} {...rest}>
+    <a href={href} class={classes} target={target} rel={computedRel} {...rest}>
       <slot />
     </a>
   ) : (

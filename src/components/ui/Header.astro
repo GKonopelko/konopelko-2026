@@ -1,20 +1,12 @@
 ---
 import MobileMenu from './MobileMenu.astro';
 import DesktopNav from './DesktopNav.astro';
-import BurgerButton from './BurgerButton.astro';
 import LogoLink from './LogoLink.astro';
 import Button from './Button.astro';
-import { getNavigationState, getHreflangLinks, type TranslationLang } from '../../data/navigation';
-
-export interface Props {
-  buttonId?: string;
-  menuId?: string;
-}
-
-const { buttonId = 'headerBurger', menuId = 'mobileMenu' } = Astro.props;
+import { getNavigationState, getHreflangLinks, type TranslationLang } from '../../lib/navigation';
 
 const pathname = Astro.url.pathname;
-const { lang, isTranslation, switchHref, switchText } = getNavigationState(pathname);
+const { lang, isTranslation, switchHref, switchText } = await getNavigationState(pathname);
 
 const langAriaLabel: Record<TranslationLang, string> = {
   ru: 'Выбор языка',
@@ -22,9 +14,14 @@ const langAriaLabel: Record<TranslationLang, string> = {
   en: 'Language selection',
 };
 
-// Берём только реально существующие языковые версии текущей страницы из navigation.ts
+const burgerAriaLabel: Record<TranslationLang, string> = {
+  ru: 'Открыть меню',
+  fi: 'Avaa valikko',
+  en: 'Open menu',
+};
+
 const availableLangLinks = isTranslation
-  ? getHreflangLinks(pathname, Astro.site ?? new URL('https://konopelko.com'))
+  ? (await getHreflangLinks(pathname, Astro.site ?? new URL('https://konopelko.com')))
       .filter((item): item is { hreflang: TranslationLang; href: string } =>
         ['ru', 'fi', 'en'].includes(item.hreflang)
       )
@@ -43,7 +40,6 @@ const availableLangLinks = isTranslation
         <LogoLink showText={true} />
       </div>
 
-      {/* Единый блок действий: на мобильных — верхняя полоска, на десктопе — справа в шапке */}
       <div class="header-utility">
         {
           availableLangLinks.length > 1 && (
@@ -72,7 +68,16 @@ const availableLangLinks = isTranslation
       </div>
 
       <div class="header-burger">
-        <BurgerButton {buttonId} {menuId} />
+        <details class="mobile-menu-details">
+          <summary class="burger-button" aria-label={burgerAriaLabel[lang]}>
+            <span class="burger-wrapper" aria-hidden="true">
+              <span class="burger-line"></span>
+              <span class="burger-line"></span>
+              <span class="burger-line"></span>
+            </span>
+          </summary>
+          <MobileMenu />
+        </details>
       </div>
     </div>
 
@@ -80,41 +85,7 @@ const availableLangLinks = isTranslation
       <DesktopNav />
     </div>
   </div>
-  <MobileMenu {menuId} />
 </header>
-
-<script define:vars={{ buttonId, menuId }}>
-  window.__HEADER_MENU_CONFIG__ = { buttonId, menuId };
-</script>
-
-<script>
-  import { initMobileMenu } from '../../scripts/mobile-menu';
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const config = (
-      window as unknown as {
-        __HEADER_MENU_CONFIG__?: { buttonId: string; menuId: string };
-      }
-    ).__HEADER_MENU_CONFIG__ ?? {
-      buttonId: 'headerBurger',
-      menuId: 'mobileMenu',
-    };
-
-    initMobileMenu({
-      buttonId: config.buttonId,
-      menuId: config.menuId,
-      breakpoint: 64,
-      onOpen: () => {
-        if (typeof window !== 'undefined' && window.gtag) {
-          window.gtag('event', 'menu_open', {
-            event_category: 'navigation',
-            event_label: 'mobile_menu',
-          });
-        }
-      },
-    });
-  });
-</script>
 
 <style>
   .header {
@@ -166,7 +137,71 @@ const availableLangLinks = isTranslation
     margin-right: -0.5rem;
   }
 
-  .header-utility :global(.switch-btn) {
+  .mobile-menu-details {
+    display: contents;
+  }
+
+  .burger-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    z-index: 1003;
+    position: relative;
+    list-style: none;
+    transition: background-color 0.3s ease;
+  }
+
+  .burger-button::-webkit-details-marker {
+    display: none;
+  }
+
+  .burger-button:hover {
+    background-color: var(--hover-bg);
+    color: var(--text-primary);
+  }
+
+  .burger-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 1.5rem;
+    height: 1.125rem;
+  }
+
+  .burger-line {
+    width: 100%;
+    height: 0.15rem;
+    background: var(--link-color);
+    transition: all 0.3s ease;
+    transform-origin: center;
+  }
+
+  .mobile-menu-details[open] .burger-line:nth-child(1) {
+    transform: rotate(45deg) translate(0.32rem, 0.37rem);
+  }
+
+  .mobile-menu-details[open] .burger-line:nth-child(2) {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  .mobile-menu-details[open] .burger-line:nth-child(3) {
+    transform: rotate(-45deg) translate(0.32rem, -0.37rem);
+  }
+
+  .burger-button:hover .burger-line {
+    background: var(--text-primary);
+  }
+
+  .switch-btn {
     background: transparent;
     border-color: transparent;
     padding: 0.25rem 0.5rem;
@@ -174,7 +209,7 @@ const availableLangLinks = isTranslation
     line-height: 1.2;
   }
 
-  .header-utility :global(.switch-btn:hover) {
+  .switch-btn:hover {
     background: var(--hover-bg);
     box-shadow: none;
   }
@@ -189,7 +224,7 @@ const availableLangLinks = isTranslation
     gap: 0.2rem;
   }
 
-  .lang-switcher :global(.lang-btn) {
+  .lang-btn {
     padding: 0.2rem 0.5rem;
     font-size: 0.75rem;
     line-height: 1.2;
@@ -197,6 +232,18 @@ const availableLangLinks = isTranslation
 
   .header-bottom {
     display: none;
+  }
+
+  @media (max-width: 25rem) {
+    .burger-button {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .burger-wrapper {
+      width: 1.35rem;
+      height: 1rem;
+    }
   }
 
   @media (min-width: 64rem) {
@@ -219,14 +266,14 @@ const availableLangLinks = isTranslation
       display: none;
     }
 
-    .header-utility :global(.switch-btn) {
+    .switch-btn {
       background: var(--accent-soft);
       border-color: var(--accent-light);
       padding: 0.5rem 0.875rem;
       font-size: var(--text-sm);
     }
 
-    .lang-switcher :global(.lang-btn) {
+    .lang-btn {
       padding: 0.3rem 0.65rem;
       font-size: var(--text-sm);
     }

@@ -7,90 +7,44 @@ import Icon from '../../components/ui/Icon.astro';
 import Button from '../../components/ui/Button.astro';
 import FaqPreview from '../../components/faq/FaqPreview.astro';
 import CTASection from '../../components/sections/CTASection.astro';
-import { CONTACTS } from '../../data/contacts';
-import { PRICES, RATES } from '../../data/prices';
+import { getAuthor, getFormattedPrices } from '../../lib/globals';
+import { createServiceNode } from '../../lib/schema';
+import { getFaqForPlacement } from '../../lib/faq';
 
-const pageTitle =
-  'Письменный перевод финского и английского языков в СПб и онлайн — перевод документов | Григорий Конопелько';
-const pageDescription = `Услуги письменного перевода с финского и английского языков на русский и обратно без посредников. Личные документы (от ${PRICES.ru.translation.standardDoc} / документ), договоры и технические тексты (от ${PRICES.ru.translation.writtenPerWord} / слово). Нотариальное заверение в СПб.`;
+const [author, prices, writtenFaq] = await Promise.all([
+  getAuthor(),
+  getFormattedPrices(),
+  getFaqForPlacement('/translation/written/', 'ru'),
+]);
 
-const writtenQuestions = [
-  {
-    question: 'Как оценивается стоимость нестандартного текста (договора, инструкции, статьи)?',
-    answer: `<p>Стоимость нестандартных текстов рассчитывается по количеству слов в исходном документе (от ${PRICES.ru.translation.writtenPerWord} / слово) или по учетным страницам (от ${PRICES.ru.translation.writtenPerPage} / страница (1800 знаков)). Подробные тарифы указаны на странице <a href="/translation/price/">Стоимость перевода</a>. Вы всегда знаете точную финальную сумму до начала работы.</p>`,
-  },
-  {
-    question: 'Сохраняется ли оформление и верстка исходного документа при переводе?',
-    answer:
-      '<p>Да, базовое форматирование, таблицы, нумерация пунктов и структура документа сохраняются в готовом файле. Если исходник прислан в виде скана или фото, я оформляю аккуратный текстовый документ, полностью соответствующий структуре оригинала.</p>',
-  },
-  {
-    question: 'Работаете ли вы с юридическими лицами и предоставляете ли закрывающие документы?',
-    answer:
-      '<p>Да, я работаю официально как самозанятый (плательщик НПД) напрямую без наценок бюро переводов. По итогам оплаты формирую официальный чек из приложения «Мой налог», который принимается бухгалтерией любых российских компаний и ИП для учета расходов.</p>',
-  },
-];
+const ruPrices = prices.ru.translation;
+const rawRates = prices.raw.translation;
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: 'Письменный перевод документов и текстов (финский, английский, русский)',
-  description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'Тарифы на письменный перевод',
-    itemListElement: [
-      {
-        '@type': 'Offer',
-        name: 'Письменный перевод стандартного личного документа',
-        price: RATES.translation.standardDoc,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.standardDoc,
-          priceCurrency: 'RUB',
-          unitText: 'документ',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Письменный перевод текста (по словам)',
-        price: RATES.translation.writtenPerWord,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerWord,
-          priceCurrency: 'RUB',
-          unitText: 'слово',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Письменный перевод текста (по учетным страницам)',
-        price: RATES.translation.writtenPerPage,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.writtenPerPage,
-          priceCurrency: 'RUB',
-          unitText: 'страница (1800 знаков)',
-        },
-      },
-    ],
-  },
-  provider: {
-    '@type': 'ProfessionalService',
-    name: 'Переводчик финского языка Григорий Конопелько',
-    telephone: CONTACTS.phone.display,
-    knowsLanguage: ['ru', 'fi', 'en'],
-    address: {
-      '@type': 'PostalAddress',
-      ...CONTACTS.address.schema,
-    },
-  },
-  areaServed: ['Санкт-Петербург', 'Россия', 'Финляндия'],
-};
+const pageTitle = `Письменный перевод финского и английского языков в СПб и онлайн — перевод документов | ${author.person.shortName.ru}`;
+const pageDescription = `Услуги письменного перевода с финского и английского языков на русский и обратно без посредников. Личные документы (от ${ruPrices.standardDoc} / документ), договоры и технические тексты (от ${ruPrices.writtenPerWord} / слово). Нотариальное заверение в СПб.`;
+
+const serviceNodes = await Promise.all([
+  createServiceNode({
+    name: 'Письменный перевод стандартного личного документа',
+    description:
+      'Письменный перевод паспортов, свидетельств ЗАГС, справок, дипломов и трудовых книжек с финского и английского языков.',
+    path: '/translation/written/',
+    serviceType: 'Письменный перевод',
+    price: rawRates.standardDoc,
+    idSuffix: 'written-standard-doc',
+  }),
+  createServiceNode({
+    name: 'Письменный перевод договоров, технических и медицинских текстов',
+    description:
+      'Письменный перевод нестандартных текстов (договоров, инструкций, выписок, статей) с финского и английского языков.',
+    path: '/translation/written/',
+    serviceType: 'Письменный перевод',
+    price: rawRates.writtenPerPage,
+    idSuffix: 'written-text',
+  }),
+]);
+
+const previewQuestions = writtenFaq.slice(0, 4);
 
 const translationAreas = [
   {
@@ -129,8 +83,9 @@ const translationAreas = [
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
-  faqData={writtenQuestions}
-  structuredData={structuredData}
+  faqData={previewQuestions}
+  schemaNodes={serviceNodes}
+  breadcrumbs={[{ label: 'Письменный перевод' }]}
 >
   <Section>
     <h1>Письменный перевод документов и текстов (финский и английский языки)</h1>
@@ -177,8 +132,8 @@ const translationAreas = [
         <h3>Нотариальное заверение</h3>
         <p>
           Оформляю нотариальное заверение переводов с финского и английского языков на русский в
-          Санкт-Петербурге (от {PRICES.ru.translation.notaryCertification} / документ). Требуется для
-          паспортов, свидетельств ЗАГС, дипломов, доверенностей и выписок из торговых реестров.
+          Санкт-Петербурге (от {ruPrices.notarization} / документ). Требуется для паспортов, свидетельств
+          ЗАГС, дипломов, доверенностей и выписок из торговых реестров.
         </p>
         <a href="/translation/certification/">Подробнее о заверении →</a>
       </Card>
@@ -228,7 +183,7 @@ const translationAreas = [
   <Section background="light">
     <FaqPreview
       title="Частые вопросы о письменном переводе"
-      questions={writtenQuestions}
+      questions={previewQuestions}
       showMoreLink="/translation/faq/"
     />
   </Section>

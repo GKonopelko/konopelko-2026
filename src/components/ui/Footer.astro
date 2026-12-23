@@ -1,19 +1,19 @@
 ---
 import Button from './Button.astro';
 import Icon from './Icon.astro';
-import { CONTACTS } from '../../data/contacts';
-import { AUTHOR_INFO } from '../../data/author';
-import {
-  getNavigationState,
-  footerTutorLinks,
-  footerTranslationLinks,
-  type TranslationLang,
-} from '../../data/navigation';
+import { getContacts, getAuthor, type SiteLang } from '../../lib/globals';
+import { getNavigationState } from '../../lib/navigation';
 
-const { lang } = getNavigationState(Astro.url.pathname);
+const [contacts, author, navState] = await Promise.all([
+  getContacts(),
+  getAuthor(),
+  getNavigationState(Astro.url.pathname),
+]);
+
+const { lang, footerTutorLinks, footerTranslationLinks } = navState;
 
 const footerUi: Record<
-  TranslationLang,
+  SiteLang,
   {
     translationTitle: string;
     phone: string;
@@ -38,7 +38,6 @@ const footerUi: Record<
 };
 
 const currentUi = footerUi[lang];
-const currentTranslationLinks = footerTranslationLinks[lang];
 const currentYear = new Date().getFullYear();
 ---
 
@@ -63,7 +62,7 @@ const currentYear = new Date().getFullYear();
       <h3 class="footer-title text-left">{currentUi.translationTitle}</h3>
       <ul class="footer-list">
         {
-          currentTranslationLinks.map((link) => (
+          footerTranslationLinks.map((link) => (
             <li>
               <a href={link.href}>{link.label}</a>
             </li>
@@ -75,45 +74,45 @@ const currentYear = new Date().getFullYear();
 
   <div class="footer-bottom">
     <div class="footer-contacts">
-      <Button href={CONTACTS.phone.href} variant="button-link" size="small">
+      <Button href={contacts.phone.href} variant="button-link" size="small">
         <Icon name="phone" size="sm" />
         <span class="contact-text">{currentUi.phone}</span>
       </Button>
 
-      <Button href={CONTACTS.email.href} variant="button-link" size="small">
+      <Button href={contacts.email.href} variant="button-link" size="small">
         <Icon name="email" size="sm" />
         <span class="contact-text">{currentUi.email}</span>
       </Button>
 
       {
-        CONTACTS.messengers.map((item) => (
+        contacts.messengers.map((item) => (
           <Button
-            href={item.href}
+            href={item.url}
             variant="button-link"
             size="small"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Icon name={item.icon} size="sm" />
-            <span class="contact-text">{item.name}</span>
+            <Icon name={item.id} size="sm" />
+            <span class="contact-text">{item.label}</span>
           </Button>
         ))
       }
     </div>
 
     <p class="footer-copyright text-center">
-      © {AUTHOR_INFO.fullName[lang]}, {currentYear}
+      © {author.person.fullName[lang]}, {currentYear}
     </p>
 
     {
       lang === 'ru' && (
         <div class="footer-legal text-center">
           <p>
-            Самозанятый {AUTHOR_INFO.fullName.ru} • ИНН {CONTACTS.inn}
+            {contacts.owner.status} {contacts.owner.fullName} • ИНН {contacts.owner.inn}
           </p>
           <p>
-            Тел.: <a href={CONTACTS.phone.href}>{CONTACTS.phone.display}</a> • E-mail:{' '}
-            <a href={CONTACTS.email.href}>{CONTACTS.email.display}</a> •{' '}
+            Тел.: <a href={contacts.phone.href}>{contacts.phone.display}</a> • E-mail:{' '}
+            <a href={contacts.email.href}>{contacts.email.display}</a> •{' '}
             <a href="/oferta/">Договор оферты и политика конфиденциальности</a>
           </p>
         </div>

@@ -1,0 +1,124 @@
+kind: navigation
+
+tutorLinks:
+  - href: /
+    label: Обучение
+    isHome: true
+  - href: /about/
+    label: Обо мне
+  - href: /articles/learning/
+    label: Материалы
+  - href: /faq/
+    label: Вопросы
+  - href: /contact/
+    label: Контакты
+
+footerTutorLinks:
+  - href: /
+    label: Индивидуальные уроки
+  - href: /metodika/
+    label: Методика преподавания
+  - href: /about/
+    label: Обо мне и квалификация
+  - href: /articles/learning/
+    label: Полезные материалы
+  - href: /faq/
+    label: Вопросы об обучении
+  - href: /contact/
+    label: Запись на занятия
+
+translationRoutes:
+  - slug: ''
+    langs: [ru, fi, en]
+    navLabels:
+      ru: Перевод
+      fi: Etusivu
+      en: Home
+    footerLabels:
+      ru: Услуги перевода
+      fi: Käännöspalvelut
+      en: Translation Services
+
+  - slug: interpreting/
+    langs: [ru, fi, en]
+    navLabels:
+      ru: Устный
+      fi: Tulkkaus
+      en: Interpreting
+    footerLabels:
+      ru: Устный перевод
+      fi: Tulkkaus
+      en: Interpreting
+
+  - slug: written/
+    langs: [ru, fi, en]
+    navLabels:
+      ru: Письменный
+      fi: Käännökset
+      en: Translation
+    footerLabels:
+      ru: Письменный перевод
+      fi: Kirjalliset käännökset
+      en: Written Translation
+
+  - slug: certification/
+    langs: [ru]
+    footerLabels:
+      ru: Заверение перевода
+
+  - slug: apostille/
+    langs: [ru]
+    footerLabels:
+      ru: Проставление апостиля
+
+  - slug: assignments/
+    langs: [ru, fi]
+    footerLabels:
+      ru: Поручения и документы в СПб
+      fi: Toimeksiannot
+
+  - slug: price/
+    langs: [ru, fi, en]
+    navLabels:
+      ru: Цена
+      fi: Hinnasto
+      en: Pricing
+    footerLabels:
+      ru: Стоимость перевода
+      fi: Hinnasto
+      en: Pricing
+
+  - slug: faq/
+    langs: [ru, fi]
+    navLabels:
+      ru: Вопросы
+      fi: Kysymykset
+    footerLabels:
+      ru: Вопросы о переводе
+      fi: Usein kysytyt kysymykset
+
+  - slug: contact/
+    langs: [ru, fi, en]
+    navLabels:
+      ru: Контакты
+      fi: Yhteys
+      en: Contact
+    footerLabels:
+      ru: Заказать перевод
+      fi: Ota yhteyttä
+      en: Contact
+
+extraTranslationFooterLinks:
+  ru:
+    - href: /articles/translation/
+      label: Заметки о финском языке
+      insertBeforeHref: /translation/faq/
+  fi: []
+  en: []
+
+switchTexts:
+  toTranslation: Услуги перевода →
+  toTutor:
+    ru: ← Преподавание финского языка
+    fi: ← Kielen opetus (RU)
+    en: ← Language Tutoring (RU)

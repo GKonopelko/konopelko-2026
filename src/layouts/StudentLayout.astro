@@ -1,35 +1,16 @@
 ---
+import type { CollectionEntry } from 'astro:content';
 import Button from '../components/ui/Button.astro';
 import Card from '../components/ui/Card.astro';
 import Icon from '../components/ui/Icon.astro';
 import Section from '../components/ui/Section.astro';
 import FlexRow from '../components/ui/FlexRow.astro';
 import BaseLayout from './BaseLayout.astro';
-import { CONTACTS } from '../data/contacts';
-import { RATES, formatEur } from '../data/prices';
+import { getContacts, getPricing, formatEurPair } from '../lib/globals';
 
-export interface ScheduleItem {
-  student?: string; // Имя (если учеников несколько)
-  times: string[]; // Строки расписания
-}
+export type Props = CollectionEntry<'students'>['data'];
 
-export interface MaterialItem {
-  title: string;
-  label: string;
-  url: string;
-}
-
-export interface Props {
-  title: string;
-  description?: string;
-  schedules: ScheduleItem[];
-  materials: MaterialItem[];
-  showTeams?: boolean;
-  paymentStatusUrl?: string; // Ссылка на таблицу состояния оплаты
-  showPaymentStatus?: boolean; // Показывать ли кнопку «Состояние оплаты» (по умолчанию да)
-  showProdamus?: boolean; // Показывать ли карточки Prodamus
-  showSbp?: boolean; // Показывать ли СБП
-}
+const [contacts, pricing] = await Promise.all([getContacts(), getPricing()]);
 
 const {
   title,
@@ -41,37 +22,22 @@ const {
   showPaymentStatus = true,
   showProdamus = false,
   showSbp = true,
+  customPayments = [],
 } = Astro.props;
 
-// Общая ссылка-приглашение в Teams
-const TEAMS_INVITE_URL = 'https://teams.live.com/l/invite/FEAjqn2pr4HPjTviw?v=g1';
+const TEAMS_INVITE_URL = 'https://live.com';
 
-// Единый список тарифов Prodamus для зарубежных карт (цены в € синхронизированы с prices.ts)
-const PRODAMUS_TARIFFS = [
-  {
-    title: 'Одинарный урок',
-    priceEur: formatEur(RATES.tutor.single),
-    url: 'https://link.payform.ru/?paymentLinkId=e715b22c-b548-4c40-ad3a-abf38e5992ec',
-  },
-  {
-    title: 'Сдвоенный урок',
-    priceEur: formatEur(RATES.tutor.double),
-    url: 'https://link.payform.ru/?paymentLinkId=96175061-344c-4918-8dd0-98523cb4aeab',
-  },
-  {
-    title: 'Абонемент Базовый',
-    priceEur: formatEur(RATES.tutor.subSingle),
-    url: 'https://link.payform.ru/?paymentLinkId=3ed9f25e-404f-4c42-b9b4-40fd068e8330',
-  },
-  {
-    title: 'Абонемент Интенсив',
-    priceEur: formatEur(RATES.tutor.subDouble),
-    url: 'https://link.payform.ru/?paymentLinkId=a98bf6b1-9a34-4206-ac53-b37f29ab348b',
-  },
-];
+const prodamusTariffs = pricing.tutor
+  .filter((plan) => plan.active && Boolean(plan.payUrl))
+  .map((plan) => ({
+    title: plan.title,
+    priceEur: formatEurPair({ rub: plan.rub, eur: plan.eur }, 'en'),
+    url: plan.payUrl!,
+  }));
 
 const hasPaymentStatus = showPaymentStatus && Boolean(paymentStatusUrl) && paymentStatusUrl !== '#';
-const hasPaymentSection = showSbp || hasPaymentStatus || showProdamus || Astro.slots.has('payment');
+const hasCustomPayments = customPayments.length > 0;
+const hasPaymentSection = showSbp || hasPaymentStatus || showProdamus || hasCustomPayments;
 ---
 
 <BaseLayout title={title} description={description} noindex={true}>
@@ -81,13 +47,12 @@ const hasPaymentSection = showSbp || hasPaymentStatus || showProdamus || Astro.s
     </div>
   </Section>
 
-  <!-- Блок расписания (подстраивается под 1 или нескольких учеников) -->
   <Section>
     <h2>Расписание занятий</h2>
     <FlexRow>
       {
         schedules.map((item) => (
-          <Card variant={schedules.length === 1 ? 'wide' : undefined}>
+          <Card variant={schedules.length === 1 ? 'wide' : 'default'}>
             {item.student && <h3>{item.student}</h3>}
             <div class="schedule-times">
               {item.times.map((time) => (
@@ -100,7 +65,6 @@ const hasPaymentSection = showSbp || hasPaymentStatus || showProdamus || Astro.s
     </FlexRow>
   </Section>
 
-  <!-- Блок подключения и материалов -->
   <Section>
     <h2>Материалы и подключение</h2>
     <FlexRow>
@@ -134,14 +98,13 @@ const hasPaymentSection = showSbp || hasPaymentStatus || showProdamus || Astro.s
     </FlexRow>
   </Section>
 
-  <!-- Общие словари для всех учеников -->
   <Section>
     <h2>Полезные ресурсы</h2>
     <FlexRow>
       <Card>
         <h3>Формы склонения слов</h3>
         <Button
-          href="https://fi.wiktionary.org/wiki/Wikisanakirja:Etusivu"
+          href="https://wiktionary.org"
           target="_blank"
           rel="noopener noreferrer"
           variant="button-link"
@@ -153,7 +116,7 @@ const hasPaymentSection = showSbp || hasPaymentStatus || showProdamus || Astro.s
       <Card>
         <h3>Поиск форм глаголов</h3>
         <Button
-          href="https://www.verbix.com/find-verb/"
+          href="https://verbix.com"
           target="_blank"
           rel="noopener noreferrer"
           variant="button-link"
@@ -164,23 +127,23 @@ const hasPaymentSection = showSbp || hasPaymentStatus || showProdamus || Astro.s
     </FlexRow>
   </Section>
 
-  <!-- Блок оплаты -->
   {
     hasPaymentSection && (
       <Section>
         <h2>Оплата</h2>
 
-        {/* 1-я строка: Перевод по СБП и Состояние оплаты */}
         {(showSbp || hasPaymentStatus) && (
           <FlexRow>
             {showSbp && (
               <Card>
-                <h3>Перевод по СБП (Т-Банк)</h3>
-                <p>{CONTACTS.phone.display} (Григорий Викторович К.)</p>
+                <h3>Перевод по СБП ({contacts.sbp.bank})</h3>
+                <p>
+                  {contacts.sbp.phoneDisplay} ({contacts.sbp.recipient})
+                </p>
               </Card>
             )}
 
-            {hasPaymentStatus && (
+            {hasPaymentStatus && paymentStatusUrl && (
               <Card>
                 <Button
                   href={paymentStatusUrl}
@@ -195,11 +158,31 @@ const hasPaymentSection = showSbp || hasPaymentStatus || showProdamus || Astro.s
           </FlexRow>
         )}
 
-        {/* 2-я строка: Тарифы Prodamus (подключаются через showProdamus={true}) */}
-        {showProdamus && (
+        {hasCustomPayments && (
+          <FlexRow>
+            {customPayments.map((payment) => (
+              <Card>
+                <h3>{payment.title}</h3>
+                <p>
+                  <strong>{payment.priceLabel}</strong>
+                </p>
+                <Button
+                  href={payment.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="button-link"
+                >
+                  Оплатить <Icon name="credit-card" />
+                </Button>
+              </Card>
+            ))}
+          </FlexRow>
+        )}
+
+        {showProdamus && prodamusTariffs.length > 0 && (
           <>
             <FlexRow>
-              {PRODAMUS_TARIFFS.map((tariff) => (
+              {prodamusTariffs.map((tariff) => (
                 <Card>
                   <h3>{tariff.title}</h3>
                   <p>
@@ -222,12 +205,6 @@ const hasPaymentSection = showSbp || hasPaymentStatus || showProdamus || Astro.s
               списания может отличаться на 1–2 €.
             </p>
           </>
-        )}
-
-        {Astro.slots.has('payment') && (
-          <FlexRow>
-            <slot name="payment" />
-          </FlexRow>
         )}
       </Section>
     )

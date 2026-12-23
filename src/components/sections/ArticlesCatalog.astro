@@ -1,0 +1,193 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../ui/Section.astro';
+import Card from '../ui/Card.astro';
+import Button from '../ui/Button.astro';
+import { getAuthor } from '../../lib/globals';
+
+export type ArticleFilter = 'all' | 'learning' | 'translation';
+
+export interface Props {
+  filter?: ArticleFilter;
+}
+
+const { filter = 'all' } = Astro.props;
+const author = await getAuthor();
+
+const allArticles = await getCollection('articles', ({ data }) => {
+  const isPublished = import.meta.env.PROD ? !data.draft : true;
+  if (data.lang !== 'ru' || !isPublished) return false;
+  if (filter === 'all') return true;
+  return data.category === filter || data.category === 'both';
+});
+
+const sortedArticles = [...allArticles]
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((article) => ({
+    ...article,
+    cleanSlug: article.id.split('/').pop()!.replace(/\.md$/, ''),
+  }));
+
+const metaByFilter: Record<
+  ArticleFilter,
+  { heading: string; lead: string; title: string; description: string; path: string }
+> = {
+  all: {
+    heading: 'Полезные материалы',
+    lead: 'Статьи об изучении финского языка и заметки из практики переводчика.',
+    title: `Полезные материалы и заметки | ${author.person.shortName.ru}`,
+    description:
+      'Статьи об изучении финского языка, школьной программе Финляндии и практике устного и письменного перевода.',
+    path: '/articles/',
+  },
+  learning: {
+    heading: 'Материалы по изучению финского языка',
+    lead: 'Разбор грамматики, фонетики, подготовки к экзаменам и адаптации в Финляндии.',
+    title: `Изучение финского языка: статьи и разборы | ${author.person.shortName.ru}`,
+    description:
+      'Практические статьи об изучении финского языка, чередовании согласных, делении на слоги, собеседовании и финской школе.',
+    path: '/articles/learning/',
+  },
+  translation: {
+    heading: 'Заметки о финском языке и переводе',
+    lead: 'Статьи из практики устного, синхронного и письменного перевода с финского языка.',
+    title: `Перевод и финский язык: заметки переводчика | ${author.person.shortName.ru}`,
+    description:
+      'Заметки профессионального переводчика о работе с финским языком, транслитерации, пословицах и синхронном переводе.',
+    path: '/articles/translation/',
+  },
+};
+
+const currentMeta = metaByFilter[filter];
+const siteUrl = author.site.url;
+const collectionUrl = new URL(currentMeta.path, siteUrl).href;
+
+const articlesListSchema: Record<string, unknown>[] = [
+  {
+    '@type': 'CollectionPage',
+    '@id': `${collectionUrl}#collection`,
+    url: collectionUrl,
+    name: currentMeta.title,
+    description: currentMeta.description,
+    mainEntity: { '@id': `${collectionUrl}#itemlist` },
+    isPartOf: { '@id': `${siteUrl}/#business` },
+  },
+  {
+    '@type': 'ItemList',
+    '@id': `${collectionUrl}#itemlist`,
+    numberOfItems: sortedArticles.length,
+    itemListElement: sortedArticles.map((article, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: new URL(`/articles/${article.cleanSlug}/`, siteUrl).href,
+      name: article.data.title,
+    })),
+  },
+];
+
+const breadcrumbs =
+  filter === 'all'
+    ? [{ label: 'Материалы' }]
+    : [{ label: 'Материалы', href: '/articles/' }, { label: currentMeta.heading }];
+---
+
+<BaseLayout
+  title={currentMeta.title}
+  description={currentMeta.description}
+  schemaNodes={articlesListSchema}
+  breadcrumbs={breadcrumbs}
+>
+  <Section background="light">
+    <h1>{currentMeta.heading}</h1>
+    <p class="text-center">{currentMeta.lead}</p>
+
+    <div class="filter-tabs" role="navigation" aria-label="Разделы материалов">
+      <Button
+        href="/articles/"
+        variant="soft"
+        size="small"
+        class={filter === 'all' ? 'is-active' : ''}
+        aria-current={filter === 'all' ? 'page' : undefined}
+      >
+        Все материалы
+      </Button>
+      <Button
+        href="/articles/learning/"
+        variant="soft"
+        size="small"
+        class={filter === 'learning' ? 'is-active' : ''}
+        aria-current={filter === 'learning' ? 'page' : undefined}
+      >
+        Изучение финского
+      </Button>
+      <Button
+        href="/articles/translation/"
+        variant="soft"
+        size="small"
+        class={filter === 'translation' ? 'is-active' : ''}
+        aria-current={filter === 'translation' ? 'page' : undefined}
+      >
+        Перевод и язык
+      </Button>
+    </div>
+  </Section>
+
+  <Section>
+    {
+      sortedArticles.map((article) => (
+        <div class="article-item">
+          <Card variant="wide" href={`/articles/${article.cleanSlug}/`}>
+            <h2 class="text-left article-title">
+              {article.data.draft && <span class="draft-badge">Черновик</span>}
+              {article.data.title} →
+            </h2>
+            {article.data.description && (
+              <p class="text-left article-desc">{article.data.description}</p>
+            )}
+          </Card>
+        </div>
+      ))
+    }
+  </Section>
+</BaseLayout>
+
+<style>
+  .filter-tabs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .article-item {
+    display: flex;
+    width: 100%;
+  }
+
+  .article-title {
+    width: 100%;
+    font-size: var(--text-xl, 1.25rem);
+    margin-top: 0;
+  }
+
+  .article-desc {
+    width: 100%;
+    margin-bottom: 0;
+  }
+
+  .draft-badge {
+    display: inline-block;
+    background-color: #fef08a;
+    color: #854d0e;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.375rem;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+</style>

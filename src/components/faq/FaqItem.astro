@@ -1,4 +1,6 @@
 ---
+import { renderFaqAnswerHtml } from '../../lib/faq';
+
 export interface Props {
   question: string;
   answer: string;
@@ -6,15 +8,16 @@ export interface Props {
 }
 
 const { question, answer, class: className = '' } = Astro.props;
+const htmlAnswer = renderFaqAnswerHtml(answer);
 ---
 
 <details class={`faq-item ${className}`}>
   <summary class="faq-question">
     <span class="faq-question-text">{question}</span>
-    <span class="faq-icon">+</span>
+    <span class="faq-icon" aria-hidden="true">+</span>
   </summary>
   <div class="faq-answer">
-    <div set:html={answer} />
+    <div set:html={htmlAnswer} />
   </div>
 </details>
 
@@ -28,7 +31,7 @@ const { question, answer, class: className = '' } = Astro.props;
 
   .faq-question {
     display: flex;
-    justify-content: between;
+    justify-content: space-between;
     align-items: center;
     padding: 1.25rem;
     cursor: pointer;
@@ -81,7 +84,6 @@ const { question, answer, class: className = '' } = Astro.props;
     border-radius: var(--border-radius) var(--border-radius) 0 0;
   }
 
-  /* Адаптивность */
   @media (max-width: 768px) {
     .faq-question {
       padding: 1rem;

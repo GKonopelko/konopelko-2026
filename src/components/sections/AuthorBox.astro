@@ -1,19 +1,20 @@
 ---
-import { AUTHOR_INFO } from '../../data/author';
+import { getAuthor } from '../../lib/globals';
 
 interface Props {
   category?: 'learning' | 'translation' | 'both';
 }
 
 const { category = 'both' } = Astro.props;
-const bioText = AUTHOR_INFO.bioByCategory[category];
+const author = await getAuthor();
+const bioText = author.person.bioByCategory[category];
 ---
 
 <aside class="author-box" aria-label="Об авторе статьи">
-  <a href={AUTHOR_INFO.aboutPath} class="author-avatar-link" aria-hidden="true" tabindex="-1">
+  <a href={author.site.aboutPath} class="author-avatar-link" aria-hidden="true" tabindex="-1">
     <img
-      src={AUTHOR_INFO.avatar}
-      alt={AUTHOR_INFO.shortName.ru}
+      src={author.site.avatarPath}
+      alt={author.person.shortName.ru}
       width="56"
       height="56"
       loading="lazy"
@@ -22,9 +23,9 @@ const bioText = AUTHOR_INFO.bioByCategory[category];
   </a>
   <div class="author-content">
     <p>
-      <a href={AUTHOR_INFO.aboutPath}><strong>{AUTHOR_INFO.shortName.ru}</strong></a><br />
+      <a href={author.site.aboutPath}><strong>{author.person.shortName.ru}</strong></a><br />
       {bioText}{' '}
-      <a href={AUTHOR_INFO.aboutPath}>Об авторе →</a>
+      <a href={author.site.aboutPath}>Об авторе →</a>
     </p>
   </div>
 </aside>

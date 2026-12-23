@@ -1,83 +1,50 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroSection from '../components/sections/HeroSection.astro';
+import PricingSection from '../components/sections/PricingSection.astro';
 import Section from '../components/ui/Section.astro';
 import FlexRow from '../components/ui/FlexRow.astro';
 import CTASection from '../components/sections/CTASection.astro';
 import FaqPreview from '../components/faq/FaqPreview.astro';
 import Icon from '../components/ui/Icon.astro';
 import Card from '../components/ui/Card.astro';
-import { AUTHOR_INFO } from '../data/author';
-import { PRICING, RATES, PRICES, TUTOR_PLANS, formatDuration } from '../data/prices';
-import { createServiceNode } from '../data/schema';
+import { getAuthor, getPricing } from '../lib/globals';
+import { createServiceNode } from '../lib/schema';
+import { getFaqForPlacement } from '../lib/faq';
 
-const years = AUTHOR_INFO.experienceYears;
+const [author, pricing, homeFaq] = await Promise.all([
+  getAuthor(),
+  getPricing(),
+  getFaqForPlacement('/', 'ru'),
+]);
 
-const pageTitle = `Репетитор финского языка | Индивидуальные уроки онлайн с ${AUTHOR_INFO.shortName.ru}`;
+const years = author.person.experienceYears;
+
+const pageTitle = `Репетитор финского языка | Индивидуальные уроки онлайн с ${author.person.shortName.ru}`;
 const pageDescription = `Профессиональный репетитор финского с ${years}-летним опытом. Подготовка к YKI, переезду, работе в Финляндии. Индивидуальные онлайн-уроки. Начните говорить по-фински!`;
 
-const activePlans = TUTOR_PLANS.filter((plan) => plan.isActive);
-const singlePlans = activePlans.filter((plan) => plan.group === 'single');
-const packagePlans = activePlans.filter((plan) => plan.group === 'package');
+const activePlans = pricing.tutor.filter((plan) => plan.active && plan.rub > 0);
+const tutorServiceNodes = await Promise.all(
+  activePlans.map((plan) =>
+    createServiceNode({
+      name: plan.title,
+      description: plan.description,
+      path: '/',
+      serviceType: plan.group === 'package' ? 'Языковые курсы' : 'Репетиторство по финскому языку',
+      price: { rub: plan.rub, eur: plan.eur },
+      idSuffix: `service-${plan.id}`,
+    })
+  )
+);
 
-const tutorServiceNodes = [
-  createServiceNode({
-    name: `Индивидуальный онлайн-урок финского языка (${formatDuration(1)})`,
-    description: 'Разовый индивидуальный урок финского языка с дипломированным филологом.',
-    path: '/',
-    serviceType: 'Репетиторство по финскому языку',
-    priceRub: RATES.tutor.single,
-    idSuffix: 'service-single',
-  }),
-  createServiceNode({
-    name: `Сдвоенный онлайн-урок финского языка (${formatDuration(2)})`,
-    description: 'Углублённое индивидуальное занятие по финскому языку длительностью 100 минут.',
-    path: '/',
-    serviceType: 'Репетиторство по финскому языку',
-    priceRub: RATES.tutor.double,
-    idSuffix: 'service-double',
-  }),
-  createServiceNode({
-    name: `Абонемент на ${PRICING.packageLessons} уроков финского языка по ${formatDuration(1)}`,
-    description: 'Базовый абонемент на 8 индивидуальных занятий.',
-    path: '/',
-    serviceType: 'Языковые курсы',
-    priceRub: RATES.tutor.subSingle,
-    idSuffix: 'service-package-single',
-  }),
-  createServiceNode({
-    name: `Абонемент на ${PRICING.packageLessons} уроков финского языка по ${formatDuration(2)}`,
-    description: 'Интенсивный абонемент на 8 сдвоенных занятий.',
-    path: '/',
-    serviceType: 'Языковые курсы',
-    priceRub: RATES.tutor.subDouble,
-    idSuffix: 'service-package-double',
-  }),
-];
-
-const mainQuestions = [
-  {
-    question: 'Сколько времени нужно, чтобы выучить финский?',
-    answer:
-      'Для базового общения (уровень А2) обычно требуется 3–6 месяцев регулярных занятий. Для сдачи экзамена YKI на уровень B1 — около года при занятиях 2 раза в неделю и выполнении домашних заданий.',
-  },
-  {
-    question: 'Возможно ли обучение с нуля?',
-    answer:
-      'Да, конечно! Многие мои ученики начинают с полного нуля — с алфавита и правил чтения. С первых уроков мы подключаем живую разговорную практику, чтобы вы постепенно учились строить диалоги для жизни и работы без страха ошибок.',
-  },
-  {
-    question: 'Сколько стоят занятия?',
-    answer: `Разовый индивидуальный онлайн-урок (${formatDuration(1)}) стоит ${PRICES.ru.tutor.single}, сдвоенное занятие (${formatDuration(2)}) — ${PRICES.ru.tutor.double}. Абонемент на месяц (${PRICING.packageLessons} уроков): ${PRICES.ru.tutor.subSingle} за одинарные занятия или ${PRICES.ru.tutor.subDouble} за сдвоенные.`,
-  },
-];
+const previewQuestions = homeFaq.slice(0, 3);
 ---
 
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
   schemaNodes={tutorServiceNodes}
-  faqData={mainQuestions}
+  faqData={previewQuestions}
 >
   <HeroSection />
 
@@ -101,7 +68,7 @@ const mainQuestions = [
       </Card>
       <Card>
         <Icon name="award" />
-        <h3 id="prices">Языковая практика с опытным преподавателем</h3>
+        <h3>Языковая практика с опытным преподавателем</h3>
         <p>
           На каждом уроке тренируем разговорную речь и восприятие на слух. Доступно объясняю
           грамматику и тонкости языка.
@@ -110,53 +77,8 @@ const mainQuestions = [
     </FlexRow>
   </Section>
 
-  <!-- Форматы обучения -->
-  <Section background="light">
-    <h2>Форматы и стоимость обучения</h2>
-    <FlexRow>
-      {
-        singlePlans.length > 0 && (
-          <Card>
-            <Icon name="video" />
-            <h3>Разовый онлайн-урок</h3>
-            <ul>
-              {singlePlans.map((plan) => (
-                <li>
-                  <strong>
-                    {plan.title} — {plan.priceLabel}
-                  </strong>
-                  <br />
-                  <small>{plan.description}</small>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )
-      }
+  <PricingSection />
 
-      {
-        packagePlans.length > 0 && (
-          <Card variant="accent">
-            <Icon name="award" />
-            <h3>Абонемент на месяц</h3>
-            <ul>
-              {packagePlans.map((plan) => (
-                <li>
-                  <strong>
-                    {plan.title} — {plan.priceLabel}
-                  </strong>
-                  <br />
-                  <small>{plan.description}</small>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )
-      }
-    </FlexRow>
-  </Section>
-
-  <!-- Методика - краткое описание с ссылкой -->
   <Section>
     <h2>Эффективная методика обучения</h2>
     <p class="text-center">
@@ -187,7 +109,6 @@ const mainQuestions = [
     </FlexRow>
   </Section>
 
-  <!-- Для кого -->
   <Section background="light">
     <h2>Вам ко мне, если вы...</h2>
     <FlexRow>
@@ -227,7 +148,6 @@ const mainQuestions = [
     </FlexRow>
   </Section>
 
-  <!-- Отзывы -->
   <Section>
     <h2>Отзывы студентов</h2>
     <FlexRow>
@@ -269,11 +189,12 @@ const mainQuestions = [
   <Section background="light">
     <FaqPreview
       title="Часто спрашивают о финском"
-      questions={mainQuestions}
+      questions={previewQuestions}
       showMoreLink="/faq/"
       limit={3}
     />
   </Section>
+
   <Section>
     <Card variant="wide-accent">
       <h3>Услуги переводчика финского языка</h3>

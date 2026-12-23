@@ -1,8 +1,10 @@
 ---
 import Button from '../ui/Button.astro';
 import Icon, { type Props as IconProps } from '../ui/Icon.astro';
-import { CTA_PRESETS, type CtaPresetKey } from '../../data/author';
-import { getNavigationState } from '../../data/navigation';
+import { getCta } from '../../lib/globals';
+import { getNavigationState } from '../../lib/navigation';
+
+export type CtaPresetKey = 'learning' | 'translation' | 'both';
 
 export interface Props {
   preset?: CtaPresetKey;
@@ -14,9 +16,14 @@ export interface Props {
   iconName?: IconProps['name'];
 }
 
-const { lang, isTranslation } = getNavigationState(Astro.url.pathname);
+const [ctaData, { lang, isTranslation }] = await Promise.all([
+  getCta(),
+  getNavigationState(Astro.url.pathname),
+]);
+
 const defaultPresetKey: CtaPresetKey = isTranslation ? 'translation' : 'learning';
-const activePreset = CTA_PRESETS[Astro.props.preset ?? defaultPresetKey][lang];
+const presetGroup = ctaData.presets[Astro.props.preset ?? defaultPresetKey];
+const activePreset = presetGroup[lang] ?? presetGroup.ru;
 
 const {
   badgeText = activePreset.badge,

@@ -10,32 +10,47 @@ import { Image } from 'astro:assets';
 import diplomiImg from '../assets/images/diplomi.jpg';
 import todistusHYImg from '../assets/images/todistusHY.jpeg';
 import todistusHKKKImg from '../assets/images/todistusHKKK.jpeg';
-import { AUTHOR_INFO } from '../data/author';
+import { getAuthor } from '../lib/globals';
+import { getFaqForPlacement } from '../lib/faq';
 
-const years = AUTHOR_INFO.experienceYears;
+const [author, aboutFaq, fallbackFaq] = await Promise.all([
+  getAuthor(),
+  getFaqForPlacement('/about/', 'ru'),
+  getFaqForPlacement('/', 'ru'),
+]);
 
-const pageTitle = `О преподавателе и переводчике финского языка ${AUTHOR_INFO.shortName.ru} | Образование и опыт`;
+const years = author.person.experienceYears;
+const previewQuestions = (aboutFaq.length > 0 ? aboutFaq : fallbackFaq).slice(0, 3);
+
+const pageTitle = `О преподавателе и переводчике финского языка ${author.person.shortName.ru} | Образование и опыт`;
 const pageDescription = `Филолог СПбГУ со стажировкой в Хельсинкском университете. Более ${years} лет опыта преподавания финского языка и профессиональных устных и письменных переводов в Санкт-Петербурге и онлайн.`;
 
-const aboutQuestions = [
+const certificates = [
   {
-    question: 'Какой у вас опыт преподавания?',
-    answer: `Более ${years} лет преподавания финского языка. Работал в СПбГУ, ФИНЭК, вел корпоративное обучение и частную практику. Готовлю к сдаче государственного экзамена YKI на всех уровнях (A1–C2).`,
+    src: diplomiImg,
+    alt: `Диплом СПбГУ: филолог, преподаватель, переводчик финского языка — ${author.person.shortName.ru}`,
+    caption: 'Диплом СПбГУ',
+    subcaption: '(филологический факультет)',
+    zoomClass: 'zoom-left',
   },
   {
-    question: 'По какой методике вы работаете?',
-    answer:
-      'Индивидуальный подход с упором на разговорную практику и понимание логики языка через наглядные авторские схемы и опорные примеры. Использую учебник "Suomen Mestari", материалы Yle и собственные разработки, подбирая баланс практики и теории под ваши задачи.',
+    src: todistusHYImg,
+    alt: 'Сертификат стажировки в Хельсинкском университете (гуманитарный факультет)',
+    caption: 'Сертификат Хельсинкского университета',
+    subcaption: '(гуманитарный факультет)',
+    zoomClass: '',
   },
   {
-    question: 'Какое у вас образование и квалификация переводчика?',
-    answer:
-      'Филологическое образование СПбГУ по специальности "Финский язык и литература", стажировка в Хельсинкском университете и Хельсинкской высшей школе экономики. Статус дипломированного переводчика позволяет заверять переводы у любого нотариуса в Санкт-Петербурге.',
+    src: todistusHKKKImg,
+    alt: 'Сертификат Хельсинкской высшей школы экономики по внешнеэкономической деятельности',
+    caption: 'Сертификат Хельсинкской высшей школы экономики',
+    subcaption: '(ВЭД и коммерция)',
+    zoomClass: 'zoom-right',
   },
 ];
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription} faqData={aboutQuestions}>
+<BaseLayout title={pageTitle} description={pageDescription} faqData={previewQuestions}>
   <Section>
     <h1>Обо мне</h1>
     <p>
@@ -55,7 +70,6 @@ const aboutQuestions = [
     </p>
   </Section>
 
-  <!-- Мой путь в язык -->
   <Section background="light">
     <h2>Мой путь в язык</h2>
     <p>
@@ -75,7 +89,6 @@ const aboutQuestions = [
     </p>
   </Section>
 
-  <!-- Образование и квалификация -->
   <Section>
     <h2>Образование и квалификация</h2>
     <ul>
@@ -103,59 +116,32 @@ const aboutQuestions = [
     </ul>
 
     <FlexRow>
-      <Card class="card-with-zoom">
-        <Image
-          src={diplomiImg}
-          alt={`Диплом СПбГУ: филолог, преподаватель, переводчик финского языка — ${AUTHOR_INFO.shortName.ru}`}
-          width={600}
-          loading="lazy"
-          class="zoom-photo zoom-left"
-          onclick="openModal(this.src, this.alt)"
-        />
-        <p><strong>Диплом СПбГУ</strong> (филологический факультет)</p>
-      </Card>
-
-      <Card class="card-with-zoom">
-        <Image
-          src={todistusHYImg}
-          alt="Сертификат стажировки в Хельсинкском университете (гуманитарный факультет)"
-          width={600}
-          loading="lazy"
-          class="zoom-photo"
-          onclick="openModal(this.src, this.alt)"
-        />
-        <p><strong>Сертификат Хельсинкского университета</strong> (гуманитарный факультет)</p>
-      </Card>
-
-      <Card class="card-with-zoom">
-        <Image
-          src={todistusHKKKImg}
-          alt="Сертификат Хельсинкской высшей школы экономики по внешнеэкономической деятельности"
-          width={600}
-          loading="lazy"
-          class="zoom-photo zoom-right"
-          onclick="openModal(this.src, this.alt)"
-        />
-        <p><strong>Сертификат Хельсинкской высшей школы экономики</strong> (ВЭД и коммерция)</p>
-      </Card>
-    </FlexRow>
-
-    <dialog id="diploma-modal" onclick="this.close()">
-      <img id="modal-img" src="" alt="" />
-    </dialog>
-
-    <script is:inline>
-      function openModal(src, alt) {
-        const dialog = document.getElementById('diploma-modal');
-        const img = document.getElementById('modal-img');
-        img.src = src;
-        img.alt = alt;
-        dialog.showModal();
+      {
+        certificates.map((cert) => (
+          <Card class="card-with-zoom">
+            <details class="diploma-details">
+              <summary class="diploma-summary" aria-label={`Увеличить: ${cert.caption}`}>
+                <Image
+                  src={cert.src}
+                  alt={cert.alt}
+                  width={600}
+                  loading="lazy"
+                  class={`zoom-photo ${cert.zoomClass}`.trim()}
+                />
+                <span class="diploma-overlay" aria-hidden="true">
+                  <Image src={cert.src} alt="" width={1200} class="diploma-full" />
+                </span>
+              </summary>
+            </details>
+            <p class="diploma-caption">
+              <strong>{cert.caption}</strong> {cert.subcaption}
+            </p>
+          </Card>
+        ))
       }
-    </script>
+    </FlexRow>
   </Section>
 
-  <!-- С кем я работаю -->
   <Section background="light">
     <h2>С кем я работаю</h2>
     <p>
@@ -183,7 +169,6 @@ const aboutQuestions = [
     </ul>
   </Section>
 
-  <!-- Мои принципы работы -->
   <Section>
     <h2>Мои принципы работы</h2>
     <FlexRow>
@@ -220,7 +205,6 @@ const aboutQuestions = [
     </FlexRow>
   </Section>
 
-  <!-- Моя методика преподавания -->
   <Section background="light">
     <h2>Моя методика преподавания</h2>
     <p>
@@ -246,7 +230,6 @@ const aboutQuestions = [
     </ul>
   </Section>
 
-  <!-- Философия обучения -->
   <Section>
     <h2>Философия обучения</h2>
     <p>
@@ -265,7 +248,7 @@ const aboutQuestions = [
   <Section background="light">
     <FaqPreview
       title="Часто спрашивают о финском"
-      questions={aboutQuestions}
+      questions={previewQuestions}
       showMoreLink="/faq/"
       limit={3}
     />
@@ -273,19 +256,30 @@ const aboutQuestions = [
 </BaseLayout>
 
 <style>
-  :global(.card-with-zoom) {
-    overflow: visible !important;
+  .card-with-zoom {
+    overflow: visible;
     position: relative;
     z-index: 1;
-    display: flex;
-    flex-direction: column;
     justify-content: space-between;
   }
 
-  :global(.card-with-zoom:hover) {
+  .card-with-zoom:hover,
+  .card-with-zoom:has(.diploma-details[open]) {
     z-index: 1000;
   }
 
+  .diploma-details {
+    width: 100%;
+  }
+
+  .diploma-summary {
+    list-style: none;
+    cursor: zoom-in;
+    display: block;
+  }
+  .diploma-summary::-webkit-details-marker {
+    display: none;
+  }
   .zoom-photo {
     width: 100%;
     height: 210px;
@@ -296,21 +290,41 @@ const aboutQuestions = [
     border-radius: var(--border-radius);
     box-shadow: var(--shadow);
     transition: var(--transition);
-    cursor: zoom-in;
     display: block;
     margin-bottom: 0.75rem;
     position: relative;
     z-index: 2;
   }
-
-  .card-with-zoom p {
+  .diploma-caption {
     position: relative;
     z-index: 1;
     margin-bottom: 0;
   }
-
+  .diploma-overlay {
+    display: none;
+  }
+  .diploma-details[open] .diploma-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgb(0 0 0 / 80%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    cursor: zoom-out;
+  }
+  .diploma-full {
+    max-width: 92vw;
+    max-height: 90vh;
+    width: auto;
+    height: auto;
+    border-radius: var(--border-radius-lg);
+    background: var(--background-white);
+    padding: 0.5rem;
+  }
   @media (hover: hover) and (min-width: 768px) {
-    .zoom-photo:hover {
+    .diploma-details:not([open]) .zoom-photo:hover {
       transform: scale(1.65);
       z-index: 1001;
       background-color: var(--background-white);
@@ -318,34 +332,11 @@ const aboutQuestions = [
         0 12px 40px rgb(0 0 0 / 28%),
         0 0 0 1px var(--border-light);
     }
-
-    .zoom-left:hover {
+    .diploma-details:not([open]) .zoom-left:hover {
       transform-origin: left center;
     }
-
-    .zoom-right:hover {
+    .diploma-details:not([open]) .zoom-right:hover {
       transform-origin: right center;
     }
-  }
-
-  #diploma-modal {
-    border: none;
-    padding: 0;
-    background: transparent;
-    max-width: 92vw;
-    max-height: 92vh;
-    cursor: zoom-out;
-    margin: auto;
-  }
-
-  #diploma-modal::backdrop {
-    background: rgb(0 0 0 / 75%);
-  }
-
-  #modal-img {
-    max-width: 100%;
-    max-height: 90vh;
-    border-radius: var(--border-radius-lg);
-    display: block;
   }
 </style>

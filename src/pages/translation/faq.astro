@@ -3,21 +3,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Section from '../../components/ui/Section.astro';
 import FaqSection from '../../components/faq/FaqSection.astro';
 import CTASection from '../../components/sections/CTASection.astro';
-import { getCollection } from 'astro:content';
-import type { CollectionEntry } from 'astro:content';
-import { parseQuestions } from '../../lib/markdown';
+import { getFaqByCategory } from '../../lib/faq';
+import { getAuthor } from '../../lib/globals';
 
-const faqCategories = await getCollection('faq', ({ data }) => data.category === 'translation');
-const sortedCategories = faqCategories.sort(
-  (a: CollectionEntry<'faq'>, b: CollectionEntry<'faq'>) => a.data.order - b.data.order
-);
+const [author, categoriesWithQuestions] = await Promise.all([
+  getAuthor(),
+  getFaqByCategory('translation', 'ru'),
+]);
 
-const categoriesWithQuestions = sortedCategories.map((category) => ({
-  ...category,
-  questions: parseQuestions(category.body),
-}));
-
-const pageTitle = 'Частые вопросы о переводе финского языка | Григорий Конопелько';
+const pageTitle = `Частые вопросы о переводе финского языка | ${author.person.shortName.ru}`;
 const pageDescription =
   'Ответы на популярные вопросы об устном и письменном переводе с финского и английского языков, стоимости, нотариальном заверении и оформлении документов для ВНЖ.';
 ---
@@ -40,8 +34,8 @@ const pageDescription =
       const background = index % 2 === 0 ? 'light' : 'white';
       return (
         <Section background={background}>
-          <h2>{category.data.title}</h2>
-          {category.data.description && <p class="text-center">{category.data.description}</p>}
+          <h2>{category.title}</h2>
+          {category.description && <p class="text-center">{category.description}</p>}
           <FaqSection questions={category.questions} />
         </Section>
       );

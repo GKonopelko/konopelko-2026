@@ -3,13 +3,13 @@ import Section from '../ui/Section.astro';
 import FlexRow from '../ui/FlexRow.astro';
 import Card from '../ui/Card.astro';
 import Icon from '../ui/Icon.astro';
-import { getNavigationState } from '../../data/navigation';
-import { AUTHOR_INFO } from '../../data/author';
+import { getNavigationState } from '../../lib/navigation';
+import { getAuthor, type SiteLang } from '../../lib/globals';
 
-type Lang = ReturnType<typeof getNavigationState>['lang'];
+const [author, { lang }] = await Promise.all([getAuthor(), getNavigationState(Astro.url.pathname)]);
 
-const { lang } = getNavigationState(Astro.url.pathname);
-const years = AUTHOR_INFO.experienceYears;
+const years = author.person.experienceYears;
+const universities = author.person.alumniOf[lang];
 
 interface ListItem {
   label: string;
@@ -29,7 +29,7 @@ interface ExperienceContent {
   clientsList: ListItem[];
 }
 
-const content: Record<Lang, ExperienceContent> = {
+const content: Record<SiteLang, ExperienceContent> = {
   ru: {
     title: 'Опыт и квалификация',
     lead: `Профессиональный устный и письменный переводчик финского языка с опытом работы более ${years} лет.`,
@@ -38,15 +38,15 @@ const content: Record<Lang, ExperienceContent> = {
     eduTitle: 'Профильное образование',
     eduList: [
       {
-        label: 'Санкт-Петербургский государственный университет (СПбГУ)',
+        label: universities[0] ?? 'Санкт-Петербургский государственный университет (СПбГУ)',
         text: 'филологический факультет, кафедра финно-угорской филологии (специальность: финский язык).',
       },
       {
-        label: 'Хельсинкский университет',
+        label: universities[1] ?? 'Хельсинкский университет (Helsingin yliopisto)',
         text: 'факультет гуманитарных наук, кафедра финского языка и литературы (обучение по обмену).',
       },
       {
-        label: 'Хельсинкская высшая школа экономики',
+        label: universities[2] ?? 'Хельсинкская высшая школа экономики (HKKK)',
         text: 'программа подготовки специалистов по внешнеэкономической деятельности.',
       },
     ],
@@ -95,15 +95,15 @@ const content: Record<Lang, ExperienceContent> = {
     eduTitle: 'Koulutus',
     eduList: [
       {
-        label: 'Pietarin valtionyliopisto (SPbU)',
+        label: universities[0] ?? 'Pietarin valtionyliopisto (SPbGU)',
         text: 'filologinen tiedekunta, suomalais-ugrilaisen filologian laitos (pääaineena suomen kieli).',
       },
       {
-        label: 'Helsingin yliopisto',
+        label: universities[1] ?? 'Helsingin yliopisto',
         text: 'humanistinen tiedekunta, suomen kielen ja kirjallisuuden laitos (vaihto-opiskelu).',
       },
       {
-        label: 'Helsingin kauppakorkeakoulu',
+        label: universities[2] ?? 'Helsingin kauppakorkeakoulu (HKKK)',
         text: 'ulkomaankaupan asiantuntijakoulutus.',
       },
     ],
@@ -152,15 +152,15 @@ const content: Record<Lang, ExperienceContent> = {
     eduTitle: 'Education',
     eduList: [
       {
-        label: 'Saint Petersburg State University (SPbU)',
+        label: universities[0] ?? 'Saint Petersburg State University (SPbSU)',
         text: 'Faculty of Philology, Department of Finno-Ugric Philology (Finnish Language).',
       },
       {
-        label: 'University of Helsinki',
+        label: universities[1] ?? 'University of Helsinki',
         text: 'Faculty of Arts, Department of Finnish Language and Literature (Exchange Program).',
       },
       {
-        label: 'Helsinki School of Economics',
+        label: universities[2] ?? 'Helsinki School of Economics (HSE)',
         text: 'Foreign Trade Specialist Program.',
       },
     ],

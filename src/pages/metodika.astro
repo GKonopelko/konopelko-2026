@@ -5,39 +5,23 @@ import FlexRow from '../components/ui/FlexRow.astro';
 import Card from '../components/ui/Card.astro';
 import Icon from '../components/ui/Icon.astro';
 import CTASection from '../components/sections/CTASection.astro';
-import { AUTHOR_INFO } from '../data/author';
 import FaqPreview from '../components/faq/FaqPreview.astro';
+import { getAuthor } from '../lib/globals';
+import { getFaqForPlacement } from '../lib/faq';
 
-const years = AUTHOR_INFO.experienceYears;
+const [author, methodFaq] = await Promise.all([
+  getAuthor(),
+  getFaqForPlacement('/metodika/', 'ru'),
+]);
 
-const pageTitle = `Методика преподавания финского языка | Репетитор ${AUTHOR_INFO.shortName.ru}`;
+const years = author.person.experienceYears;
+const previewQuestions = methodFaq.slice(0, 4);
+
+const pageTitle = `Методика преподавания финского языка | Репетитор ${author.person.shortName.ru}`;
 const pageDescription = `Авторская методика преподавания финского языка с ${years}-летним опытом. Индивидуальный подход, современные материалы, подготовка к YKI и переезду в Финляндию. Начните говорить по-фински!`;
-
-const methodQuestions = [
-  {
-    question: 'Сколько времени нужно чтобы выучить финский для работы?',
-    answer:
-      'Для работы в сфере обслуживания достаточно 6–8 месяцев до уровня B1. Для профессиональной деятельности в специфических областях (медицина, юриспруденция) — 1–1,5 года.',
-  },
-  {
-    question: 'Какие материалы используются в обучении?',
-    answer:
-      'Основные учебники: «Suomen Mestari» 1–4, «Harjoitus tekee mestarin». Аудирование: подкасты YLE, финское радио, современные сериалы. Видеоматериалы: новости Yle, обучающие ролики, интервью. Практика: реальные ситуации из жизни в Финляндии, статьи из финских СМИ.',
-  },
-  {
-    question: 'Подходит ли методика для начинающих с нуля?',
-    answer:
-      'Да, методика идеально подходит для начинающих. Начинаем с алфавита и базовых фраз, постепенно переходя к более сложным темам. Уже через 2–3 месяца студенты могут поддерживать простые диалоги.',
-  },
-  {
-    question: 'Как проходит контроль прогресса?',
-    answer:
-      'Провожу промежуточные тесты каждые 2 месяца, веду журнал успеваемости и корректирую программу по результатам. Вы сами увидите прогресс в увеличении словарного запаса и уверенности в общении.',
-  },
-];
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription} faqData={methodQuestions}>
+<BaseLayout title={pageTitle} description={pageDescription} faqData={previewQuestions}>
   <Section>
     <div class="header">
       <h1>Методика преподавания финского языка</h1>
@@ -49,7 +33,6 @@ const methodQuestions = [
     </div>
   </Section>
 
-  <!-- Ключевые принципы -->
   <Section>
     <h2>Ключевые принципы методики</h2>
     <FlexRow>
@@ -81,7 +64,6 @@ const methodQuestions = [
     </FlexRow>
   </Section>
 
-  <!-- Этапы обучения -->
   <Section background="light">
     <h2>Этапы обучения</h2>
     <FlexRow>
@@ -105,7 +87,7 @@ const methodQuestions = [
       </Card>
     </FlexRow>
   </Section>
-  <!-- Детальное описание -->
+
   <Section>
     <h2>Как строится учебный процесс</h2>
 
@@ -138,7 +120,6 @@ const methodQuestions = [
     </ul>
   </Section>
 
-  <!-- Учебные материалы -->
   <Section background="light">
     <h2>Используемые учебные материалы</h2>
     <FlexRow>
@@ -168,7 +149,6 @@ const methodQuestions = [
     </FlexRow>
   </Section>
 
-  <!-- Для кого подходит -->
   <Section>
     <h2>Для кого подходит моя методика</h2>
     <FlexRow>
@@ -208,9 +188,9 @@ const methodQuestions = [
   <Section background="light">
     <FaqPreview
       title="Часто спрашивают о финском"
-      questions={methodQuestions}
+      questions={previewQuestions}
       showMoreLink="/faq/"
-      limit={3}
+      limit={4}
     />
   </Section>
 </BaseLayout>

@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Section from '../../components/ui/Section.astro';
 import Card from '../../components/ui/Card.astro';
@@ -7,8 +7,8 @@ import FlexRow from '../../components/ui/FlexRow.astro';
 import CTASection from '../../components/sections/CTASection.astro';
 import AuthorBox from '../../components/sections/AuthorBox.astro';
 import TableOfContents from '../../components/ui/TableOfContents.astro';
-import { AUTHOR_INFO } from '../../data/author';
-import { createArticleNode } from '../../data/schema';
+import { getAuthor } from '../../lib/globals';
+import { createArticleNode } from '../../lib/schema';
 
 export async function getStaticPaths() {
   const articleEntries = await getCollection('articles', ({ data }) => {
@@ -36,19 +36,30 @@ export async function getStaticPaths() {
   });
 }
 
-const { entry, cleanSlug, relatedArticles } = Astro.props;
-const { Content, headings } = await entry.render();
+interface Props {
+  entry: CollectionEntry<'articles'>;
+  cleanSlug: string;
+  relatedArticles: Array<{
+    slug: string;
+    title: string;
+    description?: string | undefined;
+  }>;
+}
 
-const isLongEnough = (entry.body?.length || 0) > 3000;
+const { entry, cleanSlug, relatedArticles } = Astro.props;
+const [author, rendered] = await Promise.all([getAuthor(), render(entry)]);
+const { Content, headings } = rendered;
+
+const isLongEnough = (entry.body?.length ?? 0) > 3000;
 const showToc = entry.data.toc && isLongEnough;
 
 const wordsCount = entry.body ? entry.body.trim().split(/\s+/).length : 0;
 const readingMinutes = Math.ceil(wordsCount / 180);
 
-const category = entry.data.category || 'both';
+const category = entry.data.category;
 const pageTitle = entry.data.title;
 const pageDescription =
-  entry.data.description || `Полезные материалы от ${AUTHOR_INFO.shortName.ru}`;
+  entry.data.description ?? `Полезные материалы от ${author.person.shortName.ru}`;
 
 const formatDate = (date?: Date) =>
   date
@@ -66,12 +77,12 @@ const displayDateLabel = isUpdated
   ? `Обновлено: ${formatDate(entry.data.updatedDate)}`
   : formatDate(entry.data.pubDate);
 
-const articleNode = createArticleNode({
+const articleNode = await createArticleNode({
   title: entry.data.title,
   description: pageDescription,
   slug: cleanSlug,
-  pubDate: entry.data.pubDate,
-  updatedDate: entry.data.updatedDate,
+  ...(entry.data.pubDate !== undefined && { pubDate: entry.data.pubDate }),
+  ...(entry.data.updatedDate !== undefined && { updatedDate: entry.data.updatedDate }),
 });
 ---
 
@@ -82,7 +93,7 @@ const articleNode = createArticleNode({
   breadcrumbs={[
     {
       label: 'Материалы',
-      href: category === 'translation' ? '/articles/?cat=translation' : '/articles/?cat=learning',
+      href: category === 'translation' ? '/articles/translation/' : '/articles/learning/',
     },
     { label: entry.data.title },
   ]}
@@ -99,7 +110,7 @@ const articleNode = createArticleNode({
     <h1 class="text-left">{entry.data.title}</h1>
 
     <div class="article-meta text-left">
-      <a href={AUTHOR_INFO.aboutPath}>{AUTHOR_INFO.shortName.ru}</a>
+      <a href={author.site.aboutPath}>{author.person.shortName.ru}</a>
       {displayDateLabel && <span> · {displayDateLabel}</span>}
       {readingMinutes >= 2 && <span> · {readingMinutes} мин</span>}
     </div>

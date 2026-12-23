@@ -1,0 +1,63 @@
+---
+import Section from '../ui/Section.astro';
+import FlexRow from '../ui/FlexRow.astro';
+import Card from '../ui/Card.astro';
+import Icon from '../ui/Icon.astro';
+import { TUTOR_PLANS } from '../../data/prices';
+
+export interface Props {
+  title?: string;
+  background?: 'light' | 'white';
+}
+
+const { title = 'Форматы и стоимость обучения', background = 'light' } = Astro.props;
+
+const activePlans = TUTOR_PLANS.filter((plan) => plan.isActive);
+const singlePlans = activePlans.filter((plan) => plan.group === 'single');
+const packagePlans = activePlans.filter((plan) => plan.group === 'package');
+---
+
+<Section background={background}>
+  <h2 id="prices">{title}</h2>
+  <FlexRow>
+    {
+      singlePlans.length > 0 && (
+        <Card>
+          <Icon name="video" />
+          <h3>Разовый онлайн-урок</h3>
+          <ul>
+            {singlePlans.map((plan) => (
+              <li>
+                <strong>
+                  {plan.title} — {plan.priceLabel}
+                </strong>
+                <br />
+                <small>{plan.description}</small>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )
+    }
+
+    {
+      packagePlans.length > 0 && (
+        <Card variant="accent">
+          <Icon name="award" />
+          <h3>Абонемент на месяц</h3>
+          <ul>
+            {packagePlans.map((plan) => (
+              <li>
+                <strong>
+                  {plan.title} — {plan.priceLabel}
+                </strong>
+                <br />
+                <small>{plan.description}</small>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )
+    }
+  </FlexRow>
+</Section>

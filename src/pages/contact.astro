@@ -5,14 +5,20 @@ import FlexRow from '../components/ui/FlexRow.astro';
 import Card from '../components/ui/Card.astro';
 import FaqPreview from '../components/faq/FaqPreview.astro';
 import ContactCards from '../components/sections/ContactCards.astro';
-import { CONTACTS } from '../data/contacts';
-import { AUTHOR_INFO, SITE_META } from '../data/author';
-import { PRICING, PRICES, formatDuration } from '../data/prices';
+import { getAuthor, getContacts } from '../lib/globals';
+import { getFaqForPlacement } from '../lib/faq';
 
-const pageTitle = `Запись на уроки финского | Контакты репетитора ${AUTHOR_INFO.shortName.ru}`;
-const pageDescription = `Запишитесь на онлайн-урок финского языка по тел. ${CONTACTS.phone.display}. Индивидуальные занятия для учеников из России, Финляндии и других стран. WhatsApp, Telegram, Email.`;
+const [author, contacts, contactFaq] = await Promise.all([
+  getAuthor(),
+  getContacts(),
+  getFaqForPlacement('/contact/', 'ru'),
+]);
 
-const pageUrl = new URL(Astro.url.pathname, SITE_META.url).href;
+const pageTitle = `Запись на уроки финского | Контакты репетитора ${author.person.shortName.ru}`;
+const pageDescription = `Запишитесь на онлайн-урок финского языка по тел. ${contacts.phone.display}. Индивидуальные занятия для учеников из России, Финляндии и других стран. WhatsApp, Telegram, Email.`;
+
+const siteUrl = author.site.url;
+const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
 
 const contactPageNode: Record<string, unknown> = {
   '@type': 'ContactPage',
@@ -20,31 +26,17 @@ const contactPageNode: Record<string, unknown> = {
   url: pageUrl,
   name: pageTitle,
   description: pageDescription,
-  mainEntity: { '@id': `${SITE_META.url}/#business` },
+  mainEntity: { '@id': `${siteUrl}/#business` },
 };
 
-const contactQuestions = [
-  {
-    question: 'Сколько стоят занятия?',
-    answer: `Разовый онлайн-урок (${formatDuration(1)}) — ${PRICES.ru.tutor.single}, сдвоенное занятие (${formatDuration(2)}) — ${PRICES.ru.tutor.double}. Пакет из ${PRICING.packageLessons} уроков: ${PRICES.ru.tutor.subSingle} за одинарные или ${PRICES.ru.tutor.subDouble} за сдвоенные занятия.`,
-  },
-  {
-    question: 'Какой график занятий?',
-    answer: `Гибкий график: утренние, дневные или вечерние занятия 2–3 раза в неделю. Стандартный урок длится ${formatDuration(1)}, но для быстрого прогресса рекомендую сдвоенные уроки по ${formatDuration(2)} 2 раза в неделю. Работаю с 9:00 до 21:00 по московскому времени.`,
-  },
-  {
-    question: 'Как проходит первое занятие?',
-    answer:
-      'Отдельного короткого «пробного» созвона нет. Мы начинаем сразу с полноценного вводного занятия-диагностики: знакомимся, определяем ваш текущий уровень, фиксируем цели и сразу разбираем первую практическую тему.',
-  },
-];
+const previewQuestions = contactFaq.slice(0, 3);
 ---
 
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
   schemaNodes={[contactPageNode]}
-  faqData={contactQuestions}
+  faqData={previewQuestions}
 >
   <Section>
     <h1>Контакты и запись на занятия</h1>
@@ -91,7 +83,7 @@ const contactQuestions = [
     <Card variant="wide-accent">
       <h3>Почему выбирают меня:</h3>
       <p>
-        Преподаватель финского языка с опытом работы более {AUTHOR_INFO.experienceYears} лет. Эффективно
+        Преподаватель финского языка с опытом работы более {author.person.experienceYears} лет. Эффективно
         подтягиваю школьный финский, готовлю к YKI-тесту, поступлению в вузы Финляндии и учу с нуля. Результат
         достигается благодаря разговорной практике, системной грамматике и индивидуальному подходу.
       </p>
@@ -101,7 +93,7 @@ const contactQuestions = [
   <Section background="light">
     <FaqPreview
       title="Часто спрашивают о финском"
-      questions={contactQuestions}
+      questions={previewQuestions}
       showMoreLink="/faq/"
       limit={3}
     />

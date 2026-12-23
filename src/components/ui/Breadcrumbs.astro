@@ -1,5 +1,5 @@
 ---
-import { getNavigationState } from '../../data/navigation';
+import { getNavigationState } from '../../lib/navigation';
 
 export interface BreadcrumbItem {
   label: string;
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { items, includeHome = true, class: className = '' } = Astro.props;
-const { lang, breadcrumbHome } = getNavigationState(Astro.url.pathname);
+const { lang, breadcrumbHome } = await getNavigationState(Astro.url.pathname);
 
 const fullItems: BreadcrumbItem[] =
   includeHome && items[0]?.href !== breadcrumbHome.href ? [breadcrumbHome, ...items] : items;

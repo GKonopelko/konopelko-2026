@@ -1,0 +1,63 @@
+kind: author
+site:
+  url: 'https://konopelko.com'
+  avatarPath: '/images/grigori.webp'
+  ogImage: 'https://konopelko.com/images/grigori.webp'
+  aboutPath: '/about/'
+  businessName:
+    ru: 'Григорий Конопелько — репетитор и переводчик финского языка'
+    fi: 'Grigori Konopelko — Venäjän ja suomen kielen kääntäjä ja opettaja'
+    en: 'Grigori Konopelko — Finnish-Russian-English Translator & Tutor'
+  areaServed:
+    ru:
+      - 'Санкт-Петербург'
+      - 'Ленинградская область'
+      - 'Россия'
+      - 'Финляндия'
+      - 'Онлайн по всему миру'
+    fi:
+      - 'Pietari'
+      - 'Leningradin alue'
+      - 'Venäjä'
+      - 'Suomi'
+      - 'Etäpalvelut maailmanlaajuisesti'
+    en:
+      - 'Saint Petersburg'
+      - 'Russia'
+      - 'Finland'
+      - 'Online Worldwide'
+person:
+  shortName:
+    ru: 'Григорий Конопелько'
+    fi: 'Grigori Konopelko'
+    en: 'Grigori Konopelko'
+  fullName:
+    ru: 'Конопелько Григорий Викторович'
+    fi: 'Grigori Konopelko'
+    en: 'Grigori Konopelko'
+  jobTitle:
+    ru: 'Преподаватель и переводчик финского и английского языков'
+    fi: 'Suomen ja venäjän kielen opettaja ja kääntäjä'
+    en: 'Finnish-Russian-English Translator, Interpreter & Language Tutor'
+  experienceYears: 20
+  knowsLanguage:
+    - ru
+    - fi
+    - en
+  alumniOf:
+    ru:
+      - 'Санкт-Петербургский государственный университет (СПбГУ)'
+      - 'Хельсинкский университет (Helsingin yliopisto)'
+      - 'Хельсинкская высшая школа экономики (HKKK)'
+    fi:
+      - 'Pietarin valtionyliopisto (SPbGU)'
+      - 'Helsingin yliopisto'
+      - 'Helsingin kauppakorkeakoulu (HKKK)'
+    en:
+      - 'Saint Petersburg State University (SPbSU)'
+      - 'University of Helsinki'
+      - 'Helsinki School of Economics (HSE)'
+  bioByCategory:
+    learning: 'Преподаватель финского языка. Помогаю взрослым и школьникам понять логику языка и подготовиться к экзамену YKI.'
+    translation: 'Дипломированный переводчик финского и английского языков. Выполняю всевозможные письменные и устные переводы.'
+    both: 'Преподаватель и переводчик финского языка. Помогаю выучить язык и делаю официальные переводы.'

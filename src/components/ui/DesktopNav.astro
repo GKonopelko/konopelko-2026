@@ -1,9 +1,9 @@
 ---
-import { getNavigationState } from '../../data/navigation';
+import { getNavigationState, normalizePath } from '../../lib/navigation';
 import Button from './Button.astro';
 
 const pathname = Astro.url.pathname;
-const { lang, links: currentLinks } = getNavigationState(pathname);
+const { lang, links: currentLinks } = await getNavigationState(pathname);
 
 const navAriaLabel = {
   ru: 'Основная навигация',
@@ -11,15 +11,14 @@ const navAriaLabel = {
   en: 'Main navigation',
 }[lang];
 
-const normalize = (path: string) => path.split('?')[0].replace(/\/+$/, '') || '/';
-const currentPath = normalize(pathname);
+const currentPath = normalizePath(pathname);
 ---
 
 <nav class="nav-desktop" aria-label={navAriaLabel}>
   <div class="nav-links">
     {
       currentLinks.map((link) => {
-        const isActive = currentPath === normalize(link.href);
+        const isActive = currentPath === normalizePath(link.href);
         return (
           <Button
             href={link.href}

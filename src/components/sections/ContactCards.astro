@@ -3,10 +3,13 @@ import FlexRow from '../ui/FlexRow.astro';
 import Card from '../ui/Card.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import { CONTACTS } from '../../data/contacts';
-import { getNavigationState } from '../../data/navigation';
+import { getContacts } from '../../lib/globals';
+import { getNavigationState } from '../../lib/navigation';
 
-const { lang } = getNavigationState(Astro.url.pathname);
+const [contacts, { lang }] = await Promise.all([
+  getContacts(),
+  getNavigationState(Astro.url.pathname),
+]);
 
 const titles = {
   ru: { phone: 'Телефон', messengers: 'Мессенджеры' },
@@ -18,35 +21,35 @@ const titles = {
 <FlexRow>
   <Card>
     <h3>{titles[lang].phone}</h3>
-    <Button href={CONTACTS.phone.href} variant="button-link" size="large">
+    <Button href={contacts.phone.href} variant="button-link" size="large">
       <Icon name="phone" size="sm" />
-      {CONTACTS.phone.display}
+      {contacts.phone.display}
     </Button>
-    <p>{CONTACTS.phone.hours[lang]}</p>
+    <p>{contacts.phone.hours[lang]}</p>
   </Card>
 
   <Card>
     <h3>Email</h3>
-    <Button href={CONTACTS.email.href} variant="button-link" size="large">
+    <Button href={contacts.email.href} variant="button-link" size="large">
       <Icon name="email" size="sm" />
-      {CONTACTS.email.display}
+      {contacts.email.display}
     </Button>
   </Card>
 
   <Card>
     <h3>{titles[lang].messengers}</h3>
     {
-      CONTACTS.messengers.map((item) => (
+      contacts.messengers.map((item) => (
         <div class="messenger-buttons">
           <Button
-            href={item.href}
+            href={item.url}
             variant="button-link"
             size="large"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Icon name={item.icon} size="sm" />
-            {item.name}
+            <Icon name={item.id} size="sm" />
+            {item.label}
           </Button>
         </div>
       ))

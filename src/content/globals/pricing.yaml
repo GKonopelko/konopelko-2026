@@ -1,0 +1,74 @@
+kind: pricing
+
+# 1. ОБУЧЕНИЕ ФИНСКОМУ ЯЗЫКУ
+tutor:
+  - id: trial
+    group: single
+    title: 'Вводный урок-диагностика (30 мин)'
+    description: 'Знакомство, определение уровня и план обучения.'
+    rub: 0
+    eur: 0
+    active: false
+
+  - id: single
+    group: single
+    title: 'Одинарный урок (50 мин)'
+    description: 'Для поддержания языковой практики и работы над текущими задачами.'
+    rub: 2100
+    eur: 25
+    payUrl: 'https://link.payform.ru/?paymentLinkId=e715b22c-b548-4c40-ad3a-abf38e5992ec'
+    active: true
+
+  - id: double
+    group: single
+    title: 'Сдвоенный урок (100 мин)'
+    description: 'Погружение в язык без спешки: сложная грамматика и практика.'
+    rub: 4000
+    eur: 48
+    payUrl: 'https://link.payform.ru/?paymentLinkId=96175061-344c-4918-8dd0-98523cb4aeab'
+    active: true
+
+  - id: subSingle
+    group: package
+    title: 'Базовый: 8 уроков по 50 мин'
+    description: 'Занятия 2 раза в неделю.'
+    rub: 15200
+    eur: 182
+    payUrl: 'https://link.payform.ru/?paymentLinkId=3ed9f25e-404f-4c42-b9b4-40fd068e8330'
+    active: true
+
+  - id: subDouble
+    group: package
+    title: 'Интенсив: 8 уроков по 100 мин'
+    description: 'Максимальный результат за месяц.'
+    rub: 29600
+    eur: 355
+    payUrl: 'https://link.payform.ru/?paymentLinkId=a98bf6b1-9a34-4206-ac53-b37f29ab348b'
+    active: true
+
+# 2. УСЛУГИ ПЕРЕВОДА
+translation:
+  standardDoc:
+    rub: 1000
+    eur: 12
+  notarization:
+    rub: 1000
+    eur: 12
+  writtenPerWord:
+    rub: 5
+    eur: 0.06
+  writtenPerPage:
+    rub: 1200
+    eur: 14
+  interpretingPerHour:
+    rub: 2000
+    eur: 24
+  phoneInterpreting:
+    rub: 1000
+    eur: 12
+  simultaneousPerHour:
+    rub: 3500
+    eur: 42
+  apostille:
+    rub: 5000
+    eur: 60

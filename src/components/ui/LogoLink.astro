@@ -1,19 +1,22 @@
 ---
 import Button from './Button.astro';
 import Logo from './Logo.astro';
-import { AUTHOR_INFO } from '../../data/author';
-import { getNavigationState, type TranslationLang } from '../../data/navigation';
+import { getAuthor, type SiteLang } from '../../lib/globals';
+import { getNavigationState } from '../../lib/navigation';
 
 export interface Props {
   showText?: boolean;
 }
 
-const { showText } = Astro.props;
-const { lang, isTranslation, homeHref } = getNavigationState(Astro.url.pathname);
-const fullName = AUTHOR_INFO.fullName[lang];
+const { showText = true } = Astro.props;
+
+const [author, navState] = await Promise.all([getAuthor(), getNavigationState(Astro.url.pathname)]);
+
+const { lang, isTranslation, homeHref } = navState;
+const fullName = author.person.fullName[lang];
 
 const logoContent: Record<
-  TranslationLang,
+  SiteLang,
   {
     title: string;
     ariaLabel: string;
@@ -110,14 +113,12 @@ const currentLogo = logoContent[lang];
   }
 
   @media (max-width: 50rem) {
-    /* 800px */
     .logo-home-link {
       padding-right: 0.25rem;
     }
   }
 
   @media (max-width: 22.5rem) {
-    /* 360px */
     .logo-title {
       font-size: 0.74rem;
     }
@@ -127,7 +128,6 @@ const currentLogo = logoContent[lang];
   }
 
   @media (max-width: 17.5rem) {
-    /* 280px */
     .logo {
       gap: 0;
     }

@@ -5,88 +5,39 @@ import FlexRow from '../../components/ui/FlexRow.astro';
 import Card from '../../components/ui/Card.astro';
 import FaqPreview from '../../components/faq/FaqPreview.astro';
 import ContactCards from '../../components/sections/ContactCards.astro';
-import { CONTACTS } from '../../data/contacts';
-import { PRICES } from '../../data/prices';
+import { getAuthor, getContacts } from '../../lib/globals';
+import { getFaqForPlacement } from '../../lib/faq';
 
-const pageTitle = 'Заказать перевод финского языка в СПб и онлайн — контакты | Григорий Конопелько';
+const [author, contacts, translationFaq] = await Promise.all([
+  getAuthor(),
+  getContacts(),
+  getFaqForPlacement('/translation/', 'ru'),
+]);
+
+const pageTitle = `Заказать перевод финского языка в СПб и онлайн — контакты | ${author.person.shortName.ru}`;
 const pageDescription =
   'Заказать письменный, устный или нотариальный перевод с финского и английского языков без посредников. Прием документов в Санкт-Петербурге (м. Удельная) и онлайн. Пн–Пт 9:00–21:00.';
 
-const structuredData = {
-  '@context': 'https://schema.org',
+const siteUrl = author.site.url;
+const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
+
+const contactPageNode: Record<string, unknown> = {
   '@type': 'ContactPage',
-  name: 'Контакты переводчика финского языка — Григорий Конопелько',
+  '@id': `${pageUrl}#contactpage`,
+  url: pageUrl,
+  name: `Контакты переводчика финского языка — ${author.person.shortName.ru}`,
   description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  mainEntity: {
-    '@type': 'ProfessionalService',
-    name: 'Переводчик финского языка Григорий Конопелько',
-    url: 'https://konopelko.com',
-    telephone: CONTACTS.phone.display,
-    email: CONTACTS.email.display,
-    priceRange: '₽₽',
-    address: {
-      '@type': 'PostalAddress',
-      ...CONTACTS.address.schema,
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      ...CONTACTS.address.geo,
-    },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        ...CONTACTS.phone.schema,
-      },
-    ],
-    areaServed: [
-      {
-        '@type': 'City',
-        name: 'Санкт-Петербург',
-      },
-      {
-        '@type': 'Country',
-        name: 'Россия',
-      },
-      {
-        '@type': 'Country',
-        name: 'Финляндия',
-      },
-    ],
-    knowsLanguage: ['Russian', 'Finnish', 'English'],
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: CONTACTS.phone.display,
-      email: CONTACTS.email.display,
-      contactType: 'customer service',
-      availableLanguage: ['Russian', 'Finnish', 'English'],
-    },
-  },
+  mainEntity: { '@id': `${siteUrl}/#business` },
 };
 
-const contactQuestions = [
-  {
-    question: 'Как заказать письменный перевод и узнать точную цену?',
-    answer: `Отправьте файл, скан или фото документа по электронной почте или в мессенджер. Я оценю точную стоимость (от ${PRICES.ru.translation.writtenPerWord} / слово) и сроки. После согласования и оплаты вы получите готовый перевод в срок.`,
-  },
-  {
-    question: 'Как быстро выполняется перевод документов?',
-    answer:
-      'Небольшие личные документы (свидетельства, справки, дипломы) обычно переводятся за 1 рабочий день, иногда — в день обращения. Нотариальное заверение занимает 1 рабочий день.',
-  },
-  {
-    question: 'Какие способы оплаты доступны?',
-    answer:
-      'Оплата принимается в российских рублях (перевод через СБП или на карту банка РФ) либо в евро при оплате из Финляндии и других стран (картами зарубежных банков по платежной ссылке или через сервисы международных переводов). С новыми клиентами работа ведется по предоплате.',
-  },
-];
+const previewQuestions = translationFaq.slice(0, 3);
 ---
 
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
-  faqData={contactQuestions}
-  structuredData={structuredData}
+  schemaNodes={[contactPageNode]}
+  faqData={previewQuestions}
 >
   <Section>
     <h1>Контакты и заказ перевода финского языка</h1>
@@ -121,7 +72,7 @@ const contactQuestions = [
         <ul>
           <li>
             <strong>В Санкт-Петербурге:</strong> личная встреча для передачи оригиналов на нотариальное
-            заверение по предварительной договоренности по адресу: {CONTACTS.address.ru}.
+            заверение по предварительной договоренности по адресу: {contacts.address.display.ru}.
           </li>
           <li>
             <strong>По России:</strong> готовые заверенные переводы отправляю курьерской службой СДЭК.
@@ -136,9 +87,9 @@ const contactQuestions = [
         <p>
           Работаю напрямую с частными клиентами и компаниями без посредников и агентских наценок
           (самозанятый, выдаю чеки для бухгалтерии). Дипломированный филолог и переводчик (СПбГУ,
-          Хельсинкский университет) с опытом работы более 20 лет. Выполняю письменные переводы с
-          нотариальным заверением, а также устный перевод на встречах, в онлайн-формате и по
-          телефону.
+          Хельсинкский университет) с опытом работы более {author.person.experienceYears} лет. Выполняю
+          письменные переводы с нотариальным заверением, а также устный перевод на встречах, в онлайн-формате
+          и по телефону.
         </p>
       </Card>
     </FlexRow>
@@ -146,7 +97,7 @@ const contactQuestions = [
     <Section background="light">
       <FaqPreview
         title="Часто спрашивают о переводе"
-        questions={contactQuestions}
+        questions={previewQuestions}
         showMoreLink="/translation/faq/"
         limit={3}
       />

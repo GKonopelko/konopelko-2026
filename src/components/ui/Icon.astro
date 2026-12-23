@@ -1,18 +1,19 @@
 ---
-import { ICONS } from '../../data/icons';
+import { getIconSvg, type IconName } from '../../lib/icons';
 
 export interface Props {
-  name: keyof typeof ICONS;
+  name: IconName | (string & {});
   size?: 'sm' | 'md' | 'lg';
   class?: string;
 }
 
 const { name, size = 'md', class: className = '' } = Astro.props;
+const svgHtml = getIconSvg(name);
 ---
 
 <span
-  class={`icon icon-${name} icon-size-${size} ${className}`}
-  set:html={ICONS[name]}
+  class={`icon icon-${name} icon-size-${size} ${className}`.trim()}
+  set:html={svgHtml}
   role="img"
   aria-label={name}
 />
@@ -22,11 +23,10 @@ const { name, size = 'md', class: className = '' } = Astro.props;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    /* color: var(--hover-bg); */
   }
 
   .icon-size-sm {
-    width: 1.5rem; /* 24px */
+    width: 1.5rem;
     height: 1.5rem;
   }
 
@@ -36,7 +36,7 @@ const { name, size = 'md', class: className = '' } = Astro.props;
   }
 
   .icon-size-lg {
-    width: 2.5rem; /* 40px */
+    width: 2.5rem;
     height: 2.5rem;
   }
 

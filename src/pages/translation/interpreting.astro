@@ -7,96 +7,59 @@ import Icon from '../../components/ui/Icon.astro';
 import Button from '../../components/ui/Button.astro';
 import FaqPreview from '../../components/faq/FaqPreview.astro';
 import CTASection from '../../components/sections/CTASection.astro';
-import { CONTACTS } from '../../data/contacts';
-import { PRICES, RATES } from '../../data/prices';
+import { getAuthor, getFormattedPrices } from '../../lib/globals';
+import { createServiceNode } from '../../lib/schema';
+import { getFaqForPlacement } from '../../lib/faq';
 
-const pageTitle =
-  'Устный переводчик финского и английского языков в СПб и онлайн — перевод по телефону | Григорий Конопелько';
-const pageDescription = `Услуги устного переводчика финского и английского языков в Санкт-Петербурге (от ${PRICES.ru.translation.interpretingPerHour} / час) и по телефону/онлайн (от ${PRICES.ru.translation.phoneInterpreting} / 30 мин). ЗАГС, нотариус, переговоры, звонки в клиники, банки и Kela Финляндии.`;
+const [author, prices, interpretingQuestions] = await Promise.all([
+  getAuthor(),
+  getFormattedPrices(),
+  getFaqForPlacement('/translation/interpreting/', 'ru'),
+]);
 
-const interpretingQuestions = [
-  {
-    question: 'Какое минимальное время заказа устного переводчика в Санкт-Петербурге?',
-    answer: `<p>Для очного выезда в Санкт-Петербурге (ЗАГС, нотариус, суд, деловые переговоры) минимальный заказ составляет 3 часа (от ${PRICES.ru.translation.interpretingPerHour} / час). Для дистанционных звонков в Финляндию и коротких онлайн-встреч действует тариф от 30 минут (от ${PRICES.ru.translation.phoneInterpreting} / 30 мин).</p>`,
-  },
-  {
-    question: 'Как подготовиться к устному переводу, чтобы встреча прошла максимально эффективно?',
-    answer:
-      '<p>Заранее отправьте программу мероприятия, повестку переговоров, презентацию или список медицинских/юридических терминов. Это позволит мне подготовить профильный глоссарий и обеспечить точную передачу всех нюансов.</p>',
-  },
-  {
-    question: 'Работаете ли вы на мероприятиях, где требуется синхронный перевод?',
-    answer: `<p>Да, я выполняю синхронный перевод на конференциях, форумах и онлайн-вебинарах (от ${PRICES.ru.translation.simultaneousPerHour} / час). На длительных мероприятиях работаю в паре с проверенным коллегой-синхронистом со сменой каждые 20–30 минут по международному стандарту.</p>`,
-  },
-];
+const ruPrices = prices.ru.translation;
+const rawRates = prices.raw.translation;
+const years = author.person.experienceYears;
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: 'Устный переводчик финского и английского языков в Санкт-Петербурге и онлайн',
-  description: pageDescription,
-  url: new URL(Astro.url.pathname, Astro.site).href,
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'Тарифы на устный перевод',
-    itemListElement: [
-      {
-        '@type': 'Offer',
-        name: 'Последовательный устный перевод',
-        price: RATES.translation.interpretingPerHour,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.interpretingPerHour,
-          priceCurrency: 'RUB',
-          unitText: 'час',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Устный перевод по телефону и громкой связи',
-        price: RATES.translation.phoneInterpreting,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.phoneInterpreting,
-          priceCurrency: 'RUB',
-          unitText: '30 мин',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Синхронный перевод',
-        price: RATES.translation.simultaneousPerHour,
-        priceCurrency: 'RUB',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: RATES.translation.simultaneousPerHour,
-          priceCurrency: 'RUB',
-          unitText: 'час',
-        },
-      },
-    ],
-  },
-  provider: {
-    '@type': 'ProfessionalService',
-    name: 'Переводчик финского языка Григорий Конопелько',
-    telephone: CONTACTS.phone.display,
-    knowsLanguage: ['ru', 'fi', 'en'],
-    address: {
-      '@type': 'PostalAddress',
-      ...CONTACTS.address.schema,
-    },
-  },
-  areaServed: ['Санкт-Петербург', 'Россия', 'Финляндия'],
-};
+const pageTitle = `Устный переводчик финского и английского языков в СПб и онлайн — перевод по телефону | ${author.person.shortName.ru}`;
+const pageDescription = `Услуги устного переводчика финского и английского языков в Санкт-Петербурге (от ${ruPrices.interpretingPerHour} / час) и по телефону/онлайн (от ${ruPrices.phoneInterpreting} / 30 мин). ЗАГС, нотариус, переговоры, звонки в клиники, банки и Kela Финляндии.`;
+
+const serviceNodes = await Promise.all([
+  createServiceNode({
+    name: 'Последовательный устный перевод финского и английского языков',
+    description:
+      'Последовательный перевод на встречах, в ЗАГСе, у нотариуса, в суде и на переговорах в Санкт-Петербурге и онлайн.',
+    path: '/translation/interpreting/',
+    serviceType: 'Устный перевод',
+    price: rawRates.interpretingPerHour,
+    idSuffix: 'consecutive-interpreting',
+  }),
+  createServiceNode({
+    name: 'Устный перевод по телефону и громкой связи в Финляндию',
+    description:
+      'Дистанционный устный перевод при звонках в клиники, банки, Kela, Vero и Migri Финляндии.',
+    path: '/translation/interpreting/',
+    serviceType: 'Перевод по телефону',
+    price: rawRates.phoneInterpreting,
+    idSuffix: 'phone-interpreting',
+  }),
+  createServiceNode({
+    name: 'Синхронный перевод финского и английского языков',
+    description: 'Синхронный перевод на конференциях, форумах и онлайн-вебинарах.',
+    path: '/translation/interpreting/',
+    serviceType: 'Синхронный перевод',
+    price: rawRates.simultaneousPerHour,
+    idSuffix: 'simultaneous-interpreting',
+  }),
+]);
 ---
 
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
   faqData={interpretingQuestions}
-  structuredData={structuredData}
+  schemaNodes={serviceNodes}
+  breadcrumbs={[{ label: 'Устный перевод' }]}
 >
   <Section>
     <h1>Устный переводчик финского и английского языков в Санкт-Петербурге и онлайн</h1>
@@ -105,10 +68,10 @@ const structuredData = {
       финский
     </p>
     <p class="text-center">
-      <strong
-        >Работаю лично напрямую без наценок агентств, а для синхронного перевода привлекаю
-        проверенных напарников-синхронистов.</strong
-      >
+      <strong>
+        Работаю лично напрямую без наценок агентств, а для синхронного перевода привлекаю
+        проверенных напарников-синхронистов.
+      </strong>
     </p>
 
     <FlexRow>
@@ -131,8 +94,9 @@ const structuredData = {
     <p>
       Задача профессионального переводчика — помочь собеседникам понять друг друга и полностью, до
       мелочей и нюансов, донести сообщение до слушателей. Заказывайте услуги устного переводчика
-      финского и английского языков <a href="/about/">напрямую без посредников</a> (опыт работы более
-      20+ лет, СПбГУ и Хельсинкский университет).
+      финского и английского языков <a href="/about/">напрямую без посредников</a> (опыт работы {
+        years
+      }+ лет, СПбГУ и Хельсинкский университет).
     </p>
 
     <h3>Ситуации, в которых я помогаю</h3>
@@ -166,7 +130,7 @@ const structuredData = {
           Выступающий делает паузы после 1–2 предложений, чтобы переводчик мог перевести сказанное.
           Подходит для переговоров, нотариуса и официальных встреч.
         </p>
-        <p><strong>от {PRICES.ru.translation.interpretingPerHour} / час</strong></p>
+        <p><strong>от {ruPrices.interpretingPerHour} / час</strong></p>
       </Card>
 
       <Card>
@@ -177,7 +141,7 @@ const structuredData = {
           банке либо закажите звонок в финское ведомство.
         </p>
         <p>
-          <strong>от {PRICES.ru.translation.phoneInterpreting} / 30 мин</strong>
+          <strong>от {ruPrices.phoneInterpreting} / 30 мин</strong>
         </p>
       </Card>
 
@@ -188,7 +152,7 @@ const structuredData = {
           Перевод осуществляется одновременно с речью говорящего через наушники (работает команда из
           двух переводчиков со сменой каждые 20–30 минут) или онлайн в Zoom / Яндекс Телемост.
         </p>
-        <p><strong>от {PRICES.ru.translation.simultaneousPerHour} / час</strong></p>
+        <p><strong>от {ruPrices.simultaneousPerHour} / час</strong></p>
       </Card>
     </FlexRow>
   </Section>
@@ -223,15 +187,13 @@ const structuredData = {
       </Card>
     </FlexRow>
 
-    <Card variant="wide-accent">
-      <h3>Условия заказа телефонного перевода</h3>
-      <p>
-        Чтобы я гарантированно был на связи и подготовил ссылку для звонка с хорошим качеством
-        звука, согласуйте время заранее (желательно минимум за 2–3 часа до визита) и кратко опишите
-        тему разговора. Оплата принимается по предоплате в российских рублях (через СБП или на карту
-        банка РФ) либо в евро картой зарубежного банка по платежной ссылке.
-      </p>
-    </Card>
+    <h3>Условия заказа телефонного перевода</h3>
+    <p>
+      Чтобы я гарантированно был на связи и подготовил ссылку для звонка с хорошим качеством звука,
+      согласуйте время заранее (желательно минимум за 2–3 часа до визита) и кратко опишите тему
+      разговора. Оплата принимается по предоплате в российских рублях (через СБП или на карту банка
+      РФ) либо в евро картой зарубежного банка по платежной ссылке.
+    </p>
   </Section>
 
   <Section>

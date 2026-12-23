@@ -2,53 +2,66 @@
 import FaqSection from './FaqSection.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import { getNavigationState } from '../../data/navigation';
+import { getNavigationState } from '../../lib/navigation';
+import { getFaqForPlacement, type ParsedFaqQuestion } from '../../lib/faq';
 
 export interface Props {
   title?: string;
-  questions: Array<{ question: string; answer: string }>;
   showMoreLink?: string;
   limit?: number;
+  placementPath?: string;
+  questions?: ParsedFaqQuestion[];
   class?: string;
 }
 
-const { lang } = getNavigationState(Astro.url.pathname);
+const { lang, isTranslation } = await getNavigationState(Astro.url.pathname);
 
-const defaultTitle = {
-  ru: 'Часто спрашивают',
+const defaultTitles = {
+  ru: isTranslation ? 'Часто спрашивают о переводе' : 'Часто спрашивают о финском',
   fi: 'Usein kysytyt kysymykset',
   en: 'Frequently Asked Questions',
-}[lang];
+};
+
+const defaultMoreLinks = {
+  ru: isTranslation ? '/translation/faq/' : '/faq/',
+  fi: isTranslation ? '/translation/fi/faq/' : '/faq/',
+  en: '',
+};
 
 const defaultMoreText = {
   ru: 'Все вопросы и ответы →',
   fi: 'Kaikki kysymykset ja vastaukset →',
   en: 'All questions & answers →',
-}[lang];
+};
 
 const {
-  title = defaultTitle,
-  questions,
-  showMoreLink,
+  title = defaultTitles[lang],
+  showMoreLink = defaultMoreLinks[lang],
   limit = 3,
+  placementPath = Astro.url.pathname,
+  questions: manualQuestions,
   class: className = '',
 } = Astro.props;
+
+const questions = manualQuestions ?? (await getFaqForPlacement(placementPath, lang));
 ---
 
-<div class={`faq-preview ${className}`}>
-  <h2>{title}</h2>
-  <FaqSection questions={questions} limit={limit} />
-  {
-    showMoreLink && (
-      <div class="faq-preview-footer">
-        <Button href={showMoreLink} variant="button-link" size="large">
-          <Icon name="bookOpen" />
-          {defaultMoreText}
-        </Button>
-      </div>
-    )
-  }
-</div>
+{
+  questions.length > 0 && (
+    <div class={`faq-preview ${className}`}>
+      <h2>{title}</h2>
+      <FaqSection questions={questions} limit={limit} />
+      {showMoreLink && (
+        <div class="faq-preview-footer">
+          <Button href={showMoreLink} variant="button-link" size="large">
+            <Icon name="bookOpen" />
+            {defaultMoreText[lang]}
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
 
 <style>
   .faq-preview {

@@ -3,95 +3,44 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Section from '../components/ui/Section.astro';
 import FlexRow from '../components/ui/FlexRow.astro';
 import Button from '../components/ui/Button.astro';
-import { AUTHOR_INFO } from '../data/author';
+import { getAuthor } from '../lib/globals';
 
-const titles = {
-  ru: `404 — Страница не найдена | ${AUTHOR_INFO.shortName.ru}`,
-  en: `404 — Page Not Found | ${AUTHOR_INFO.shortName.en}`,
-  fi: `404 — Sivua ei löytynyt | ${AUTHOR_INFO.shortName.fi}`,
-};
+const author = await getAuthor();
+const title = `404 — Страница не найдена | ${author.person.shortName.ru}`;
 ---
 
 <BaseLayout
   lang="ru"
   noindex={true}
   breadcrumbs={[{ label: '404' }]}
-  title={titles.ru}
+  title={title}
   description="Запрашиваемая страница не найдена или была перемещена."
 >
   <Section>
     <p class="error-code text-center">404</p>
+    <h1 class="text-center">Страница не найдена</h1>
+    <p class="text-center">
+      Возможно, вы перешли по старой ссылке после обновления сайта или в адресе допущена опечатка.
+    </p>
+    <FlexRow>
+      <Button href="/" variant="primary" size="large">Обучение финскому языку</Button>
+      <Button href="/translation/" variant="button-link" size="large">
+        Услуги переводчика →
+      </Button>
+    </FlexRow>
 
-    <div id="not-found-ru">
-      <h1 class="text-center">Страница не найдена</h1>
-      <p class="text-center">
-        Возможно, вы перешли по старой ссылке после обновления сайта или в адресе допущена опечатка.
+    <div class="alt-langs text-center">
+      <p>
+        <strong>Suomeksi:</strong> Sivua ei löytynyt.{' '}
+        <a href="/translation/fi/">Käännöspalvelut →</a>
       </p>
-      <FlexRow>
-        <Button href="/" variant="primary" size="large">Обучение финскому языку</Button>
-        <Button href="/translation/" variant="button-link" size="large">
-          Услуги переводчика →
-        </Button>
-      </FlexRow>
-    </div>
-
-    <div id="not-found-en" class="is-hidden">
-      <h1 class="text-center">Page Not Found</h1>
-      <p class="text-center">
-        The page you are looking for may have been moved after a site update, or the link contains a
-        typo.
+      <p>
+        <strong>In English:</strong> Page not found.{' '}
+        <a href="/translation/en/">Translation Services →</a>
       </p>
-      <FlexRow>
-        <Button href="/translation/en/" variant="primary" size="large">
-          Translation Services →
-        </Button>
-        <Button href="/translation/en/contact/" variant="button-link" size="large">
-          Contact
-        </Button>
-      </FlexRow>
-    </div>
-
-    <div id="not-found-fi" class="is-hidden">
-      <h1 class="text-center">Sivua ei löytynyt</h1>
-      <p class="text-center">
-        Etsimäsi sivu on saattanut siirtyä sivuston päivityksen yhteydessä tai osoitteessa on
-        kirjoitusvirhe.
-      </p>
-      <FlexRow>
-        <Button href="/translation/fi/" variant="primary" size="large">Käännöspalvelut →</Button>
-        <Button href="/translation/fi/contact/" variant="button-link" size="large">
-          Ota yhteyttä
-        </Button>
-      </FlexRow>
     </div>
   </Section>
 </BaseLayout>
-
-<script is:inline define:vars={{ titles }}>
-  (function () {
-    const path = window.location.pathname.toLowerCase();
-    const ru = document.getElementById('not-found-ru');
-    const en = document.getElementById('not-found-en');
-    const fi = document.getElementById('not-found-fi');
-
-    if (path.startsWith('/translation/en')) {
-      ru?.remove();
-      fi?.remove();
-      en?.classList.remove('is-hidden');
-      document.documentElement.lang = 'en';
-      document.title = titles.en;
-    } else if (path.startsWith('/translation/fi')) {
-      ru?.remove();
-      en?.remove();
-      fi?.classList.remove('is-hidden');
-      document.documentElement.lang = 'fi';
-      document.title = titles.fi;
-    } else {
-      en?.remove();
-      fi?.remove();
-    }
-  })();
-</script>
 
 <style>
   .error-code {
@@ -101,7 +50,10 @@ const titles = {
     line-height: 1;
   }
 
-  .is-hidden {
-    display: none;
+  .alt-langs {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-light);
+    font-size: var(--text-sm);
   }
 </style>
