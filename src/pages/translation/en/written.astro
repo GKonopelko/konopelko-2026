@@ -10,11 +10,10 @@ import { getAuthor, getFormattedPrices } from '../../../lib/globals';
 import { createServiceNode } from '../../../lib/schema';
 
 const [author, prices] = await Promise.all([getAuthor(), getFormattedPrices()]);
-const enPrices = prices.en.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
 
 const pageTitle = `Written Translation: Finnish, Russian, English | ${author.person.shortName.en}`;
-const pageDescription = `Professional written translations from English and Finnish into Russian, and from Russian into Finnish and English (from ${enPrices.writtenPerWord} / word). Notarized translations and translator seal certification.`;
+const pageDescription = `Professional written translations from English and Finnish into Russian, and from Russian into Finnish and English (from ${t.writtenPerWord.eurLabelEn} / word). Notarized translations and translator seal certification.`;
 
 const serviceNodes = await Promise.all([
   createServiceNode({
@@ -23,7 +22,7 @@ const serviceNodes = await Promise.all([
       'Written translation of birth and marriage certificates, school certificates, diplomas, and personal documents.',
     path: '/translation/en/written/',
     serviceType: 'Written Translation',
-    price: rawRates.standardDoc,
+    price: t.standardDoc,
     idSuffix: 'en-written-standard-doc',
     lang: 'en',
   }),
@@ -33,7 +32,7 @@ const serviceNodes = await Promise.all([
       'Written translation of contracts, technical documentation, legal correspondence, and websites.',
     path: '/translation/en/written/',
     serviceType: 'Written Translation',
-    price: rawRates.writtenPerPage,
+    price: t.writtenPerPage,
     idSuffix: 'en-written-text',
     lang: 'en',
   }),

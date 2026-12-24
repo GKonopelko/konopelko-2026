@@ -11,11 +11,10 @@ const [author, contacts, prices] = await Promise.all([
   getFormattedPrices(),
 ]);
 
-const fiPrices = prices.fi.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
 
 const pageTitle = `Käännösten ja tulkkauksen hinnasto | ${author.person.shortName.fi}`;
-const pageDescription = `Venäjä–suomi–venäjä ja venäjä–englanti–venäjä käännösten (alk. ${fiPrices.writtenPerWord} / sana) ja tulkkausten (alk. ${fiPrices.interpretingPerHour} / tunti) hinnat suoraan ammattikääntäjältä ilman välikäsiä. Notaarin vahvistus ja apostille.`;
+const pageDescription = `Venäjä–suomi–venäjä ja venäjä–englanti–venäjä käännösten (alk. ${t.writtenPerWord.eurLabel} / sana) ja tulkkausten (alk. ${t.interpretingPerHour.eurLabel} / tunti) hinnat suoraan ammattikääntäjältä ilman välikäsiä. Notaarin vahvistus ja apostille.`;
 
 const serviceNodes = await Promise.all([
   createServiceNode({
@@ -23,7 +22,7 @@ const serviceNodes = await Promise.all([
     description: 'Konsekutiivitulkkaus Pietarissa ja etänä verkossa.',
     path: '/translation/fi/price/',
     serviceType: 'Konsekutiivitulkkaus',
-    price: rawRates.interpretingPerHour,
+    price: t.interpretingPerHour,
     idSuffix: 'fi-price-interpreting',
     lang: 'fi',
   }),
@@ -32,7 +31,7 @@ const serviceNodes = await Promise.all([
     description: 'Simultaanitulkkaus konferensseissa, seminaareissa ja verkossa.',
     path: '/translation/fi/price/',
     serviceType: 'Simultaanitulkkaus',
-    price: rawRates.simultaneousPerHour,
+    price: t.simultaneousPerHour,
     idSuffix: 'fi-price-simultaneous',
     lang: 'fi',
   }),
@@ -41,7 +40,7 @@ const serviceNodes = await Promise.all([
     description: 'Asiakirjojen ja erikoisalojen tekstien käännökset.',
     path: '/translation/fi/price/',
     serviceType: 'Kirjallinen käännös',
-    price: rawRates.writtenPerPage,
+    price: t.writtenPerPage,
     idSuffix: 'fi-price-written',
     lang: 'fi',
   }),
@@ -50,7 +49,7 @@ const serviceNodes = await Promise.all([
     description: 'Virallisesti vahvistettu käännös Venäjän viranomaisia varten.',
     path: '/translation/fi/price/',
     serviceType: 'Virallinen käännös',
-    price: rawRates.notarization,
+    price: t.notarization,
     idSuffix: 'fi-price-notarization',
     lang: 'fi',
   }),
@@ -59,7 +58,7 @@ const serviceNodes = await Promise.all([
     description: 'Apostille-todistuksen hankinta ZAGS-rekisteristä tai oikeusministeriöstä.',
     path: '/translation/fi/price/',
     serviceType: 'Apostille-todistus',
-    price: rawRates.apostille,
+    price: t.apostille,
     idSuffix: 'fi-price-apostille',
     lang: 'fi',
   }),
@@ -78,23 +77,23 @@ const serviceNodes = await Promise.all([
     <ul class="price-list">
       <li>
         <strong>Konsekutiivitulkkaus:</strong>
-        alk. {fiPrices.interpretingPerHour} / tunti
+        alk. {t.interpretingPerHour.eurLabel} / tunti
       </li>
       <li>
         <strong>Simultaanitulkkaus:</strong>
-        alk. {fiPrices.simultaneousPerHour} / tunti
+        alk. {t.simultaneousPerHour.eurLabel} / tunti
       </li>
       <li>
         <strong>Kirjallinen käännös:</strong>
-        alk. {fiPrices.writtenPerWord} / sana (alk. {fiPrices.writtenPerPage} / sivu, 1800 merkkiä)
+        alk. {t.writtenPerWord.eurLabel} / sana (alk. {t.writtenPerPage.eurLabel} / sivu, 1800 merkkiä)
       </li>
       <li>
         <strong>Notaarin vahvistama käännös:</strong>
-        alk. {fiPrices.notarization} / asiakirja
+        alk. {t.notarization.eurLabel} / asiakirja
       </li>
       <li>
         <strong>Apostille-todistuksen hankinta Venäjällä (ZAGS / oikeusministeriö):</strong>
-        alk. {fiPrices.apostille} / asiakirja
+        alk. {t.apostille.eurLabel} / asiakirja
       </li>
     </ul>
 

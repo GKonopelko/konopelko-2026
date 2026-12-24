@@ -3,6 +3,8 @@ import Section from '../ui/Section.astro';
 import FlexRow from '../ui/FlexRow.astro';
 import Card from '../ui/Card.astro';
 import Icon from '../ui/Icon.astro';
+import CurrencySwitcher from '../ui/CurrencySwitcher.astro';
+import Price from '../ui/Price.astro';
 import { getFormattedPrices } from '../../lib/globals';
 
 export interface Props {
@@ -13,24 +15,49 @@ export interface Props {
 const { title = 'Форматы и стоимость обучения', background = 'light' } = Astro.props;
 
 const prices = await getFormattedPrices();
-const activePlans = prices.ru.tutor.filter((plan) => plan.active);
+const activePlans = prices.tutor.filter((plan) => plan.active);
+const introPlans = activePlans.filter((plan) => plan.group === 'intro');
 const singlePlans = activePlans.filter((plan) => plan.group === 'single');
 const packagePlans = activePlans.filter((plan) => plan.group === 'package');
 ---
 
 <Section background={background}>
-  <h2 id="prices">{title}</h2>
+  <div class="pricing-header">
+    <h2 id="prices">{title}</h2>
+    <CurrencySwitcher name="tutor-currency" />
+  </div>
+
   <FlexRow>
+    {
+      introPlans.length > 0 && (
+        <Card>
+          <Icon name="chat" />
+          <h3>Вводное занятие</h3>
+          <ul>
+            {introPlans.map((plan) => (
+              <li>
+                <strong>
+                  {plan.title} — <Price price={plan.price} />
+                </strong>
+                <br />
+                <small>{plan.description}</small>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )
+    }
+
     {
       singlePlans.length > 0 && (
         <Card>
-          <Icon name="video" />
+          <Icon name="clock" />
           <h3>Разовый онлайн-урок</h3>
           <ul>
             {singlePlans.map((plan) => (
               <li>
                 <strong>
-                  {plan.title} — {plan.priceLabel}
+                  {plan.title} — <Price price={plan.price} />
                 </strong>
                 <br />
                 <small>{plan.description}</small>
@@ -44,16 +71,25 @@ const packagePlans = activePlans.filter((plan) => plan.group === 'package');
     {
       packagePlans.length > 0 && (
         <Card variant="accent">
-          <Icon name="award" />
+          <Icon name="calendar" />
           <h3>Абонемент на месяц</h3>
           <ul>
             {packagePlans.map((plan) => (
               <li>
                 <strong>
-                  {plan.title} — {plan.priceLabel}
+                  {plan.title} — <Price price={plan.price} />
                 </strong>
                 <br />
-                <small>{plan.description}</small>
+                <small>
+                  {plan.packageMeta && (
+                    <>
+                      <Price price={plan.packageMeta.perLesson} /> за урок (экономия{' '}
+                      <Price price={plan.packageMeta.savings} />
+                      ).{' '}
+                    </>
+                  )}
+                  {plan.description}
+                </small>
               </li>
             ))}
           </ul>
@@ -62,3 +98,26 @@ const packagePlans = activePlans.filter((plan) => plan.group === 'package');
     }
   </FlexRow>
 </Section>
+
+<style>
+  .pricing-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    width: 100%;
+  }
+
+  .pricing-header h2 {
+    margin: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .pricing-header {
+      flex-direction: row;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+  }
+</style>

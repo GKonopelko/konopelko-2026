@@ -265,3 +265,18 @@ a.card h3 {
   max-width: 90vw;
   text-align: center;
 }
+
+/* ==========================================================================
+   6. ПЕРЕКЛЮЧАТЕЛЬ ВАЛЮТ (Zero-JS)
+   ========================================================================== */
+[data-currency='eur'] {
+  display: none;
+}
+
+:has(.currency-radio[value='eur']:checked) [data-currency='rub'] {
+  display: none;
+}
+
+:has(.currency-radio[value='eur']:checked) [data-currency='eur'] {
+  display: inline;
+}

@@ -25,86 +25,108 @@ export interface PricePair {
   eur: number;
 }
 
-function formatEurValue(eur: number, comma = false): string {
-  const isInteger = Number.isInteger(eur);
-  const str = isInteger ? eur.toString() : eur.toFixed(2);
+export interface FormattedPrice {
+  rub: number;
+  eur: number;
+  rubLabel: string;
+  eurLabel: string;
+  eurLabelEn: string;
+}
+
+export function calcEur(rub: number, eurRate: number): number {
+  if (rub === 0) return 0;
+  const raw = rub / eurRate;
+  return raw < 1 ? Number(raw.toFixed(2)) : Math.round(raw);
+}
+
+export function formatRubValue(rub: number, freeLabel = 'Бесплатно'): string {
+  if (rub === 0) return freeLabel;
+  return `${rub.toLocaleString('ru-RU')} ₽`;
+}
+
+export function formatEurValue(eur: number, comma = true, freeLabel = 'Бесплатно'): string {
+  if (eur === 0) return freeLabel;
+  const str = Number.isInteger(eur) ? eur.toString() : eur.toFixed(2);
   return `${comma ? str.replace('.', ',') : str} €`;
 }
 
-// Для RU: "1 000 ₽ / 12 €" или "Бесплатно" при rub === 0
-export function formatPricePair(pair: PricePair, freeLabel = 'Бесплатно'): string {
-  if (pair.rub === 0 && pair.eur === 0) {
-    return freeLabel;
-  }
-  return `${pair.rub.toLocaleString('ru-RU')} ₽ / ${formatEurValue(pair.eur, true)}`;
-}
-
-// Для EN / FI: "12 €" или "0,06 €"
-export function formatEurPair(pair: PricePair, lang: 'en' | 'fi' = 'en'): string {
-  return formatEurValue(pair.eur, lang === 'fi');
+export function buildFormattedPrice(rub: number, eurRate: number): FormattedPrice {
+  const eur = calcEur(rub, eurRate);
+  return {
+    rub,
+    eur,
+    rubLabel: formatRubValue(rub),
+    eurLabel: formatEurValue(eur, true),
+    eurLabelEn: formatEurValue(eur, false, 'Free'),
+  };
 }
 
 export async function getFormattedPrices() {
   const pricing = await getPricing();
-  const t = pricing.translation;
+  const { eurRate, tutor, translation } = pricing;
+  const planById = new Map(tutor.map((plan) => [plan.id, plan]));
+
+  const formattedTutor = tutor.map((plan) => {
+    const price = buildFormattedPrice(plan.rub, eurRate);
+    let packageMeta: {
+      perLesson: FormattedPrice;
+      savings: FormattedPrice;
+    } | null = null;
+
+    if (plan.lessonsCount && plan.basePlanId) {
+      const basePlan = planById.get(plan.basePlanId);
+      if (basePlan) {
+        const perLessonRub = Math.round(plan.rub / plan.lessonsCount);
+        const savingsRub = Math.max(0, basePlan.rub * plan.lessonsCount - plan.rub);
+        packageMeta = {
+          perLesson: buildFormattedPrice(perLessonRub, eurRate),
+          savings: buildFormattedPrice(savingsRub, eurRate),
+        };
+      }
+    }
+
+    return {
+      ...plan,
+      price,
+      packageMeta,
+    };
+  });
+
+  const formattedTranslation = {
+    standardDoc: buildFormattedPrice(translation.standardDoc, eurRate),
+    notarization: buildFormattedPrice(translation.notarization, eurRate),
+    writtenPerWord: buildFormattedPrice(translation.writtenPerWord, eurRate),
+    writtenPerPage: buildFormattedPrice(translation.writtenPerPage, eurRate),
+    interpretingPerHour: buildFormattedPrice(translation.interpretingPerHour, eurRate),
+    phoneInterpreting: buildFormattedPrice(translation.phoneInterpreting, eurRate),
+    simultaneousPerHour: buildFormattedPrice(translation.simultaneousPerHour, eurRate),
+    apostille: buildFormattedPrice(translation.apostille, eurRate),
+  };
 
   return {
-    raw: pricing,
-    ru: {
-      tutor: pricing.tutor.map((plan) => ({
-        ...plan,
-        priceLabel: formatPricePair({ rub: plan.rub, eur: plan.eur }),
-      })),
-      translation: {
-        standardDoc: formatPricePair(t.standardDoc),
-        notarization: formatPricePair(t.notarization),
-        writtenPerWord: formatPricePair(t.writtenPerWord),
-        writtenPerPage: formatPricePair(t.writtenPerPage),
-        interpretingPerHour: formatPricePair(t.interpretingPerHour),
-        phoneInterpreting: formatPricePair(t.phoneInterpreting),
-        simultaneousPerHour: formatPricePair(t.simultaneousPerHour),
-        apostille: formatPricePair(t.apostille),
-      },
-    },
-    en: {
-      translation: {
-        standardDoc: formatEurPair(t.standardDoc, 'en'),
-        notarization: formatEurPair(t.notarization, 'en'),
-        writtenPerWord: formatEurPair(t.writtenPerWord, 'en'),
-        writtenPerPage: formatEurPair(t.writtenPerPage, 'en'),
-        interpretingPerHour: formatEurPair(t.interpretingPerHour, 'en'),
-        phoneInterpreting: formatEurPair(t.phoneInterpreting, 'en'),
-        simultaneousPerHour: formatEurPair(t.simultaneousPerHour, 'en'),
-        apostille: formatEurPair(t.apostille, 'en'),
-      },
-    },
-    fi: {
-      translation: {
-        standardDoc: formatEurPair(t.standardDoc, 'fi'),
-        notarization: formatEurPair(t.notarization, 'fi'),
-        writtenPerWord: formatEurPair(t.writtenPerWord, 'fi'),
-        writtenPerPage: formatEurPair(t.writtenPerPage, 'fi'),
-        interpretingPerHour: formatEurPair(t.interpretingPerHour, 'fi'),
-        phoneInterpreting: formatEurPair(t.phoneInterpreting, 'fi'),
-        simultaneousPerHour: formatEurPair(t.simultaneousPerHour, 'fi'),
-        apostille: formatEurPair(t.apostille, 'fi'),
-      },
-    },
+    eurRate,
+    tutor: formattedTutor,
+    translation: formattedTranslation,
   };
 }
 
 export async function getPriceRange(): Promise<Record<SiteLang, string>> {
   const pricing = await getPricing();
-  const activePlans = pricing.tutor.filter((p) => p.active && p.rub > 0);
-  const maxTutorPlan = activePlans.reduce(
-    (max, item) => (item.rub > max.rub ? item : max),
-    pricing.translation.standardDoc
+  const { eurRate, tutor, translation } = pricing;
+
+  const activePlans = tutor.filter((p) => p.active && p.rub > 0);
+  const maxRub = activePlans.reduce(
+    (max, item) => (item.rub > max ? item.rub : max),
+    translation.standardDoc
   );
-  const minPair = pricing.translation.standardDoc;
+  const minRub = translation.standardDoc;
+
+  const minPrice = buildFormattedPrice(minRub, eurRate);
+  const maxPrice = buildFormattedPrice(maxRub, eurRate);
 
   return {
-    ru: `${formatPricePair(minPair)} — ${formatPricePair(maxTutorPlan)}`,
-    fi: `${formatEurPair(minPair, 'fi')} — ${formatEurPair(maxTutorPlan, 'fi')}`,
-    en: `${formatEurPair(minPair, 'en')} — ${formatEurPair(maxTutorPlan, 'en')}`,
+    ru: `${minPrice.rubLabel} — ${maxPrice.rubLabel}`,
+    fi: `${minPrice.eurLabel} — ${maxPrice.eurLabel}`,
+    en: `${minPrice.eurLabelEn} — ${maxPrice.eurLabelEn}`,
   };
 }

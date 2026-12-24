@@ -17,12 +17,12 @@ const [author, prices, interpretingQuestions] = await Promise.all([
   getFaqForPlacement('/translation/interpreting/', 'ru'),
 ]);
 
-const ruPrices = prices.ru.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
+
 const years = author.person.experienceYears;
 
 const pageTitle = `Устный переводчик финского и английского языков в СПб и онлайн — перевод по телефону | ${author.person.shortName.ru}`;
-const pageDescription = `Услуги устного переводчика финского и английского языков в Санкт-Петербурге (от ${ruPrices.interpretingPerHour} / час) и по телефону/онлайн (от ${ruPrices.phoneInterpreting} / 30 мин). ЗАГС, нотариус, переговоры, звонки в клиники, банки и Kela Финляндии.`;
+const pageDescription = `Услуги устного переводчика финского и английского языков в Санкт-Петербурге (от ${t.interpretingPerHour.rubLabel} / час) и по телефону/онлайн (от ${t.phoneInterpreting.rubLabel} / 30 мин). ЗАГС, нотариус, переговоры, звонки в клиники, банки и Kela Финляндии.`;
 
 const serviceNodes = await Promise.all([
   createServiceNode({
@@ -31,7 +31,7 @@ const serviceNodes = await Promise.all([
       'Последовательный перевод на встречах, в ЗАГСе, у нотариуса, в суде и на переговорах в Санкт-Петербурге и онлайн.',
     path: '/translation/interpreting/',
     serviceType: 'Устный перевод',
-    price: rawRates.interpretingPerHour,
+    price: t.interpretingPerHour,
     idSuffix: 'consecutive-interpreting',
   }),
   createServiceNode({
@@ -40,7 +40,7 @@ const serviceNodes = await Promise.all([
       'Дистанционный устный перевод при звонках в клиники, банки, Kela, Vero и Migri Финляндии.',
     path: '/translation/interpreting/',
     serviceType: 'Перевод по телефону',
-    price: rawRates.phoneInterpreting,
+    price: t.phoneInterpreting,
     idSuffix: 'phone-interpreting',
   }),
   createServiceNode({
@@ -48,7 +48,7 @@ const serviceNodes = await Promise.all([
     description: 'Синхронный перевод на конференциях, форумах и онлайн-вебинарах.',
     path: '/translation/interpreting/',
     serviceType: 'Синхронный перевод',
-    price: rawRates.simultaneousPerHour,
+    price: t.simultaneousPerHour,
     idSuffix: 'simultaneous-interpreting',
   }),
 ]);
@@ -130,7 +130,7 @@ const serviceNodes = await Promise.all([
           Выступающий делает паузы после 1–2 предложений, чтобы переводчик мог перевести сказанное.
           Подходит для переговоров, нотариуса и официальных встреч.
         </p>
-        <p><strong>от {ruPrices.interpretingPerHour} / час</strong></p>
+        <p><strong>от {t.interpretingPerHour.rubLabel} / час</strong></p>
       </Card>
 
       <Card>
@@ -141,7 +141,7 @@ const serviceNodes = await Promise.all([
           банке либо закажите звонок в финское ведомство.
         </p>
         <p>
-          <strong>от {ruPrices.phoneInterpreting} / 30 мин</strong>
+          <strong>от {t.phoneInterpreting.rubLabel} / 30 мин</strong>
         </p>
       </Card>
 
@@ -152,7 +152,7 @@ const serviceNodes = await Promise.all([
           Перевод осуществляется одновременно с речью говорящего через наушники (работает команда из
           двух переводчиков со сменой каждые 20–30 минут) или онлайн в Zoom / Яндекс Телемост.
         </p>
-        <p><strong>от {ruPrices.simultaneousPerHour} / час</strong></p>
+        <p><strong>от {t.simultaneousPerHour.rubLabel} / час</strong></p>
       </Card>
     </FlexRow>
   </Section>

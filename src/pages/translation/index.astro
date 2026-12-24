@@ -20,12 +20,12 @@ const [author, contacts, prices, translationFaq] = await Promise.all([
   getFaqForPlacement('/translation/', 'ru'),
 ]);
 
-const ruPrices = prices.ru.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
+
 const years = author.person.experienceYears;
 
 const pageTitle = `Услуги переводчика финского языка в СПб и онлайн — письменный, устный и нотариальный перевод | ${author.person.shortName.ru}`;
-const pageDescription = `Услуги частного переводчика финского и английского языков без посредников. Письменный перевод от ${ruPrices.standardDoc} / документ, нотариальное заверение от ${ruPrices.notarization} / документ, устный перевод от ${ruPrices.interpretingPerHour} / час. Опыт ${years}+ лет.`;
+const pageDescription = `Услуги частного переводчика финского и английского языков без посредников. Письменный перевод от ${t.standardDoc.rubLabel} / документ, нотариальное заверение от ${t.notarization.rubLabel} / документ, устный перевод от ${t.interpretingPerHour.rubLabel} / час. Опыт ${years}+ лет.`;
 
 const serviceNodes = await Promise.all([
   createServiceNode({
@@ -33,7 +33,7 @@ const serviceNodes = await Promise.all([
     description: 'Письменный перевод личных, юридических, технических и медицинских документов.',
     path: '/translation/written/',
     serviceType: 'Письменный перевод',
-    price: rawRates.standardDoc,
+    price: t.standardDoc,
     idSuffix: 'written',
   }),
   createServiceNode({
@@ -41,7 +41,7 @@ const serviceNodes = await Promise.all([
     description: 'Официальное заверение подписи переводчика у нотариуса в Санкт-Петербурге.',
     path: '/translation/certification/',
     serviceType: 'Нотариальный перевод',
-    price: rawRates.notarization,
+    price: t.notarization,
     idSuffix: 'certification',
   }),
   createServiceNode({
@@ -49,7 +49,7 @@ const serviceNodes = await Promise.all([
     description: 'Последовательный и синхронный устный перевод на встречах, в суде и онлайн.',
     path: '/translation/interpreting/',
     serviceType: 'Устный перевод',
-    price: rawRates.interpretingPerHour,
+    price: t.interpretingPerHour,
     idSuffix: 'interpreting',
   }),
   createServiceNode({
@@ -57,7 +57,7 @@ const serviceNodes = await Promise.all([
     description: 'Помощь в проставлении штампа Апостиль в Санкт-Петербурге.',
     path: '/translation/apostille/',
     serviceType: 'Апостиль документов',
-    price: rawRates.apostille,
+    price: t.apostille,
     idSuffix: 'apostille',
   }),
 ]);
@@ -89,7 +89,7 @@ const previewQuestions = translationFaq.slice(0, 3);
         <Icon name="bookOpen" />
         <h3>Письменный перевод</h3>
         <p>Официальные документы, личные справки, договоры, медицинские и технические тексты</p>
-        <p><strong>от {ruPrices.standardDoc} / документ</strong></p>
+        <p><strong>от {t.standardDoc.rubLabel} / документ</strong></p>
         <a href="/translation/written/">Подробнее →</a>
       </Card>
 
@@ -97,7 +97,7 @@ const previewQuestions = translationFaq.slice(0, 3);
         <Icon name="users" />
         <h3>Устный перевод</h3>
         <p>Последовательный и синхронный перевод в Санкт-Петербурге, онлайн и по телефону</p>
-        <p><strong>от {ruPrices.interpretingPerHour} / час</strong></p>
+        <p><strong>от {t.interpretingPerHour.rubLabel} / час</strong></p>
         <a href="/translation/interpreting/">Подробнее →</a>
       </Card>
 
@@ -108,7 +108,7 @@ const previewQuestions = translationFaq.slice(0, 3);
           Официальное заверение подписи переводчика у нотариуса в СПб для ЗАГСа, суда и других
           официальных органов
         </p>
-        <p><strong>от {ruPrices.notarization} / документ</strong></p>
+        <p><strong>от {t.notarization.rubLabel} / документ</strong></p>
         <a href="/translation/certification/">Подробнее →</a>
       </Card>
     </FlexRow>

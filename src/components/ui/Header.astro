@@ -3,6 +3,7 @@ import MobileMenu from './MobileMenu.astro';
 import DesktopNav from './DesktopNav.astro';
 import LogoLink from './LogoLink.astro';
 import Button from './Button.astro';
+import Switcher from './Switcher.astro';
 import { getNavigationState, getHreflangLinks, type TranslationLang } from '../../lib/navigation';
 
 const pathname = Astro.url.pathname;
@@ -26,9 +27,9 @@ const availableLangLinks = isTranslation
         ['ru', 'fi', 'en'].includes(item.hreflang)
       )
       .map((item) => ({
-        code: item.hreflang,
         label: item.hreflang.toUpperCase(),
         href: new URL(item.href).pathname,
+        active: lang === item.hreflang,
       }))
   : [];
 ---
@@ -43,22 +44,17 @@ const availableLangLinks = isTranslation
       <div class="header-utility">
         {
           availableLangLinks.length > 1 && (
-            <div class="lang-switcher" role="group" aria-label={langAriaLabel[lang]}>
-              {availableLangLinks.map((item) => {
-                const isCurrent = lang === item.code;
-                return (
-                  <Button
-                    href={item.href}
-                    variant="nav-link"
-                    size="small"
-                    class={`lang-btn ${isCurrent ? 'is-active' : ''}`.trim()}
-                    aria-current={isCurrent ? 'true' : undefined}
-                  >
-                    {item.label}
-                  </Button>
-                );
-              })}
-            </div>
+            <Switcher ariaLabel={langAriaLabel[lang]}>
+              {availableLangLinks.map((item) => (
+                <a
+                  href={item.href}
+                  class:list={['switcher-item', { 'is-active': item.active }]}
+                  aria-current={item.active ? 'true' : undefined}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </Switcher>
           )
         }
 
@@ -214,22 +210,6 @@ const availableLangLinks = isTranslation
     box-shadow: none;
   }
 
-  .lang-switcher {
-    display: inline-flex;
-    align-items: center;
-    background: var(--background-light);
-    border: 1px solid var(--border-light);
-    border-radius: var(--border-radius-rounded);
-    padding: 0.15rem;
-    gap: 0.2rem;
-  }
-
-  .lang-btn {
-    padding: 0.2rem 0.5rem;
-    font-size: 0.75rem;
-    line-height: 1.2;
-  }
-
   .header-bottom {
     display: none;
   }
@@ -270,11 +250,6 @@ const availableLangLinks = isTranslation
       background: var(--accent-soft);
       border-color: var(--accent-light);
       padding: 0.5rem 0.875rem;
-      font-size: var(--text-sm);
-    }
-
-    .lang-btn {
-      padding: 0.3rem 0.65rem;
       font-size: var(--text-sm);
     }
 

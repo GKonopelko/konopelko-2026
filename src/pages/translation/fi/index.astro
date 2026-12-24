@@ -17,12 +17,12 @@ const [author, prices, translationFaqFi] = await Promise.all([
   getFaqForPlacement('/translation/fi/', 'fi'),
 ]);
 
-const fiPrices = prices.fi.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
+
 const years = author.person.experienceYears;
 
 const pageTitle = `Venäjän kielen kääntäjä ja tulkki | ${author.person.shortName.fi}`;
-const pageDescription = `Venäjän kielen tulkkaukset (alk. ${fiPrices.interpretingPerHour} / tunti) ja käännökset (alk. ${fiPrices.writtenPerWord} / sana) luotettavasti yli ${years} vuoden kokemuksella Suomessa ja Venäjällä. Suoraan ammattikääntäjältä ilman välikäsiä.`;
+const pageDescription = `Venäjän kielen tulkkaukset (alk. ${t.interpretingPerHour.eurLabel} / tunti) ja käännökset (alk. ${t.writtenPerWord.eurLabel} / sana) luotettavasti yli ${years} vuoden kokemuksella Suomessa ja Venäjällä. Suoraan ammattikääntäjältä ilman välikäsiä.`;
 
 const serviceNodes = await Promise.all([
   createServiceNode({
@@ -30,7 +30,7 @@ const serviceNodes = await Promise.all([
     description: 'Yleiskielen ja erikoisalojen käännökset sekä asiakirjojen viralliset käännökset.',
     path: '/translation/fi/written/',
     serviceType: 'Kirjallinen käännös',
-    price: rawRates.writtenPerWord,
+    price: t.writtenPerWord,
     idSuffix: 'fi-written',
     lang: 'fi',
   }),
@@ -39,7 +39,7 @@ const serviceNodes = await Promise.all([
     description: 'Konsekutiivi- ja simultaanitulkkaukset Pietarissa sekä etänä verkossa.',
     path: '/translation/fi/interpreting/',
     serviceType: 'Tulkkaus',
-    price: rawRates.interpretingPerHour,
+    price: t.interpretingPerHour,
     idSuffix: 'fi-interpreting',
     lang: 'fi',
   }),
@@ -72,7 +72,7 @@ const previewQuestions = translationFaqFi.slice(0, 3);
         <Icon name="bookOpen" />
         <h3>Kirjalliset käännökset</h3>
         <p>Yleiskielen ja erikoisalojen käännökset sekä asiakirjojen viralliset käännökset</p>
-        <p><strong>alk. {fiPrices.writtenPerWord} / sana</strong></p>
+        <p><strong>alk. {t.writtenPerWord.eurLabel} / sana</strong></p>
         <a href="/translation/fi/written/">Lue lisää →</a>
       </Card>
 
@@ -80,7 +80,7 @@ const previewQuestions = translationFaqFi.slice(0, 3);
         <Icon name="users" />
         <h3>Tulkkauspalvelut</h3>
         <p>Konsekutiivi- ja simultaanitulkkaukset Pietarissa sekä etänä verkossa</p>
-        <p><strong>alk. {fiPrices.interpretingPerHour} / tunti</strong></p>
+        <p><strong>alk. {t.interpretingPerHour.eurLabel} / tunti</strong></p>
         <a href="/translation/fi/interpreting/">Lue lisää →</a>
       </Card>
     </FlexRow>

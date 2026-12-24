@@ -10,11 +10,10 @@ import { getAuthor, getFormattedPrices } from '../../../lib/globals';
 import { createServiceNode } from '../../../lib/schema';
 
 const [author, prices] = await Promise.all([getAuthor(), getFormattedPrices()]);
-const fiPrices = prices.fi.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
 
 const pageTitle = `Venäjän kielen tulkkaukset — konsekutiivi- ja simultaanitulkkaus | ${author.person.shortName.fi}`;
-const pageDescription = `Ammattitaitoiset venäjä–suomi–venäjä ja venäjä–englanti–venäjä tulkkaukset Pietarissa (alk. ${fiPrices.interpretingPerHour} / tunti) ja etänä verkossa. Konferenssi-, neuvottelu-, oikeus- ja asioimistulkkaus ilman välikäsiä.`;
+const pageDescription = `Ammattitaitoiset venäjä–suomi–venäjä ja venäjä–englanti–venäjä tulkkaukset Pietarissa (alk. ${t.interpretingPerHour.eurLabel} / tunti) ja etänä verkossa. Konferenssi-, neuvottelu-, oikeus- ja asioimistulkkaus ilman välikäsiä.`;
 
 const serviceNodes = await Promise.all([
   createServiceNode({
@@ -23,7 +22,7 @@ const serviceNodes = await Promise.all([
       'Konsekutiivitulkkaus neuvotteluissa, tapaamisissa, notaarilla ja virastoissa Pietarissa sekä etänä.',
     path: '/translation/fi/interpreting/',
     serviceType: 'Konsekutiivitulkkaus',
-    price: rawRates.interpretingPerHour,
+    price: t.interpretingPerHour,
     idSuffix: 'fi-consecutive-interpreting',
     lang: 'fi',
   }),
@@ -32,7 +31,7 @@ const serviceNodes = await Promise.all([
     description: 'Simultaanitulkkaus konferensseissa, seminaareissa ja verkkotapahtumissa.',
     path: '/translation/fi/interpreting/',
     serviceType: 'Simultaanitulkkaus',
-    price: rawRates.simultaneousPerHour,
+    price: t.simultaneousPerHour,
     idSuffix: 'fi-simultaneous-interpreting',
     lang: 'fi',
   }),
@@ -115,7 +114,7 @@ const serviceNodes = await Promise.all([
           Puhuja pitää taukoja 1–2 virkkeen tai lyhyen puheenvuoron jälkeen, jolloin tulkki kääntää
           sanotun. Konsekutiivitulkkaus ei vaadi erillistä tulkkauslaitteistoa.
         </p>
-        <p><strong>alk. {fiPrices.interpretingPerHour} / tunti</strong></p>
+        <p><strong>alk. {t.interpretingPerHour.eurLabel} / tunti</strong></p>
       </Card>
 
       <Card>
@@ -125,7 +124,7 @@ const serviceNodes = await Promise.all([
           Tulkkaus tapahtuu samanaikaisesti puhujan puheen kanssa tulkkauskopissa kuulokkeiden
           kautta (kahden tulkin tiimi 20–30 minuutin vuoroissa) tai etänä Zoomissa.
         </p>
-        <p><strong>alk. {fiPrices.simultaneousPerHour} / tunti</strong></p>
+        <p><strong>alk. {t.simultaneousPerHour.eurLabel} / tunti</strong></p>
       </Card>
     </FlexRow>
   </Section>

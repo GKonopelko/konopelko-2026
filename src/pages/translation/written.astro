@@ -17,11 +17,10 @@ const [author, prices, writtenFaq] = await Promise.all([
   getFaqForPlacement('/translation/written/', 'ru'),
 ]);
 
-const ruPrices = prices.ru.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
 
 const pageTitle = `Письменный перевод финского и английского языков в СПб и онлайн — перевод документов | ${author.person.shortName.ru}`;
-const pageDescription = `Услуги письменного перевода с финского и английского языков на русский и обратно без посредников. Личные документы (от ${ruPrices.standardDoc} / документ), договоры и технические тексты (от ${ruPrices.writtenPerWord} / слово). Нотариальное заверение в СПб.`;
+const pageDescription = `Услуги письменного перевода с финского и английского языков на русский и обратно без посредников. Личные документы (от ${t.standardDoc.rubLabel} / документ), договоры и технические тексты (от ${t.writtenPerWord.rubLabel} / слово). Нотариальное заверение в СПб.`;
 
 const serviceNodes = await Promise.all([
   createServiceNode({
@@ -30,7 +29,7 @@ const serviceNodes = await Promise.all([
       'Письменный перевод паспортов, свидетельств ЗАГС, справок, дипломов и трудовых книжек с финского и английского языков.',
     path: '/translation/written/',
     serviceType: 'Письменный перевод',
-    price: rawRates.standardDoc,
+    price: t.standardDoc,
     idSuffix: 'written-standard-doc',
   }),
   createServiceNode({
@@ -39,7 +38,7 @@ const serviceNodes = await Promise.all([
       'Письменный перевод нестандартных текстов (договоров, инструкций, выписок, статей) с финского и английского языков.',
     path: '/translation/written/',
     serviceType: 'Письменный перевод',
-    price: rawRates.writtenPerPage,
+    price: t.writtenPerPage,
     idSuffix: 'written-text',
   }),
 ]);
@@ -132,7 +131,7 @@ const translationAreas = [
         <h3>Нотариальное заверение</h3>
         <p>
           Оформляю нотариальное заверение переводов с финского и английского языков на русский в
-          Санкт-Петербурге (от {ruPrices.notarization} / документ). Требуется для паспортов, свидетельств
+          Санкт-Петербурге (от {t.notarization.rubLabel} / документ). Требуется для паспортов, свидетельств
           ЗАГС, дипломов, доверенностей и выписок из торговых реестров.
         </p>
         <a href="/translation/certification/">Подробнее о заверении →</a>

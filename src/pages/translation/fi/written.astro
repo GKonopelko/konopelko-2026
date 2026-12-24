@@ -10,12 +10,12 @@ import { getAuthor, getFormattedPrices } from '../../../lib/globals';
 import { createServiceNode } from '../../../lib/schema';
 
 const [author, prices] = await Promise.all([getAuthor(), getFormattedPrices()]);
-const fiPrices = prices.fi.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
+
 const years = author.person.experienceYears;
 
 const pageTitle = `Venäjän kielen käännökset luotettavasti | ${author.person.shortName.fi}`;
-const pageDescription = `Yleiskielen ja erikoisalojen käännökset (alk. ${fiPrices.writtenPerWord} / sana) sekä asiakirjojen viralliset käännökset venäjä–suomi–venäjä ja venäjä–englanti–venäjä suoraan ammattikääntäjältä ilman välikäsiä.`;
+const pageDescription = `Yleiskielen ja erikoisalojen käännökset (alk. ${t.writtenPerWord.eurLabel} / sana) sekä asiakirjojen viralliset käännökset venäjä–suomi–venäjä ja venäjä–englanti–venäjä suoraan ammattikääntäjältä ilman välikäsiä.`;
 
 const serviceNodes = await Promise.all([
   createServiceNode({
@@ -24,7 +24,7 @@ const serviceNodes = await Promise.all([
       'Yleiskielen ja erikoisalojen käännökset sekä asiakirjojen käännökset kääntäjän leimalla.',
     path: '/translation/fi/written/',
     serviceType: 'Kirjallinen käännös',
-    price: rawRates.writtenPerWord,
+    price: t.writtenPerWord,
     idSuffix: 'fi-written-text',
     lang: 'fi',
   }),
@@ -33,7 +33,7 @@ const serviceNodes = await Promise.all([
     description: 'Viralliseksi vahvistetut käännökset Venäjän viranomaisia varten.',
     path: '/translation/fi/written/',
     serviceType: 'Virallinen käännös',
-    price: rawRates.notarization,
+    price: t.notarization,
     idSuffix: 'fi-written-notarization',
     lang: 'fi',
   }),
@@ -120,7 +120,7 @@ const translationAreasFi = [
           Viralliseksi vahvistetut käännökset suomesta ja englannista venäjäksi Venäjän viranomaisia
           varten. Virallisen kääntäjän allekirjoituksen vahvistaa Venäjällä julkinen notaari.
         </p>
-        <p><strong>alk. {fiPrices.notarization} / asiakirja</strong></p>
+        <p><strong>alk. {t.notarization.eurLabel} / asiakirja</strong></p>
       </Card>
 
       <Card>
@@ -130,7 +130,7 @@ const translationAreasFi = [
           Virallisten asiakirjojen ja henkilökohtaisten todistusten käännökset venäjästä suomeksi
           tai englanniksi Suomen viranomaisia, oppilaitoksia ja Maahanmuuttovirastoa (Migri) varten.
         </p>
-        <p><strong>alk. {fiPrices.writtenPerWord} / sana</strong></p>
+        <p><strong>alk. {t.writtenPerWord.eurLabel} / sana</strong></p>
       </Card>
     </FlexRow>
   </Section>

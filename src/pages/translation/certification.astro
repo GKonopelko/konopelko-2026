@@ -14,7 +14,7 @@ const [author, prices, certificationQuestions] = await Promise.all([
   getFaqForPlacement('/translation/certification/', 'ru'),
 ]);
 
-const notaryPrice = prices.ru.translation.notarization;
+const notaryPrice = prices.translation.notarization.rubLabel;
 
 const pageTitle = `Нотариальный перевод с финского и английского языков в СПб — заверение печатью | ${author.person.shortName.ru}`;
 const pageDescription = `Нотариальное заверение перевода с финского и английского языков в Санкт-Петербурге (${notaryPrice}) или удостоверение печатью дипломированного переводчика (бесплатно в PDF и на бумаге). Срок — 1 рабочий день.`;
@@ -24,7 +24,7 @@ const serviceNode = await createServiceNode({
   description: pageDescription,
   path: '/translation/certification/',
   serviceType: 'Нотариальный перевод',
-  price: prices.raw.translation.notarization,
+  price: prices.translation.notarization,
   idSuffix: 'certification',
 });
 ---

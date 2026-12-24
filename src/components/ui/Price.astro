@@ -1,0 +1,20 @@
+---
+import type { FormattedPrice } from '../../lib/globals';
+
+export interface Props {
+  price: FormattedPrice;
+}
+
+const { price } = Astro.props;
+---
+
+<span class="price-value">
+  <span data-currency="rub">{price.rubLabel}</span>
+  <span data-currency="eur">{price.eurLabel}</span>
+</span>
+
+<style>
+  .price-value {
+    white-space: nowrap;
+  }
+</style>

@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Section from '../../components/ui/Section.astro';
+import Price from '../../components/ui/Price.astro';
 import FaqPreview from '../../components/faq/FaqPreview.astro';
 import CTASection from '../../components/sections/CTASection.astro';
 import { getAuthor, getContacts, getFormattedPrices } from '../../lib/globals';
 import { createServiceNode } from '../../lib/schema';
 import { getFaqForPlacement } from '../../lib/faq';
+import CurrencySwitcher from '../../components/ui/CurrencySwitcher.astro';
 
 const [author, contacts, prices, priceQuestions] = await Promise.all([
   getAuthor(),
@@ -14,11 +16,10 @@ const [author, contacts, prices, priceQuestions] = await Promise.all([
   getFaqForPlacement('/translation/price/', 'ru'),
 ]);
 
-const ruPrices = prices.ru.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
 
 const pageTitle = `Цены на перевод финского и английского языков в СПб и онлайн — прайс-лист | ${author.person.shortName.ru}`;
-const pageDescription = `Актуальные цены на письменный, устный и нотариальный перевод с финского и английского языков без посредников. Стандартный документ от ${ruPrices.standardDoc} / документ, устный перевод от ${ruPrices.interpretingPerHour} / час, нотариальное заверение от ${ruPrices.notarization} / документ.`;
+const pageDescription = `Актуальные цены на письменный, устный и нотариальный перевод с финского и английского языков без посредников. Стандартный документ от ${t.standardDoc.rubLabel} / документ, устный перевод от ${t.interpretingPerHour.rubLabel} / час, нотариальное заверение от ${t.notarization.rubLabel} / документ.`;
 
 const serviceNodes = await Promise.all([
   createServiceNode({
@@ -27,7 +28,7 @@ const serviceNodes = await Promise.all([
       'Письменный перевод свидетельств, справок, паспортов и дипломов с финского и английского языков.',
     path: '/translation/price/',
     serviceType: 'Письменный перевод',
-    price: rawRates.standardDoc,
+    price: { rub: t.standardDoc.rub, eur: t.standardDoc.eur },
     idSuffix: 'price-standard-doc',
   }),
   createServiceNode({
@@ -35,7 +36,7 @@ const serviceNodes = await Promise.all([
     description: 'Официальное нотариальное удостоверение подписи дипломированного переводчика.',
     path: '/translation/price/',
     serviceType: 'Нотариальный перевод',
-    price: rawRates.notarization,
+    price: { rub: t.notarization.rub, eur: t.notarization.eur },
     idSuffix: 'price-notarization',
   }),
   createServiceNode({
@@ -43,7 +44,7 @@ const serviceNodes = await Promise.all([
     description: 'Последовательный устный перевод на встречах, в ЗАГСе, у нотариуса и в суде.',
     path: '/translation/price/',
     serviceType: 'Устный перевод',
-    price: rawRates.interpretingPerHour,
+    price: { rub: t.interpretingPerHour.rub, eur: t.interpretingPerHour.eur },
     idSuffix: 'price-interpreting',
   }),
   createServiceNode({
@@ -51,7 +52,7 @@ const serviceNodes = await Promise.all([
     description: 'Дистанционный перевод при звонках в клиники, банки и ведомства Финляндии.',
     path: '/translation/price/',
     serviceType: 'Перевод по телефону',
-    price: rawRates.phoneInterpreting,
+    price: { rub: t.phoneInterpreting.rub, eur: t.phoneInterpreting.eur },
     idSuffix: 'price-phone-interpreting',
   }),
 ]);
@@ -71,45 +72,50 @@ const serviceNodes = await Promise.all([
       и с русского на финский и английский без посредников.
     </p>
 
-    <h2>Базовые тарифы на перевод и заверение</h2>
+    <div class="price-header">
+      <h2>Базовые тарифы на перевод и заверение</h2>
+      <CurrencySwitcher name="translation-currency" />
+    </div>
+
     <ul class="price-list">
       <li>
         <strong><a href="/translation/interpreting/">Устный последовательный перевод</a>:</strong>
-        от {ruPrices.interpretingPerHour} в час
+        от <Price price={t.interpretingPerHour} /> в час
       </li>
       <li>
         <strong>
           <a href="/translation/interpreting/">Устный перевод по телефону и громкой связи</a>
           (включая звонки в Финляндию):
         </strong>
-        от {ruPrices.phoneInterpreting} за 30 мин
+        от <Price price={t.phoneInterpreting} /> за 30 мин
       </li>
       <li>
         <strong><a href="/translation/interpreting/">Устный синхронный перевод</a>:</strong>
-        от {ruPrices.simultaneousPerHour} в час
+        от <Price price={t.simultaneousPerHour} /> в час
       </li>
       <li>
         <strong>
           <a href="/translation/written/">Письменный перевод</a> (стандартный личный документ):
         </strong>
-        от {ruPrices.standardDoc} за документ
+        от <Price price={t.standardDoc} /> за документ
       </li>
       <li>
         <strong>
           <a href="/translation/written/">Письменный перевод</a> (нестандартный текст, договоры, техника):
         </strong>
-        от {rawRates.writtenPerWord} ₽ за слово (от {ruPrices.writtenPerPage} за страницу 1800 знаков)
+        от <Price price={t.writtenPerWord} /> за слово (от <Price price={t.writtenPerPage} /> за страницу
+        1800 знаков)
       </li>
       <li>
         <strong>
           <a href="/translation/certification/">Нотариальное заверение перевода</a> в Санкт-Петербурге:
         </strong>
-        от {ruPrices.notarization} за документ
+        от <Price price={t.notarization} /> за документ
       </li>
       <li>
         <strong><a href="/translation/apostille/">Проставление апостиля</a> (ЗАГС / Минюст):</strong
         >
-        от {ruPrices.apostille} за документ
+        от <Price price={t.apostille} /> за документ
       </li>
     </ul>
 
@@ -117,43 +123,43 @@ const serviceNodes = await Promise.all([
     <p>
       Заверение подписью и печатью дипломированного переводчика (в PDF или на бумаге) уже входит в
       стоимость. Для точного расчета вышлите скан или фото документа по электронной почте
-      <a href={`mailto:${contacts.email}`}><strong>{contacts.email}</strong></a> или свяжитесь любым удобным
-      способом на странице <a href="/translation/contact/">контактов</a>.
+      <a href={`mailto:${contacts.email.display}`}><strong>{contacts.email.display}</strong></a> или свяжитесь
+      любым удобным способом на странице <a href="/translation/contact/">контактов</a>.
     </p>
     <ul class="price-list">
       <li>
         Перевод свидетельства о рождении с финского или на финский язык —
-        <strong>от {ruPrices.standardDoc} за документ</strong>
+        <strong>от <Price price={t.standardDoc} /> за документ</strong>
       </li>
       <li>
         Перевод свидетельства о браке или разводе с финского или на финский язык —
-        <strong>от {ruPrices.standardDoc} за документ</strong>
+        <strong>от <Price price={t.standardDoc} /> за документ</strong>
       </li>
       <li>
         Перевод справки о несудимости для ВНЖ Финляндии (Migri) —
-        <strong>от {ruPrices.standardDoc} за документ</strong>
+        <strong>от <Price price={t.standardDoc} /> за документ</strong>
       </li>
       <li>
         Перевод аттестата с приложением на финский или английский язык —
-        <strong>от {ruPrices.standardDoc} за документ</strong>
+        <strong>от <Price price={t.standardDoc} /> за документ</strong>
       </li>
       <li>
         Перевод справки для военкомата с финского языка —
-        <strong>от {ruPrices.standardDoc} за документ</strong>
+        <strong>от <Price price={t.standardDoc} /> за документ</strong>
       </li>
       <li>
         Перевод диплома (+ приложение с оценками) на финский или английский язык —
         <strong>
-          от {ruPrices.standardDoc} за документ (+ от {rawRates.writtenPerWord} ₽ за слово)
+          от <Price price={t.standardDoc} /> за документ (+ от <Price price={t.writtenPerWord} /> за слово)
         </strong>
       </li>
       <li>
         Перевод трудовой книжки с финского или на финский язык —
-        <strong>от {ruPrices.standardDoc} за документ</strong>
+        <strong>от <Price price={t.standardDoc} /> за документ</strong>
       </li>
       <li>
         Перевод медицинской справки или выписки для клиник Финляндии —
-        <strong>от {ruPrices.standardDoc} за документ</strong>
+        <strong>от <Price price={t.standardDoc} /> за документ</strong>
       </li>
     </ul>
 
@@ -177,6 +183,27 @@ const serviceNodes = await Promise.all([
 </BaseLayout>
 
 <style>
+  .price-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem 0 1.25rem;
+    width: 100%;
+  }
+
+  .price-header h2 {
+    margin: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .price-header {
+      flex-direction: row;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+  }
+
   .price-list {
     width: 100%;
     text-align: left;

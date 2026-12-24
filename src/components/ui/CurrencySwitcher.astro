@@ -1,0 +1,26 @@
+---
+import Switcher from './Switcher.astro';
+
+export interface Props {
+  name?: string;
+}
+
+const { name = 'site-currency' } = Astro.props;
+const rubId = `${name}-rub`;
+const eurId = `${name}-eur`;
+---
+
+<Switcher ariaLabel="Выбор валюты отображения цен">
+  <input
+    type="radio"
+    name={name}
+    id={rubId}
+    value="rub"
+    class="switcher-radio currency-radio"
+    checked
+  />
+  <label for={rubId} class="switcher-item">₽ RUB</label>
+
+  <input type="radio" name={name} id={eurId} value="eur" class="switcher-radio currency-radio" />
+  <label for={eurId} class="switcher-item">€ EUR</label>
+</Switcher>

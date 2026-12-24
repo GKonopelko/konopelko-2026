@@ -10,8 +10,7 @@ import { getAuthor, getFormattedPrices } from '../../../lib/globals';
 import { createServiceNode } from '../../../lib/schema';
 
 const [author, prices] = await Promise.all([getAuthor(), getFormattedPrices()]);
-const enPrices = prices.en.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
 
 const pageTitle = `Finnish-Russian-English Interpreting | ${author.person.shortName.en}`;
 const pageDescription =
@@ -24,7 +23,7 @@ const serviceNodes = await Promise.all([
       'Consecutive interpreting for business meetings, notary offices, courts, and government agencies in Saint Petersburg and online.',
     path: '/translation/en/interpreting/',
     serviceType: 'Consecutive Interpreting',
-    price: rawRates.interpretingPerHour,
+    price: t.interpretingPerHour,
     idSuffix: 'en-consecutive-interpreting',
     lang: 'en',
   }),
@@ -33,7 +32,7 @@ const serviceNodes = await Promise.all([
     description: 'Simultaneous interpreting for conferences, seminars, and online webinars.',
     path: '/translation/en/interpreting/',
     serviceType: 'Simultaneous Interpreting',
-    price: rawRates.simultaneousPerHour,
+    price: t.simultaneousPerHour,
     idSuffix: 'en-simultaneous-interpreting',
     lang: 'en',
   }),
@@ -109,7 +108,7 @@ const serviceNodes = await Promise.all([
           The speaker pauses every 1 to 3 minutes so the interpreter can convey the message.
           Consecutive interpreting requires no additional technical equipment.
         </p>
-        <p><strong>from {enPrices.interpretingPerHour} / hour</strong></p>
+        <p><strong>from {t.interpretingPerHour.eurLabelEn} / hour</strong></p>
       </Card>
 
       <Card>
@@ -120,7 +119,7 @@ const serviceNodes = await Promise.all([
           and headsets (a team of two interpreters alternating every 20–30 minutes) or online via
           Zoom.
         </p>
-        <p><strong>from {enPrices.simultaneousPerHour} / hour</strong></p>
+        <p><strong>from {t.simultaneousPerHour.eurLabelEn} / hour</strong></p>
       </Card>
     </FlexRow>
   </Section>

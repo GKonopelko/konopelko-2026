@@ -141,34 +141,31 @@ const contactsSchema = z.object({
   googleMapsUrl: z.string().url(),
 });
 
-const pricePair = z.object({
-  rub: z.number().nonnegative(),
-  eur: z.number().nonnegative(),
-});
-
 const pricingSchema = z.object({
   kind: z.literal('pricing'),
+  eurRate: z.number().positive(),
   tutor: z.array(
     z.object({
       id: z.string(),
-      group: z.enum(['single', 'package']),
+      group: z.enum(['intro', 'single', 'package']),
       title: z.string(),
       description: z.string(),
       rub: z.number().nonnegative(),
-      eur: z.number().nonnegative(),
+      lessonsCount: z.number().int().positive().optional(),
+      basePlanId: z.string().optional(),
       payUrl: z.string().url().optional(),
       active: z.boolean().default(true),
     })
   ),
   translation: z.object({
-    standardDoc: pricePair,
-    notarization: pricePair,
-    writtenPerWord: pricePair,
-    writtenPerPage: pricePair,
-    interpretingPerHour: pricePair,
-    phoneInterpreting: pricePair,
-    simultaneousPerHour: pricePair,
-    apostille: pricePair,
+    standardDoc: z.number().nonnegative(),
+    notarization: z.number().nonnegative(),
+    writtenPerWord: z.number().nonnegative(),
+    writtenPerPage: z.number().nonnegative(),
+    interpretingPerHour: z.number().nonnegative(),
+    phoneInterpreting: z.number().nonnegative(),
+    simultaneousPerHour: z.number().nonnegative(),
+    apostille: z.number().nonnegative(),
   }),
 });
 

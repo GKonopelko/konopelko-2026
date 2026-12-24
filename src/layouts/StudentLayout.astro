@@ -6,11 +6,11 @@ import Icon from '../components/ui/Icon.astro';
 import Section from '../components/ui/Section.astro';
 import FlexRow from '../components/ui/FlexRow.astro';
 import BaseLayout from './BaseLayout.astro';
-import { getContacts, getPricing, formatEurPair } from '../lib/globals';
+import { getContacts, getFormattedPrices } from '../lib/globals';
 
 export type Props = CollectionEntry<'students'>['data'];
 
-const [contacts, pricing] = await Promise.all([getContacts(), getPricing()]);
+const [contacts, prices] = await Promise.all([getContacts(), getFormattedPrices()]);
 
 const {
   title,
@@ -25,14 +25,14 @@ const {
   customPayments = [],
 } = Astro.props;
 
-const TEAMS_INVITE_URL = 'https://live.com';
+const TEAMS_INVITE_URL = 'https://teams.live.com/l/invite/FEAjqn2pr4HPjTviw?v=g1';
 
-const prodamusTariffs = pricing.tutor
-  .filter((plan) => plan.active && Boolean(plan.payUrl))
+const prodamusTariffs = prices.tutor
+  .filter((plan): plan is typeof plan & { payUrl: string } => plan.active && Boolean(plan.payUrl))
   .map((plan) => ({
     title: plan.title,
-    priceEur: formatEurPair({ rub: plan.rub, eur: plan.eur }, 'en'),
-    url: plan.payUrl!,
+    priceEur: plan.price.eurLabelEn,
+    url: plan.payUrl,
   }));
 
 const hasPaymentStatus = showPaymentStatus && Boolean(paymentStatusUrl) && paymentStatusUrl !== '#';

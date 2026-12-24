@@ -17,12 +17,12 @@ const [author, prices, translationFaqEn] = await Promise.all([
   getFaqForPlacement('/translation/en/', 'en'),
 ]);
 
-const enPrices = prices.en.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
+
 const years = author.person.experienceYears;
 
 const pageTitle = `Finnish-Russian-English Translator & Interpreter in Saint Petersburg | ${author.person.shortName.en}`;
-const pageDescription = `Professional written translations and oral interpreting between Finnish, Russian, and English directly from an experienced translator. Written translation from ${enPrices.writtenPerWord} / word, interpreting from ${enPrices.interpretingPerHour} / hour.`;
+const pageDescription = `Professional written translations and oral interpreting between Finnish, Russian, and English directly from an experienced translator. Written translation from ${t.writtenPerWord.eurLabelEn} / word, interpreting from ${t.interpretingPerHour.eurLabelEn} / hour.`;
 
 const serviceNodes = await Promise.all([
   createServiceNode({
@@ -30,7 +30,7 @@ const serviceNodes = await Promise.all([
     description: 'Official documents, personal certificates, general and specialized texts.',
     path: '/translation/en/written/',
     serviceType: 'Written Translation',
-    price: rawRates.writtenPerWord,
+    price: t.writtenPerWord,
     idSuffix: 'en-written',
     lang: 'en',
   }),
@@ -39,7 +39,7 @@ const serviceNodes = await Promise.all([
     description: 'Consecutive and simultaneous interpreting in Saint Petersburg and online.',
     path: '/translation/en/interpreting/',
     serviceType: 'Interpreting',
-    price: rawRates.interpretingPerHour,
+    price: t.interpretingPerHour,
     idSuffix: 'en-interpreting',
     lang: 'en',
   }),
@@ -69,7 +69,7 @@ const previewQuestions = translationFaqEn.slice(0, 3);
         <Icon name="bookOpen" />
         <h3>Written Translation</h3>
         <p>Official documents, personal certificates, general and specialized texts</p>
-        <p><strong>from {enPrices.writtenPerWord} / word</strong></p>
+        <p><strong>from {t.writtenPerWord.eurLabelEn} / word</strong></p>
         <a href="/translation/en/written/">Learn more →</a>
       </Card>
 
@@ -77,7 +77,7 @@ const previewQuestions = translationFaqEn.slice(0, 3);
         <Icon name="users" />
         <h3>Interpreting</h3>
         <p>Consecutive and simultaneous interpreting in Saint Petersburg and online</p>
-        <p><strong>from {enPrices.interpretingPerHour} / hour</strong></p>
+        <p><strong>from {t.interpretingPerHour.eurLabelEn} / hour</strong></p>
         <a href="/translation/en/interpreting/">Learn more →</a>
       </Card>
     </FlexRow>

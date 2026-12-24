@@ -8,13 +8,13 @@ import CTASection from '../components/sections/CTASection.astro';
 import FaqPreview from '../components/faq/FaqPreview.astro';
 import Icon from '../components/ui/Icon.astro';
 import Card from '../components/ui/Card.astro';
-import { getAuthor, getPricing } from '../lib/globals';
+import { getAuthor, getFormattedPrices } from '../lib/globals';
 import { createServiceNode } from '../lib/schema';
 import { getFaqForPlacement } from '../lib/faq';
 
-const [author, pricing, homeFaq] = await Promise.all([
+const [author, prices, homeFaq] = await Promise.all([
   getAuthor(),
-  getPricing(),
+  getFormattedPrices(),
   getFaqForPlacement('/', 'ru'),
 ]);
 
@@ -23,7 +23,7 @@ const years = author.person.experienceYears;
 const pageTitle = `Репетитор финского языка | Индивидуальные уроки онлайн с ${author.person.shortName.ru}`;
 const pageDescription = `Профессиональный репетитор финского с ${years}-летним опытом. Подготовка к YKI, переезду, работе в Финляндии. Индивидуальные онлайн-уроки. Начните говорить по-фински!`;
 
-const activePlans = pricing.tutor.filter((plan) => plan.active && plan.rub > 0);
+const activePlans = prices.tutor.filter((plan) => plan.active && plan.rub > 0);
 const tutorServiceNodes = await Promise.all(
   activePlans.map((plan) =>
     createServiceNode({
@@ -31,7 +31,7 @@ const tutorServiceNodes = await Promise.all(
       description: plan.description,
       path: '/',
       serviceType: plan.group === 'package' ? 'Языковые курсы' : 'Репетиторство по финскому языку',
-      price: { rub: plan.rub, eur: plan.eur },
+      price: { rub: plan.price.rub, eur: plan.price.eur },
       idSuffix: `service-${plan.id}`,
     })
   )

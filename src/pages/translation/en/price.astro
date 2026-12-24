@@ -11,11 +11,10 @@ const [author, contacts, prices] = await Promise.all([
   getFormattedPrices(),
 ]);
 
-const enPrices = prices.en.translation;
-const rawRates = prices.raw.translation;
+const t = prices.translation;
 
 const pageTitle = `Translation & Interpreting Pricing | ${author.person.shortName.en}`;
-const pageDescription = `Rates for Finnish, Russian, and English written translation (from ${enPrices.writtenPerWord} / word), interpreting (from ${enPrices.interpretingPerHour} / hour), notarization, and apostille services.`;
+const pageDescription = `Rates for Finnish, Russian, and English written translation (from ${t.writtenPerWord.eurLabelEn} / word), interpreting (from ${t.interpretingPerHour.eurLabelEn} / hour), notarization, and apostille services.`;
 
 const serviceNodes = await Promise.all([
   createServiceNode({
@@ -23,7 +22,7 @@ const serviceNodes = await Promise.all([
     description: 'Consecutive interpreting in Saint Petersburg and online.',
     path: '/translation/en/price/',
     serviceType: 'Consecutive Interpreting',
-    price: rawRates.interpretingPerHour,
+    price: t.interpretingPerHour,
     idSuffix: 'en-price-interpreting',
     lang: 'en',
   }),
@@ -32,7 +31,7 @@ const serviceNodes = await Promise.all([
     description: 'Simultaneous interpreting for conferences, seminars, and online events.',
     path: '/translation/en/price/',
     serviceType: 'Simultaneous Interpreting',
-    price: rawRates.simultaneousPerHour,
+    price: t.simultaneousPerHour,
     idSuffix: 'en-price-simultaneous',
     lang: 'en',
   }),
@@ -41,7 +40,7 @@ const serviceNodes = await Promise.all([
     description: 'Written translation of official documents and specialized texts.',
     path: '/translation/en/price/',
     serviceType: 'Written Translation',
-    price: rawRates.writtenPerPage,
+    price: t.writtenPerPage,
     idSuffix: 'en-price-written',
     lang: 'en',
   }),
@@ -50,7 +49,7 @@ const serviceNodes = await Promise.all([
     description: 'Official notarization of translated documents in Saint Petersburg.',
     path: '/translation/en/price/',
     serviceType: 'Notarized Translation',
-    price: rawRates.notarization,
+    price: t.notarization,
     idSuffix: 'en-price-notarization',
     lang: 'en',
   }),
@@ -59,7 +58,7 @@ const serviceNodes = await Promise.all([
     description: 'Apostille affixing at the Civil Registry Office or Ministry of Justice.',
     path: '/translation/en/price/',
     serviceType: 'Apostille Service',
-    price: rawRates.apostille,
+    price: t.apostille,
     idSuffix: 'en-price-apostille',
     lang: 'en',
   }),
@@ -78,23 +77,24 @@ const serviceNodes = await Promise.all([
     <ul class="price-list">
       <li>
         <strong>Consecutive interpreting:</strong>
-        from {enPrices.interpretingPerHour} / hour
+        from {t.interpretingPerHour.eurLabelEn} / hour
       </li>
       <li>
         <strong>Simultaneous interpreting:</strong>
-        from {enPrices.simultaneousPerHour} / hour
+        from {t.simultaneousPerHour.eurLabelEn} / hour
       </li>
       <li>
         <strong>Written translation:</strong>
-        from {enPrices.writtenPerWord} / word (from {enPrices.writtenPerPage} / page of 1,800 characters)
+        from {t.writtenPerWord.eurLabelEn} / word (from {t.writtenPerPage.eurLabelEn} / page of 1,800
+        characters)
       </li>
       <li>
         <strong>Notarization of translation:</strong>
-        from {enPrices.notarization} / document
+        from {t.notarization.eurLabelEn} / document
       </li>
       <li>
         <strong>Apostille affixing (Civil Registry Office / Ministry of Justice):</strong>
-        from {enPrices.apostille} / document
+        from {t.apostille.eurLabelEn} / document
       </li>
     </ul>
 
