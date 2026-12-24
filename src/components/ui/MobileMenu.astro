@@ -51,19 +51,18 @@ const currentPath = normalizePath(pathname);
     background: var(--background-white);
     z-index: 1001;
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    padding: 0 clamp(1rem, 5vw, 1.5rem);
   }
 
   .mobile-links {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 1rem;
-    margin: 0 auto;
-    padding-top: 6.5rem;
-    padding-bottom: 2rem;
     max-width: 17.5rem;
     min-height: 100dvh;
-    align-items: center;
+    margin: 0 auto;
+    padding: clamp(5.5rem, 15vh, 6.5rem) 0 2rem;
   }
 
   .nav-item {
@@ -71,29 +70,18 @@ const currentPath = normalizePath(pathname);
   }
 
   .nav-item-cta {
-    margin-top: auto;
+    position: relative;
+    margin-top: 4rem;
     width: 100%;
   }
 
-  @media (max-width: 30rem) {
-    .nav-mobile {
-      padding: 0 1.5rem;
-    }
-
-    .mobile-links {
-      padding-top: 6rem;
-      max-width: 16.25rem;
-    }
-  }
-
-  @media (max-width: 22.5rem) {
-    .nav-mobile {
-      padding: 0 1rem;
-    }
-
-    .mobile-links {
-      max-width: 15rem;
-      padding-top: 5.5rem;
-    }
+  .nav-item-cta::before {
+    content: '';
+    position: absolute;
+    top: -2rem; /* Ровно посередине отступа 2.5rem */
+    left: 10%;
+    right: 10%;
+    height: 0.1rem;
+    background: var(--border-light);
   }
 </style>

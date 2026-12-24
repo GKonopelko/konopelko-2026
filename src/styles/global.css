@@ -72,12 +72,12 @@ body {
   overflow-wrap: break-word;
 }
 
-body.menu-open {
+body:has(.mobile-menu-details[open]) {
   overflow: hidden;
 }
 
 @media (max-width: 64rem) {
-  body.menu-open {
+  body:has(.mobile-menu-details[open]) {
     position: fixed;
     width: 100%;
     height: 100%;

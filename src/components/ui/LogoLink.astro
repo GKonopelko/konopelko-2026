@@ -63,21 +63,23 @@ const currentLogo = logoContent[lang];
 
 <style>
   .logo-home-link {
-    text-decoration: none;
-    padding: 0 0.75rem 0 0;
-    flex: 1;
+    padding: 0;
     min-width: 0;
     justify-content: flex-start;
+  }
+
+  .logo-home-link:has(.logo-text) {
+    display: flex;
+    width: 100%;
+    padding-right: 0.5rem;
   }
 
   .logo {
     display: flex;
     align-items: center;
     gap: clamp(0.35rem, 1.5vw, 0.75rem);
-    text-decoration: none;
-    color: inherit;
-    width: 100%;
     min-width: 0;
+    width: 100%;
   }
 
   .logo-text {
@@ -90,12 +92,11 @@ const currentLogo = logoContent[lang];
 
   .logo-title {
     font-family: var(--font-heading);
-    font-size: clamp(0.76rem, 3.6vw, 1.1rem);
+    font-size: clamp(0.75rem, 2.8vw, 1.05rem);
     font-weight: 700;
     color: var(--link-color);
     line-height: 1.18;
     white-space: normal;
-    text-wrap: balance;
   }
 
   .logo-subtitle {
