@@ -1,0 +1,45 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import type { getContacts, SiteLang } from '../../lib/globals';
+
+type MessengerItem = Awaited<ReturnType<typeof getContacts>>['messengers'][number];
+
+interface Props {
+  item: MessengerItem;
+  size?: 'small' | 'large';
+  lang?: SiteLang;
+}
+
+const { item, size = 'small', lang = 'ru' } = Astro.props;
+
+const toastTemplates: Record<SiteLang, string> = {
+  ru: 'Приложение не найдено. Контакт {handle} скопирован',
+  fi: 'Sovellusta ei löytynyt. Yhteystieto {handle} kopioitu',
+  en: 'App not found. Contact {handle} copied',
+};
+
+const href = item.appUrl ?? item.url;
+const externalAttrs = item.appUrl ? {} : { target: '_blank', rel: 'noopener noreferrer' };
+---
+
+<Button
+  href={href}
+  variant="button-link"
+  size={size}
+  {...externalAttrs}
+  data-messenger-link
+  data-app-url={item.appUrl ?? ''}
+  data-web-url={item.url}
+  data-handle={item.handle}
+  data-fallback={item.fallback}
+  data-toast-template={toastTemplates[lang]}
+>
+  <Icon name={item.id} size="sm" />
+  <slot>{item.label}</slot>
+</Button>
+
+<script>
+  import { initMessengerFallback } from '../scripts/messenger-fallback';
+  initMessengerFallback();
+</script>

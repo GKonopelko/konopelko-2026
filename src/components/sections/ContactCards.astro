@@ -5,6 +5,7 @@ import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import { getContacts } from '../../lib/globals';
 import { getNavigationState } from '../../lib/navigation';
+import MessengerLink from '../ui/MessengerLink.astro';
 
 const [contacts, { lang }] = await Promise.all([
   getContacts(),
@@ -41,16 +42,7 @@ const titles = {
     {
       contacts.messengers.map((item) => (
         <div class="messenger-buttons">
-          <Button
-            href={item.url}
-            variant="button-link"
-            size="large"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Icon name={item.id} size="sm" />
-            {item.label}
-          </Button>
+          <MessengerLink item={item} size="large" lang={lang} />
         </div>
       ))
     }

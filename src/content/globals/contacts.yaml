@@ -55,13 +55,21 @@ email:
 messengers:
   - id: whatsapp
     label: 'WhatsApp'
+    appUrl: 'whatsapp://send?phone=79117770297'
     url: 'https://wa.me/79117770297'
+    handle: '+7 911 777 02 97'
+    fallback: 'web'
   - id: telegram
     label: 'Telegram'
+    appUrl: 'tg://resolve?domain=GrigoriKonopelko'
     url: 'https://t.me/GrigoriKonopelko'
+    handle: '@GrigoriKonopelko'
+    fallback: 'copy'
   - id: max
     label: 'Max'
     url: 'https://max.ru/u/f9LHodD0cOIlZL05Afu8TsfFS8mVlkt1nFSApyy1oWrkJg3Yx8xqxlGuTgM'
+    handle: 'Григорий Конопелько'
+    fallback: 'none'
 sbp:
   bank: 'Т-Банк'
   phoneDisplay: '+7 (911) 777-02-97'

@@ -3,6 +3,7 @@ import Button from './Button.astro';
 import Icon from './Icon.astro';
 import { getContacts, getAuthor, type SiteLang } from '../../lib/globals';
 import { getNavigationState } from '../../lib/navigation';
+import MessengerLink from './MessengerLink.astro';
 
 const [contacts, author, navState] = await Promise.all([
   getContacts(),
@@ -86,16 +87,9 @@ const currentYear = new Date().getFullYear();
 
       {
         contacts.messengers.map((item) => (
-          <Button
-            href={item.url}
-            variant="button-link"
-            size="small"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Icon name={item.id} size="sm" />
+          <MessengerLink item={item} size="small" lang={lang}>
             <span class="contact-text">{item.label}</span>
-          </Button>
+          </MessengerLink>
         ))
       }
     </div>

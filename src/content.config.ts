@@ -128,6 +128,9 @@ const contactsSchema = z.object({
       id: z.enum(['whatsapp', 'telegram', 'max']),
       label: z.string(),
       url: z.string().url(),
+      appUrl: z.string().optional(),
+      handle: z.string(),
+      fallback: z.enum(['copy', 'web', 'none']).default('none'),
     })
   ),
   sbp: z.object({
