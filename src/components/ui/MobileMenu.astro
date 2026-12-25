@@ -1,7 +1,6 @@
 ---
 import { getNavigationState, normalizePath } from '../../lib/navigation';
 import Button from './Button.astro';
-import LogoLink from './LogoLink.astro';
 
 const pathname = Astro.url.pathname;
 const { lang, links: currentLinks, switchHref, switchText } = await getNavigationState(pathname);
@@ -17,7 +16,6 @@ const currentPath = normalizePath(pathname);
 
 <nav class="nav-mobile" aria-label={navAriaLabel}>
   <div class="mobile-links">
-    <LogoLink showText={false} />
     {
       currentLinks.map((link) => {
         const isActive = currentPath === normalizePath(link.href);
@@ -25,7 +23,7 @@ const currentPath = normalizePath(pathname);
           <Button
             href={link.href}
             variant="button-link"
-            size="large"
+            size="medium"
             class={`nav-item ${isActive ? 'is-active' : ''}`.trim()}
             aria-current={isActive ? 'page' : undefined}
           >
@@ -58,30 +56,36 @@ const currentPath = normalizePath(pathname);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
-    max-width: 17.5rem;
+    justify-content: center;
+    gap: clamp(0.35rem, 1.2dvh, 0.75rem);
+    max-width: 22rem;
     min-height: 100dvh;
     margin: 0 auto;
-    padding: clamp(5.5rem, 15vh, 6.5rem) 0 2rem;
+    padding: 3.5rem 0 1.5rem;
   }
 
   .nav-item {
     text-align: center;
+    font-size: var(--text-lg);
   }
 
   .nav-item-cta {
     position: relative;
-    margin-top: 4rem;
+    margin-top: clamp(2rem, 4.5dvh, 3rem);
     width: 100%;
+    padding-inline: 1rem;
+    font-size: clamp(0.85rem, 3.8vw, 1rem);
+    text-align: center;
+    text-wrap: balance;
   }
 
   .nav-item-cta::before {
     content: '';
     position: absolute;
-    top: -2rem; /* Ровно посередине отступа 2.5rem */
-    left: 10%;
-    right: 10%;
-    height: 0.1rem;
+    top: calc(clamp(2rem, 4.5dvh, 3rem) / -2);
+    left: 15%;
+    right: 15%;
+    height: 0.0625rem;
     background: var(--border-light);
   }
 </style>
