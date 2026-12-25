@@ -12,7 +12,7 @@ export interface Props {
   background?: 'light' | 'white';
 }
 
-const { title = 'Форматы и стоимость обучения', background = 'light' } = Astro.props;
+const { title = 'Форматы и стоимость обучения', background = 'white' } = Astro.props;
 
 const prices = await getFormattedPrices();
 const activePlans = prices.tutor.filter((plan) => plan.active);
@@ -106,6 +106,7 @@ const packagePlans = activePlans.filter((plan) => plan.group === 'package');
     align-items: center;
     gap: 0.75rem;
     margin-bottom: 1.5rem;
+    margin-top: 1rem;
     width: 100%;
   }
 

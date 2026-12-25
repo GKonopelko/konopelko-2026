@@ -1,116 +1,139 @@
 ---
+import { Image } from 'astro:assets';
+import Section from '../ui/Section.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import { getAuthor } from '../../lib/globals';
+import grigoriPhoto from '../../assets/images/grigori.webp';
+import { getAuthor, getFormattedPrices } from '../../lib/globals';
 
-const author = await getAuthor();
+const [author, prices] = await Promise.all([getAuthor(), getFormattedPrices()]);
+
+const trialPlan = prices.tutor.find((plan) => plan.id === 'trial');
+if (!trialPlan) {
+  throw new Error('Plan "trial" not found in src/content/globals/pricing.yaml');
+}
 ---
 
-<section class="hero">
-  <div class="hero-content">
-    <div class="hero-text">
-      <h1>Финский язык перестанет быть проблемой.<br />Пора говорить свободно!</h1>
+<Section>
+  <div class="hero-grid">
+    <div class="hero-main">
+      <h1>Финский язык — понятно,<br />логично и без зубрёжки!</h1>
 
-      <div class="hero-with-photo-stats">
-        <div class="image-circle-container">
-          <img
-            src={author.site.avatarPath}
-            alt={`${author.person.shortName.ru} — репетитор финского языка`}
-            width="400"
-            height="400"
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-            class="teacher-photo"
-          />
-        </div>
-        <div class="stat-container">
-          <div class="stat-circle">
-            <div class="stat-circle-content">
-              <span class="stat-number">{author.person.experienceYears}+</span>
-              <span class="stat-label">лет опыта</span>
-            </div>
-          </div>
+      <p class="hero-subtitle">
+        Индивидуальные онлайн-занятия финским языком для взрослых и школьников — от начального до
+        продвинутого уровня.
+      </p>
 
-          <div class="stat-circle">
-            <div class="stat-circle-content">
-              <span class="stat-number">A1–C2</span>
-              <span class="stat-label">подготовка к YKI</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <p>
+        Помогаю заговорить по-фински и уверенно чувствовать себя в Финляндии: для повседневной
+        жизни, работы, учёбы и сдачи экзамена YKI.
+      </p>
 
-      <div class="text-content">
-        <p class="intro-text">
-          Здравствуйте! Меня зовут <strong>{author.person.fullName.ru}</strong>. <br /> Я профессиональный
-          преподаватель и переводчик финского языка из Санкт-Петербурга с опытом работы более {
-            author.person.experienceYears
-          } лет.
-        </p>
-      </div>
+      <p>
+        На уроках мы не заучиваем бесконечные таблицы и правила, а разбираем логику языка по моим
+        авторским схемам. Большую часть занятия посвящаем разговорной практике и восприятию живой
+        речи на слух.
+      </p>
 
-      <div class="hero-benefits">
-        <p class="benefits">
-          Помогаю взрослым и детям достигать целей: от переезда в Финляндию до карьерного роста.
-          Готовлю к государственному экзамену YKI (уровни A1–C2), поступлению в вузы и колледжи
-          Финляндии.
-        </p>
-        <p class="benefits">
-          Разговорная практика с первых уроков — учимся строить диалоги для переезда и работы без
-          страха ошибок.
-        </p>
-        <p class="benefits">
-          На уроках объясняю систему языка через наглядные авторские схемы и опорные примеры, а не
-          зубрёжку правил. Большую часть занятия мы посвящаем живой речи и пониманию на слух.
-        </p>
-      </div>
-
-      <div class="hero-buttons">
+      <div class="hero-cta">
         <Button href="/contact/" variant="primary" size="large">
           <Icon name="calendar" size="sm" />
           Записаться на вводное занятие
         </Button>
+
+        <p class="hero-note">
+          30 минут — <strong>{trialPlan.price.rubLabel}</strong>: знакомство, определение уровня и
+          план обучения. Бесплатно при покупке месячного абонемента.
+        </p>
+      </div>
+    </div>
+
+    <aside class="hero-aside">
+      <div class="hero-photo-wrap">
+        <Image
+          src={grigoriPhoto}
+          alt={`${author.person.shortName.ru} — дипломированный преподаватель и переводчик финского языка`}
+          width={360}
+          height={360}
+          loading="eager"
+          fetchpriority="high"
+          class="teacher-photo"
+        />
+
+        <div class="stat-container">
+          <div class="stat-circle">
+            <span class="stat-number">{author.person.experienceYears}+</span>
+            <span class="stat-label">лет опыта</span>
+          </div>
+
+          <div class="stat-circle">
+            <span class="stat-number">YKI</span>
+            <span class="stat-label">подготовка к экзамену</span>
+          </div>
+        </div>
       </div>
 
-      <p class="welcome">
-        <em>Tervetuloa opiskelemaan!</em> — <em class="phrase">Добро пожаловать на занятия!</em>
+      <p class="teacher-caption">
+        <strong>{author.person.shortName.ru}</strong> — дипломированный преподаватель и переводчик финского
+        языка
       </p>
-    </div>
+    </aside>
   </div>
-</section>
+</Section>
 
 <style>
-  .hero-content {
-    display: flex;
-    justify-content: center;
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: 2.5rem;
+    padding-top: 2rem;
   }
 
-  .hero-text {
-    text-align: center;
+  .hero-main {
+    text-align: left;
+  }
+
+  .hero-main h1 {
+    text-align: left;
+  }
+
+  .hero-subtitle {
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .hero-cta {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
   }
 
-  .hero-with-photo-stats {
+  .hero-note {
+    font-size: var(--text-sm);
+    margin-bottom: 0;
+    max-width: 34rem;
+  }
+
+  .hero-aside {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    margin: 0;
-    position: relative;
+    text-align: center;
+    gap: 1rem;
   }
 
-  .image-circle-container {
-    flex-shrink: 0;
-    z-index: 2;
-    line-height: 0;
+  .hero-photo-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   .teacher-photo {
-    width: clamp(15.625rem, 36vw, 21.875rem);
-    height: clamp(15.625rem, 36vw, 21.875rem);
+    width: clamp(14.5rem, 25vw, 19.5rem);
+    height: clamp(14.5rem, 25vw, 19.5rem);
     border-radius: 50%;
     object-fit: cover;
     border: 0.25rem solid var(--accent-light);
@@ -120,138 +143,65 @@ const author = await getAuthor();
   .stat-container {
     display: flex;
     justify-content: center;
-    align-items: center;
-    gap: clamp(12rem, 29vw, 20rem);
-    margin-top: calc(clamp(5rem, 10vw, 7.5rem) * -0.85);
+    gap: clamp(6.5rem, 13vw, 10.5rem);
+    margin-top: -3.25rem;
     position: relative;
-    z-index: 3;
+    z-index: 2;
     pointer-events: none;
   }
 
   .stat-circle {
-    width: clamp(5rem, 10vw, 7.5rem);
-    height: clamp(5rem, 10vw, 7.5rem);
+    width: clamp(5rem, 8vw, 6.25rem);
+    height: clamp(5rem, 8vw, 6.25rem);
     border-radius: 50%;
     background: var(--background-white);
     border: 0.1875rem solid var(--accent-light);
     box-shadow: var(--shadow);
     display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .stat-circle-content {
-    display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
+    padding: 0.25rem;
   }
 
   .stat-number {
-    display: block;
-    font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+    font-size: clamp(1.1rem, 1.8vw, 1.45rem);
     font-weight: 700;
-    line-height: 1;
-    margin-bottom: 0.25rem;
-    color: var(--text-primary);
+    line-height: 1.1;
+    margin-bottom: 0.2rem;
   }
 
   .stat-label {
-    font-size: clamp(0.65rem, 1vw, 0.75rem);
+    font-size: 0.75rem;
     line-height: 1.2;
     max-width: 4.75rem;
-    word-wrap: break-word;
-    hyphens: auto;
-    padding: 0 0.25rem;
   }
 
-  .intro-text {
-    font-size: 1.2rem;
-    line-height: 1.6;
-    margin: 0;
+  .teacher-caption {
+    font-size: var(--text-sm);
+    margin-bottom: 0;
+    max-width: 21rem;
   }
 
-  .hero-benefits {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    text-align: center;
-  }
-
-  .benefits {
-    font-size: 1.1rem;
-    line-height: 1.6;
-    margin: 0;
-  }
-
-  .hero-buttons {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .welcome {
-    font-size: 1.1rem;
-    font-style: italic;
-    margin: 0;
-    hyphens: auto;
-  }
-
-  .phrase {
-    white-space: nowrap;
-  }
-
-  @media (max-width: 64rem) {
-    .stat-circle {
-      width: clamp(5rem, 13vw, 6.25rem);
-      height: clamp(5rem, 13vw, 6.25rem);
+  @media (max-width: 56rem) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding-top: 1.5rem;
     }
 
-    .stat-container {
-      gap: clamp(9rem, 28vw, 16rem);
-      margin-top: -3.5rem;
-    }
-  }
-
-  @media (max-width: 48rem) {
-    .stat-container {
-      gap: clamp(6.5rem, 26vw, 11rem);
-      margin-top: -2rem;
+    .hero-main,
+    .hero-main h1 {
+      text-align: center;
     }
 
-    .stat-circle {
-      width: clamp(4.75rem, 19vw, 6rem);
-      height: clamp(4.75rem, 19vw, 6rem);
-    }
-
-    .hero-buttons {
-      flex-direction: column;
+    .hero-cta {
       align-items: center;
     }
 
-    .hero-buttons > * {
-      width: 100%;
-      max-width: 18.75rem;
-    }
-  }
-
-  @media (max-width: 23.4375rem) {
     .stat-container {
-      gap: 2rem;
-      margin-top: -1.25rem;
-    }
-
-    .stat-label {
-      max-width: 4.375rem;
-    }
-  }
-
-  @media (max-width: 20rem) {
-    .phrase {
-      white-space: normal;
+      gap: clamp(6.5rem, 26vw, 10rem);
+      margin-top: -2.75rem;
     }
   }
 </style>
